@@ -1,7 +1,7 @@
 "use strict";
 /* =========================================================================
    가상 클래식 공연장 · 3D Concert Hall
-   Three.js r128 · 단일 페이지 · 공식 유튜브 영상 14개
+   Three.js r128 · 단일 페이지 · 공식 유튜브 영상 30개
    ========================================================================= */
 
 var bootEl = document.getElementById('boot');
@@ -41,8 +41,11 @@ var HALLS = [
       '실황 전막은 공식 디지털 콘서트홀(DCH)에서 이어서 감상.'
     ],
     videos: [
-      { id: 'eIz086p-8xA', title: '말러 교향곡 9번 · 키릴 페트렌코 (리허설·해설)', channel: 'Berliner Philharmoniker', len: 'Upbeat' },
+      { id: 'OGZDL8BYotU', title: '말러 교향곡 1번 ‘거인’ · 사이먼 래틀', channel: 'Berliner Philharmoniker', len: '3분' },
       { id: '39OFMgh6JwY', title: '말러 교향곡 5번 4악장 아다지에토 · 사이먼 래틀', channel: 'Berliner Philharmoniker', len: '클립' },
+      { id: '6B0puTMZyLM', title: '말러 교향곡 8번 ‘천인’ · 키릴 페트렌코', channel: 'Berliner Philharmoniker', len: '2분' },
+      { id: 'eIz086p-8xA', title: '말러 교향곡 9번 · 키릴 페트렌코 (리허설·해설)', channel: 'Berliner Philharmoniker', len: 'Upbeat' },
+      { id: 'kGrlcqWAU50', title: '브루크너 교향곡 5번 · 다니엘 하딩', channel: 'Berliner Philharmoniker', len: '3분' },
       { id: 'IDOAT1ZbTRI', title: '베토벤 교향곡 9번 · 페트렌코 (취임 연주, 2019)', channel: 'Berliner Philharmoniker', len: '클립' }
     ],
     links: [
@@ -83,8 +86,12 @@ var HALLS = [
       '금빛 천장과 카리아티드 — 무대 위보다 천장을 한 번 올려다볼 것.'
     ],
     videos: [
+      { id: '1U8sy5KibMs', title: '브루크너 교향곡 5번 · 크리스티안 틸레만 (무지크페라인)', channel: 'Vienna Philharmonic', len: '2분' },
+      { id: 'IxUIf0gLkBg', title: '[특별 수록 · 뮌헨 헤르쿨레스잘] 브루크너 교향곡 5번 전곡 · 틸레만 · 바이에른 방송교향악단', channel: 'ARD Klassik', len: '1시간 21분' },
+      { id: 'Qy8G6zAeYrE', title: '말러 교향곡 2번 ‘부활’ 1악장 알레그로 마에스토소 · 빈 필하모닉', channel: 'Wiener Philharmoniker', len: '21분' },
       { id: 'I5iUImCRInw', title: '베토벤 교향곡 9번 · 리카르도 무티', channel: 'Vienna Philharmonic', len: '5분' },
       { id: 'q_kw904K2bw', title: '베토벤 교향곡 5번 전곡 · 크리스티안 틸레만 (무지크페라인)', channel: 'DW Classical Music', len: '전곡' },
+      { id: 'YWchU_mBHso', title: '빈 필하모닉 여름밤 콘서트 2025 (쇤브룬 궁전)', channel: 'Vienna Philharmonic', len: '1분' },
       { id: 'l3e26D3yS9A', title: "비발디 사계 중 '여름'", channel: 'Vienna Philharmonic', len: '2분' }
     ],
     links: [
@@ -125,7 +132,11 @@ var HALLS = [
       '2026년 개관 40주년 시즌.'
     ],
     videos: [
+      { id: 'YIGVp0aIcLg', title: '말러 교향곡 5번 전곡 · 파비오 루이지 · NHK 교향악단', channel: 'NHK Symphony Orchestra, Tokyo', len: '1시간 19분' },
       { id: '180z7rAu98M', title: '빈 필하모닉 & 게르기에프 — 산토리홀 (2020)', channel: 'Suntory', len: '공연' },
+      { id: 'R0vQ3KtEe3A', title: '틸레만 지휘 빈 필하모닉 — 산토리홀 실황', channel: 'Suntory', len: '3분' },
+      { id: 'S9KtScrNVwY', title: '산토리홀 오르간 프로무나드 콘서트 (점심 무료 연주)', channel: 'サントリー公式チャンネル', len: '2분' },
+      { id: 'TBY6-MNjvAY', title: '산토리홀 크리스마스 콘서트 《메시아》 (2021, 다이제스트)', channel: 'Suntory', len: '14분' },
       { id: 'QT2vHTe6_NE', title: '요미우리 니혼 교향악단 제603회 정기연주회 (산토리홀 발췌)', channel: '読響 Yomiuri Nippon SO', len: '발췌' }
     ],
     links: [
@@ -166,6 +177,8 @@ var HALLS = [
     ],
     videos: [
       { id: 'nsv7tEz2hig', title: '『발퀴레의 질주』를 피트 속에서 (Der Walkürenritt hautnah)', channel: 'Bayreuther Festspiele', len: '무대 뒤' },
+      { id: 'jKVYRt6Fa44', title: '축제극장 오케스트라·피트 영상 가이드 (독일어)', channel: 'Bayreuther Festspiele', len: '4분' },
+      { id: '0hhBbX6AqpI', title: '《니벨룽의 반지》 (2022 초연) 공식 트레일러', channel: 'Bayreuther Festspiele', len: '2분' },
       { id: 'D8QW9yY2KdY', title: '파르지팔 (2023 초연) 공식 트레일러', channel: 'Bayreuther Festspiele', len: '1분' },
       { id: 'm549whSplAk', title: '트리스탄과 이졸데 (2024 초연) 공식 트레일러', channel: 'Bayreuther Festspiele', len: '1분' }
     ],
@@ -207,6 +220,9 @@ var HALLS = [
     ],
     videos: [
       { id: 'RsgtaF8sTeA', title: '말러 교향곡 4번 · 레베카 통 (필하모니 드 파리 생중계)', channel: 'Orchestre de Paris', len: '전곡' },
+      { id: '8vnqfqrGmaA', title: '말러 교향곡 1번 ‘거인’ · 클라우스 메켈레', channel: 'Orchestre de Paris', len: '1분' },
+      { id: 'QuqMSU7qPaE', title: '라벨 피아노 협주곡 G장조 · 알리스 사라 오트, 메켈레', channel: 'Orchestre de Paris', len: '3분' },
+      { id: 'OHEO4Sjkd7Y', title: '베를리오즈 《환상교향곡》 · 크리스토프 에셴바흐', channel: 'Orchestre de Paris', len: '7분' },
       { id: 'M29kYLylZPk', title: '바그너 《발퀴레》 1막 전주곡 · 다니엘 하딩', channel: 'Orchestre de Paris', len: '2분' },
       { id: 'Y0xriiKjgSk', title: '라벨 《세미라미스》 (프랑스 초연)', channel: 'Orchestre de Paris', len: '8분' }
     ],
