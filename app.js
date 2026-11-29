@@ -340,6 +340,13 @@ function seeded(seed) {
   };
 }
 
+function mixHex(a, b, t) {
+  function p(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  var x = p(a), y = p(b), o = [];
+  for (var i = 0; i < 3; i++) o.push(Math.round(x[i] + (y[i] - x[i]) * t));
+  return 'rgb(' + o.join(',') + ')';
+}
+
 /* 무대 바닥 — 절차적 나뭇결(판 이음매 + 결 + 옻칠 광택) */
 function stageWoodTex(base, repX, repY) {
   var N = 8;
@@ -441,7 +448,7 @@ function texFor(h) {
     floor: woodTex(pal.floor, '255,210,160', 10, 10, '0,0,0'),
     wall: woodTex(pal.wall, '255,240,210', 6, 3, '20,12,4'),
     carpet: carpetTex(pal.seat, '255,190,160', 8, 8),
-    stage: stageWoodTex(pal.wood, 4, 4),
+    stage: stageWoodTex(mixHex(pal.wood, '#d6c3a2', 0.42), 4, 4),
     velvet: velvetTex(pal.seat)
   };
   TEX[h.id] = pack;
@@ -538,9 +545,9 @@ function hallMats(h) {
     stage: std({ map: t.stage.map, roughnessMap: t.stage.rough, roughness: 0.92, metalness: 0.12, envMapIntensity: 0.9 }),
     velvet: std({ map: t.velvet, bumpMap: t.velvet, bumpScale: 0.02, roughness: 0.97, metalness: 0 }),
     chairWood: std({ map: t.woodDark, color: 0xb9a68f, roughness: 0.46, metalness: 0.16, envMapIntensity: 1.0 }),
-    varnish: std({ color: 0x6b2f13, roughness: 0.34, metalness: 0.07, envMapIntensity: 1.15 }),
+    varnish: std({ color: 0x7e3b19, roughness: 0.3, metalness: 0.08, envMapIntensity: 1.2 }),
     ebony: std({ color: 0x110d0a, roughness: 0.36, metalness: 0.1 }),
-    strung: std({ color: 0xd9d3c3, roughness: 0.28, metalness: 0.8, envMapIntensity: 1.3 }),
+    strung: std({ color: 0xa79c86, roughness: 0.34, metalness: 0.65, envMapIntensity: 1.1 }),
     copper: std({ color: 0xbe7233, roughness: 0.24, metalness: 0.95, envMapIntensity: 1.35 }),
     brassHi: std({ color: 0xe2b86c, roughness: 0.14, metalness: 1, envMapIntensity: 1.7 }),
     piano: std({ color: 0x0c0c10, roughness: 0.12, metalness: 0.45, envMapIntensity: 1.6 }),
@@ -739,10 +746,12 @@ function violinBody() {
 function vlnSet() {
   if (GEO.vlnSet) return GEO.vlnSet;
   var wood = [{ geo: violinBody(), m: M(0, 0, 0) }];
-  var dark = [
+  wood.push(
     { geo: new T.BoxGeometry(0.05, 0.3, 0.045), m: M(0, 0.33, 0.004) },
+    { geo: new T.BoxGeometry(0.05, 0.055, 0.032), m: M(0, 0.495, 0.006, 0, 0, 0.2) }
+  );
+  var dark = [
     { geo: new T.BoxGeometry(0.058, 0.3, 0.014), m: M(0, 0.32, 0.038) },
-    { geo: new T.BoxGeometry(0.05, 0.055, 0.032), m: M(0, 0.495, 0.006, 0, 0, 0.2) },
     { geo: new T.BoxGeometry(0.082, 0.018, 0.026), m: M(0, 0.062, 0.043) },
     { geo: new T.BoxGeometry(0.1, 0.05, 0.08), m: M(-0.052, 0.11, -0.045, 0, 0.45, 0.1) },
     { geo: new T.BoxGeometry(0.046, 0.09, 0.02), m: M(0, -0.2, 0.018) }
@@ -760,10 +769,12 @@ function vlnSet() {
 function celloSet() {
   if (GEO.celloSet) return GEO.celloSet;
   var wood = [{ geo: violinBody(), m: M(0, 0, 0, 0, 0, 0, 2.02, 2.12, 1.35) }];
-  var dark = [
+  wood.push(
     { geo: new T.BoxGeometry(0.075, 0.52, 0.06), m: M(0, 0.66, 0.008) },
+    { geo: new T.BoxGeometry(0.07, 0.08, 0.04), m: M(0, 0.95, 0.01, 0, 0, 0.2) }
+  );
+  var dark = [
     { geo: new T.BoxGeometry(0.085, 0.52, 0.016), m: M(0, 0.65, 0.062) },
-    { geo: new T.BoxGeometry(0.07, 0.08, 0.04), m: M(0, 0.95, 0.01, 0, 0, 0.2) },
     { geo: new T.BoxGeometry(0.14, 0.026, 0.03), m: M(0, 0.07, 0.07) },
     { geo: new T.BoxGeometry(0.09, 0.14, 0.025), m: M(0, -0.44, 0.03) },
     { geo: new T.CylinderGeometry(0.016, 0.016, 0.62, 6), m: M(0, -0.72, 0) }
@@ -1031,8 +1042,8 @@ function seats(ctx, pts, opt) {
     var p = pts[i], ry = p.ry || 0;
     ctx.chairs.push({ x: p.x, y: p.y, z: p.z, ry: ry });
     if (Math.random() < (opt.fill === undefined ? 0.66 : opt.fill)) {
-      ctx.audHeads.push({ p: [p.x, p.y + 1.02, p.z], r: [0, ry, 0] });
-      ctx.audBodies.push({ p: [p.x, p.y + 0.83, p.z], r: [0, ry, 0] });
+      ctx.audHeads.push({ p: [p.x, p.y + 1.14, p.z], r: [0, ry, 0] });
+      ctx.audBodies.push({ p: [p.x, p.y + 0.95, p.z], r: [0, ry, 0] });
     }
   }
 }
@@ -1097,15 +1108,15 @@ function orchestra(ctx, o) {
   }
 
   var cols = Math.max(7, Math.round(half * 1.0));
-  var V = { y: 0.76, dz: 0.14, r: [-0.12, 0.92, -1.05], s: 1.25 };
-  var CE = { y: 0.88, dz: 0.12, r: [0.08, 0.32, 0.04], s: 1.0 };
+  var V = { y: 0.76, dz: 0.16, r: [-0.16, 0.22, -1.12], s: 1.35 };
+  var CE = { y: 0.88, dz: 0.12, r: [0.06, 0.16, 0.03], s: 1.0 };
   /* 현악 — 1바이올린 · 첼로가 앞줄, 2바이올린 · 비올라가 다음 줄 */
   line('vln', -0.97, -0.15, cols, 0, V);
   line('cello', 0.16, 0.95, cols - 1, 0, CE);
   line('vln', -0.95, -0.15, cols, 1, V);
   line('cello', 0.18, 0.92, cols - 2, 1, CE);
   line('vln', -0.92, -0.18, cols, 2, V);
-  line('vln', 0.2, 0.92, cols - 2, 2, { y: 0.77, dz: 0.14, r: [-0.12, 0.9, -1.03], s: 1.42 });
+  line('vln', 0.2, 0.92, cols - 2, 2, { y: 0.77, dz: 0.16, r: [-0.16, 0.2, -1.1], s: 1.5 });
   /* 더블베이스 — 오른쪽 뒤, 서서 연주 */
   line('cello', 0.55, 0.95, 4, 3, { y: 1.0, dz: 0.1, r: [0.06, 0.28, 0.02], s: 1.42 }, false);
 
@@ -1197,12 +1208,12 @@ function dais(ctx, y, zc) {
   ring.rotation.x = Math.PI / 2; ring.position.set(0, y + 0.4, zc); ctx.root.add(ring);
 
   /* 난간 — 지휘자 뒤(객석 쪽) */
-  sBox(ctx, 2.3, 0.05, 0.05, m.brass, 0, y + 1.06, zc + 1.16);
-  sBox(ctx, 0.05, 0.05, 0.7, m.brass, -1.13, y + 1.06, zc + 0.82, 0.5, 0, 0);
-  sBox(ctx, 0.05, 0.05, 0.7, m.brass, 1.13, y + 1.06, zc + 0.82, -0.5, 0, 0);
+  sBox(ctx, 2.1, 0.045, 0.045, m.brass, 0, y + 0.94, zc + 1.14);
+  sBox(ctx, 0.045, 0.045, 0.66, m.brass, -1.05, y + 0.94, zc + 0.82, 0.5, 0, 0);
+  sBox(ctx, 0.045, 0.045, 0.66, m.brass, 1.05, y + 0.94, zc + 0.82, -0.5, 0, 0);
   for (var i = 0; i < 5; i++) {
-    var px = -1.13 + i * 0.565;
-    sCyl(ctx, 0.016, 0.016, 0.66, 5, m.brass, px, y + 0.72, zc + 1.16);
+    var px = -1.05 + i * 0.525;
+    sCyl(ctx, 0.015, 0.015, 0.58, 5, m.brass, px, y + 0.66, zc + 1.14);
   }
   sCyl(ctx, 0.016, 0.016, 0.66, 5, m.brass, -1.13, y + 0.72, zc + 0.9);
   sCyl(ctx, 0.016, 0.016, 0.66, 5, m.brass, 1.13, y + 0.72, zc + 0.9);
