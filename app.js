@@ -409,13 +409,13 @@ function hallMats(h) {
     heads: std({ color: 0x08080b, roughness: 0.98, metalness: 0 }),
     gold: std({ color: p.accent, roughness: 0.3, metalness: 0.86 }),
     brass: std({ color: 0xc9a15c, roughness: 0.34, metalness: 0.9 }),
-    silver: std({ color: 0xb9c2cd, roughness: 0.24, metalness: 0.92 }),
+    silver: std({ color: 0xb9c2cd, roughness: 0.24, metalness: 0.92, emissive: 0x2c3644, emissiveIntensity: 0.55 }),
     dark: std({ color: 0x09090d, roughness: 0.96, metalness: 0.02 }),
     stage: std({ map: t.wood, color: 0xc4b49a, roughness: 0.52, metalness: 0.04 }),
     curtain: std({ color: 0x5d1a1d, roughness: 1, metalness: 0, side: T.DoubleSide }),
     black: std({ color: 0x0a0a0f, roughness: 0.94, metalness: 0.02 }),
     skin: std({ color: 0x6d5440, roughness: 0.9, metalness: 0 }),
-    cloud: std({ color: 0xd8d6d0, roughness: 0.55, metalness: 0.1, emissive: 0x2a2a2a, emissiveIntensity: 0.4 }),
+    cloud: std({ color: 0xd8d6d0, roughness: 0.55, metalness: 0.1, emissive: 0x3a3a36, emissiveIntensity: 0.6 }),
     glow: new T.MeshBasicMaterial({
       map: gradTex('rgba(255,236,198,0.9)', 'rgba(255,186,104,0.22)'),
       transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0.55
@@ -996,7 +996,7 @@ function buildBayreuth() {
   beam(ctx, [0, 13.5, -11], [0, 2.2, -18.5], 0.28, 3.6, 0xffd7a0, 0.05);
   beam(ctx, [-3.5, 12.5, -12.5], [-2, 2.2, -18.5], 0.2, 2.4, 0xffe2b4, 0.04);
   beam(ctx, [3.5, 12.5, -12.5], [2, 2.2, -18.5], 0.2, 2.4, 0xffe2b4, 0.04);
-  spot(ctx, [0, 11, -6], [0, 2.6, -18.5], 1.2, 0.5, true);
+  spot(ctx, [0, 11, -6], [0, 2.6, -18.5], 1.65, 0.5, true);
   spot(ctx, [-6, 8, -12], [0, 2.4, -18.5], 0.45, 0.65);
   spot(ctx, [6, 8, -12], [0, 2.4, -18.5], 0.45, 0.65);
   houseLight(ctx, [0, 12, 8], 0.7, 30, 0xf7cf9a);
@@ -1109,10 +1109,11 @@ function buildParis() {
   beam(ctx, [0, 14.5, 3], [0, 1.9, -7], 0.3, 4.2, 0xe8ecf4, 0.04);
   beam(ctx, [-6, 13.5, -1], [-3.5, 1.9, -7], 0.2, 2.8, 0xdfe9ff, 0.035);
   beam(ctx, [6, 13.5, -1], [3.5, 1.9, -7], 0.2, 2.8, 0xdfe9ff, 0.035);
-  spot(ctx, [0, 12.5, 2], [0, 2.0, -7], 1.25, 0.6, true);
+  spot(ctx, [0, 12.5, 2], [0, 2.0, -7], 1.85, 0.6, true);
   spot(ctx, [-9, 10, -4], [0, 2.0, -7], 0.55, 0.75);
   spot(ctx, [9, 10, -4], [0, 2.0, -7], 0.55, 0.75);
   houseLight(ctx, [0, 8, 12], 0.45, 26, 0xbfd2ea);
+  houseLight(ctx, [0, 5.5, -3], 0.5, 22, 0xffd9a8);
   return ctx;
 }
 
