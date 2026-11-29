@@ -103,6 +103,10 @@ kbd{border:1px solid #3a3a47;border-bottom-width:2px;border-radius:4px;padding:0
   border:1px solid var(--line);background:#04040a;box-shadow:0 18px 50px rgba(0,0,0,.6);
 }
 #gl{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.viewport::after{
+  content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:radial-gradient(115% 88% at 50% 48%,rgba(0,0,0,0) 46%,rgba(0,0,0,.42) 100%);
+}
 #gl.dragging{cursor:grabbing}
 .hud{position:absolute;inset:0;pointer-events:none;z-index:6;font-size:11.5px}
 .hud-top{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -319,6 +323,6 @@ textarea:focus{outline:none;border-color:#6d5628;box-shadow:0 0 0 3px rgba(217,1
 </div>
 
 <script src="https://unpkg.com/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

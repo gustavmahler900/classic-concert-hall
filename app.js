@@ -24,7 +24,7 @@ var HALLS = [
     thumb: ['#d9b26a', '#4c3a24', '#ffd79a'],
     pal: {
       wood: '#7a5433', woodDark: '#2e2117', floor: '#241a12', wall: '#4a3524',
-      accent: '#d9b26a', seat: '#5f2b22', seat2: '#7b3a2c', ceil: '#3a2c1d', light: '#ffd9a4'
+      accent: '#d9b26a', seat: '#451713', seat2: '#5a2019', ceil: '#3a2c1d', light: '#ffd9a4'
     },
     meta: [
       ['개관', '1963년 (1960–63 건립)'],
@@ -51,10 +51,10 @@ var HALLS = [
       { label: 'STAGE+', url: 'https://www.stage-plus.com/' }
     ],
     seats: {
-      r: { title: '1층 중앙 R석', dist: '무대까지 약 12m · 정면', note: '지휘자의 손과 현악기 활이 정면으로 보입니다. 무대가 낮고 가까워, 테라스에 앉은 옆 블록 관객이 시야 가장자리에 함께 들어옵니다.', pos: [0, 3.0, 15], look: [0, 2.2, 0], fov: 58 },
-      box: { title: '1층 측면 테라스', dist: '무대까지 약 18m · 45° 측면', note: '첼로·베이스의 앞면과 관악기 벨이 옆에서 보입니다. 무대의 깊이는 줄지만 악기별 소리가 더 또렷하게 갈라집니다.', pos: [-16.5, 4.9, 9], look: [0, 2.1, 0], fov: 62 },
-      balcony: { title: '2층 발코니 정면', dist: '무대까지 약 24m · 높이 9m', note: '오케스트라 전체 배치가 한눈에 들어옵니다. 아래 테라스가 소리를 한 번 섞어 주어 고음이 부드러워지고 전체가 하나로 뭉쳐 들립니다.', pos: [0, 8.4, 23], look: [0, 2.0, 0], fov: 52 },
-      rear: { title: '합창석 (무대 뒤)', dist: '무대까지 약 10m · 무대 뒤', note: '지휘자의 얼굴을 정면으로 봅니다. 관악기는 관객석 쪽으로 소리를 내보내므로 여기서는 금관이 조금 멀고, 목관과 현이 가깝게 들립니다.', pos: [0, 4.8, -14.5], look: [0, 2.2, 0], fov: 60 }
+      r: { title: '1층 중앙 R석', dist: '무대까지 약 12m · 정면', note: '지휘자의 손과 현악기 활이 정면으로 보입니다. 무대가 낮고 가까워, 테라스에 앉은 옆 블록 관객이 시야 가장자리에 함께 들어옵니다.', pos: [0, 3.6, 15.2], look: [0, 2.2, 0], fov: 58 },
+      box: { title: '1층 측면 테라스', dist: '무대까지 약 18m · 45° 측면', note: '첼로·베이스의 앞면과 관악기 벨이 옆에서 보입니다. 무대의 깊이는 줄지만 악기별 소리가 더 또렷하게 갈라집니다.', pos: [-16.5, 5.7, 9], look: [0, 2.1, 0], fov: 62 },
+      balcony: { title: '2층 발코니 정면', dist: '무대까지 약 24m · 높이 9m', note: '오케스트라 전체 배치가 한눈에 들어옵니다. 아래 테라스가 소리를 한 번 섞어 주어 고음이 부드러워지고 전체가 하나로 뭉쳐 들립니다.', pos: [0, 7.9, 26], look: [0, 2.0, 0], fov: 50 },
+      rear: { title: '합창석 (무대 뒤)', dist: '무대까지 약 10m · 무대 뒤', note: '지휘자의 얼굴을 정면으로 봅니다. 관악기는 관객석 쪽으로 소리를 내보내므로 여기서는 금관이 조금 멀고, 목관과 현이 가깝게 들립니다.', pos: [0, 4.2, -14.5], look: [0, 2.2, 0], fov: 60 }
     }
   },
 
@@ -66,7 +66,7 @@ var HALLS = [
     thumb: ['#f0cf8a', '#5a4326', '#ffe3ae'],
     pal: {
       wood: '#b08a52', woodDark: '#3a2a18', floor: '#2b1a14', wall: '#e8dcc0',
-      accent: '#f0cf8a', seat: '#6e1f24', seat2: '#8c2a2e', ceil: '#f2e6c8', light: '#ffe6b8'
+      accent: '#f0cf8a', seat: '#4b1115', seat2: '#5c181d', ceil: '#f2e6c8', light: '#ffe6b8'
     },
     meta: [
       ['개관', '1870년 1월 6일'],
@@ -93,7 +93,7 @@ var HALLS = [
       { label: 'STAGE+ · 넬손스 말러 1번', url: 'https://www.stage-plus.com/video/vod_concert_APNM8GRFDPHMASJKBSOJ4DHO' }
     ],
     seats: {
-      r: { title: '1층 중앙 R석', dist: '무대까지 약 14m · 정면', note: '황금홀의 정석 자리. 무대 위 악단과 함께 천장 장식이 시야에 들어오고, 측면 반사가 정면에서 가장 균형 있게 도착합니다.', pos: [0, 1.55, -6], look: [0, 2.6, -21], fov: 58 },
+      r: { title: '1층 중앙 R석', dist: '무대까지 약 14m · 정면', note: '황금홀의 정석 자리. 무대 위 악단과 함께 천장 장식이 시야에 들어오고, 측면 반사가 정면에서 가장 균형 있게 도착합니다.', pos: [0, 1.85, -6], look: [0, 2.6, -21], fov: 58 },
       box: { title: '1층 측면 박스', dist: '무대까지 약 20m · 측면', note: '카리아티드 기둥 사이로 무대를 봅니다. 무대 폭이 줄어드는 대신, 벽 반사음이 가까워 현의 윤곽이 유난히 선명합니다.', pos: [-8.4, 5.4, -13], look: [0, 2.6, -21], fov: 64 },
       balcony: { title: '2층 발코니 정면', dist: '무대까지 약 26m · 높이 8m', note: '무대와 오케스트라를 위에서 내려다봅니다. 잔향이 길어 마지막 화음이 천장에 한 번 더 남는 것이 들립니다.', pos: [0, 8.4, -8], look: [0, 2.4, -21], fov: 55 },
       rear: { title: '후면 발코니 · 입석', dist: '무대까지 약 40m · 홀 맨 뒤', note: '홀 맨 뒤에서 서서 보는 자리. 소리는 가장 늦게, 가장 뭉쳐서 도착하지만, 이 홀의 긴 울림을 몸으로 느끼기엔 여기가 낫습니다.', pos: [0, 2.6, 20], look: [0, 3.2, -21], fov: 44 }
@@ -108,7 +108,7 @@ var HALLS = [
     thumb: ['#e6c08a', '#4a3624', '#ffdca6'],
     pal: {
       wood: '#8c4a30', woodDark: '#2a1710', floor: '#22130d', wall: '#7a3b28',
-      accent: '#e6c08a', seat: '#4a1a16', seat2: '#6a2a22', ceil: '#3a2118', light: '#ffdca6'
+      accent: '#e6c08a', seat: '#3a100d', seat2: '#4b1814', ceil: '#3a2118', light: '#ffdca6'
     },
     meta: [
       ['개관', '1986년 10월 12일'],
@@ -133,10 +133,10 @@ var HALLS = [
       { label: 'STAGE+', url: 'https://www.stage-plus.com/' }
     ],
     seats: {
-      r: { title: '1층 중앙 R석', dist: '무대까지 약 13m · 정면', note: '무대와 오르간이 한 화면에 들어오는 중심 자리. 절충형 좌석 덕분에 측면 반사가 과하지 않고 소리가 곧게 도착합니다.', pos: [0, 1.55, 0], look: [0, 2.6, -11], fov: 58 },
+      r: { title: '1층 중앙 R석', dist: '무대까지 약 13m · 정면', note: '무대와 오르간이 한 화면에 들어오는 중심 자리. 절충형 좌석 덕분에 측면 반사가 과하지 않고 소리가 곧게 도착합니다.', pos: [0, 1.9, 0], look: [0, 2.6, -11], fov: 58 },
       box: { title: '1층 측면', dist: '무대까지 약 17m · 측면', note: '무대 옆 블록에서 관악기를 정면으로 마주합니다. 목관의 방향감이 가장 분명한 자리.', pos: [-12.5, 3.4, -2], look: [0, 2.5, -11], fov: 62 },
       balcony: { title: '2층 발코니', dist: '무대까지 약 22m · 높이 7m', note: '오케스트라 배치를 위에서 읽습니다. 홀 뒤쪽 오르간 앞이라 잔향이 조금 더 길게 들립니다.', pos: [0, 7.6, 9], look: [0, 2.3, -11], fov: 55 },
-      rear: { title: '무대 뒤 좌석', dist: '무대까지 약 9m · 무대 뒤', note: '지휘자의 지시와 악단의 등을 봅니다. 관객석을 향해 퍼지는 소리를 뒤에서 받아, 금관이 유난히 크게 들립니다.', pos: [0, 3.6, -14], look: [0, 2.4, -2], fov: 64 }
+      rear: { title: '무대 뒤 좌석', dist: '무대까지 약 9m · 무대 뒤', note: '지휘자의 지시와 악단의 등을 봅니다. 관객석을 향해 퍼지는 소리를 뒤에서 받아, 금관이 유난히 크게 들립니다.', pos: [0, 3.8, -15.6], look: [0, 2.4, -4], fov: 64 }
     }
   },
 
@@ -148,7 +148,7 @@ var HALLS = [
     thumb: ['#c8a06a', '#3a2b1d', '#f4c98a'],
     pal: {
       wood: '#6b4a2c', woodDark: '#241a12', floor: '#2a1c12', wall: '#5a3f27',
-      accent: '#c8a06a', seat: '#5a2a1e', seat2: '#743626', ceil: '#241a13', light: '#f4c98a'
+      accent: '#c8a06a', seat: '#43180f', seat2: '#552115', ceil: '#241a13', light: '#f4c98a'
     },
     meta: [
       ['개관', '1876년 (초연: 8월 13–17일, 링 전곡)'],
@@ -174,10 +174,10 @@ var HALLS = [
       { label: 'STAGE+', url: 'https://www.stage-plus.com/' }
     ],
     seats: {
-      r: { title: '파르케 중앙', dist: '무대까지 약 16m · 정면', note: '피트가 보이지 않는 대신, 소리가 무대 위에서 시작된 것처럼 들립니다. 이중 프로시니엄 때문에 무대가 실제보다 멀고 깊게 느껴집니다.', pos: [0, 1.2, -5], look: [0, 3.4, -19], fov: 56 },
+      r: { title: '파르케 중앙', dist: '무대까지 약 16m · 정면', note: '피트가 보이지 않는 대신, 소리가 무대 위에서 시작된 것처럼 들립니다. 이중 프로시니엄 때문에 무대가 실제보다 멀고 깊게 느껴집니다.', pos: [0, 1.45, -5], look: [0, 3.2, -19], fov: 56 },
       box: { title: '후면 로지', dist: '무대까지 약 24m · 높이 4m', note: '단일 경사 객석의 뒤쪽. 목조 내부의 짧은 잔향(1.55초)이 음절을 또렷하게 남깁니다.', pos: [-8.6, 2.8, 7], look: [0, 3.2, -19], fov: 54 },
-      balcony: { title: '상층 갤러리', dist: '무대까지 약 26m · 높은 곳', note: '무대를 내려다보는 자리. 피트의 덮개 곡선이 시야 아래로 보이고, 금관은 위쪽으로 퍼져 올라옵니다.', pos: [0, 8.2, 15], look: [0, 3.2, -19], fov: 48 },
-      rear: { title: '무대 뒤 시점 (가상)', dist: '무대까지 약 12m · 무대 뒤', note: '축제극장에는 합창석이 없습니다. 이 시점은 무대 뒤에서 피트와 객석을 함께 보는 상상으로, 소리가 뒤집혀 들리는 방향 감각을 확인하는 용도입니다.', pos: [0, 4.2, -23], look: [0, 2.6, -6], fov: 62 }
+      balcony: { title: '상층 갤러리', dist: '무대까지 약 26m · 높은 곳', note: '무대를 내려다보는 자리. 피트의 덮개 곡선이 시야 아래로 보이고, 금관은 위쪽으로 퍼져 올라옵니다.', pos: [0, 6.6, 15], look: [0, 3.2, -19], fov: 48 },
+      rear: { title: '무대 뒤 시점 (가상)', dist: '무대까지 약 12m · 무대 뒤', note: '축제극장에는 합창석이 없습니다. 이 시점은 무대 뒤에서 피트와 객석을 함께 보는 상상으로, 소리가 뒤집혀 들리는 방향 감각을 확인하는 용도입니다.', pos: [0, 4.2, -22.4], look: [0, 2.6, -6], fov: 62 }
     }
   },
 
@@ -189,7 +189,7 @@ var HALLS = [
     thumb: ['#cdd6e3', '#2f3a48', '#eadfc6'],
     pal: {
       wood: '#6d5a45', woodDark: '#1a1f27', floor: '#1c2129', wall: '#2b3342',
-      accent: '#cdd6e3', seat: '#262b36', seat2: '#333a49', ceil: '#39424f', light: '#eadfc6'
+      accent: '#cdd6e3', seat: '#1b1f29', seat2: '#242a36', ceil: '#39424f', light: '#eadfc6'
     },
     meta: [
       ['개관', '2015년 1월 14일'],
@@ -216,8 +216,8 @@ var HALLS = [
       { label: 'STAGE+', url: 'https://www.stage-plus.com/' }
     ],
     seats: {
-      r: { title: '1층 중앙 R석', dist: '무대까지 약 13m · 정면', note: '무대를 감싼 발코니가 시야 위쪽에 걸립니다. 소리는 밝고 곧게, 현의 배음이 투명하게 들립니다.', pos: [0, 1.6, 4], look: [0, 2.8, -8], fov: 60 },
-      box: { title: '측면 발코니', dist: '무대까지 약 20m · 측면', note: '떠 있는 발코니에서 무대를 비스듬히 봅니다. 관악기 방향이 정면으로 향해 금관의 타격이 선명합니다.', pos: [-14.5, 5.2, -2], look: [0, 2.6, -8], fov: 62 },
+      r: { title: '1층 중앙 R석', dist: '무대까지 약 13m · 정면', note: '무대를 감싼 발코니가 시야 위쪽에 걸립니다. 소리는 밝고 곧게, 현의 배음이 투명하게 들립니다.', pos: [0, 1.95, 4], look: [0, 2.7, -8], fov: 60 },
+      box: { title: '측면 발코니', dist: '무대까지 약 20m · 측면', note: '떠 있는 발코니에서 무대를 비스듬히 봅니다. 관악기 방향이 정면으로 향해 금관의 타격이 선명합니다.', pos: [-12.5, 6.2, 2], look: [0, 2.6, -8], fov: 62 },
       balcony: { title: '2층 발코니 정면', dist: '무대까지 약 28m · 높이 10m', note: '오케스트라 전체를 내려다보는 자리. 곡면 발코니가 소리를 관객석 안쪽으로 모아 잔향이 고르게 퍼집니다.', pos: [0, 9.6, 12], look: [0, 2.4, -8], fov: 55 },
       rear: { title: '무대 뒤 합창석', dist: '무대까지 약 11m · 무대 뒤', note: '지휘자의 얼굴과 악단의 등을 정면으로 봅니다. 무대 깊이보다 악기 사이의 균형이 궁금할 때.', pos: [0, 3.4, -16.5], look: [0, 2.6, -3], fov: 62 }
     }
@@ -343,9 +343,34 @@ scene.fog = new T.FogExp2(0x05050a, 0.0075);
 var camera = new T.PerspectiveCamera(58, 1, 0.08, 420);
 camera.rotation.order = 'YXZ';
 
-var ambient = new T.AmbientLight(0xffe6c4, 0.34);
+/* 금속 재질이 빛을 받도록 어두운 실내 환경맵 */
+function makeEnvTexture() {
+  var c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  var g = c.getContext('2d');
+  var lg = g.createLinearGradient(0, 0, 0, 256);
+  lg.addColorStop(0, '#0d0b14');
+  lg.addColorStop(0.45, '#07060b');
+  lg.addColorStop(1, '#040406');
+  g.fillStyle = lg; g.fillRect(0, 0, 512, 256);
+  for (var i = 0; i < 10; i++) {
+    var x = (i / 10) * 512 + 20, y = 50 + (i % 3) * 26, r = 26 + (i % 4) * 14;
+    var rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, 'rgba(255,214,160,0.32)');
+    rg.addColorStop(1, 'rgba(255,180,100,0)');
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  var t = new T.CanvasTexture(c);
+  t.mapping = T.EquirectangularReflectionMapping;
+  t.encoding = T.sRGBEncoding;
+  return t;
+}
+scene.environment = makeEnvTexture();
+
+var ambient = new T.AmbientLight(0xffe6c4, 0.16);
 scene.add(ambient);
-var hemi = new T.HemisphereLight(0xffe7c8, 0x120c08, 0.5);
+var hemi = new T.HemisphereLight(0xffe7c8, 0x0d0906, 0.24);
 scene.add(hemi);
 
 /* --------------------------------------------------------- 카메라 상태 */
@@ -381,15 +406,15 @@ function hallMats(h) {
     carpet: std({ map: t.carpet, roughness: 0.97, metalness: 0 }),
     seat: std({ color: p.seat, roughness: 0.93, metalness: 0.02 }),
     seat2: std({ color: p.seat2, roughness: 0.9, metalness: 0.03 }),
-    heads: std({ color: 0x0d0d12, roughness: 0.96, metalness: 0 }),
+    heads: std({ color: 0x08080b, roughness: 0.98, metalness: 0 }),
     gold: std({ color: p.accent, roughness: 0.3, metalness: 0.86 }),
     brass: std({ color: 0xc9a15c, roughness: 0.34, metalness: 0.9 }),
     silver: std({ color: 0xb9c2cd, roughness: 0.24, metalness: 0.92 }),
     dark: std({ color: 0x09090d, roughness: 0.96, metalness: 0.02 }),
-    stage: std({ map: t.wood, color: 0xdcc9a8, roughness: 0.55, metalness: 0.06 }),
+    stage: std({ map: t.wood, color: 0xffffff, roughness: 0.5, metalness: 0.04 }),
     curtain: std({ color: 0x5d1a1d, roughness: 1, metalness: 0, side: T.DoubleSide }),
-    black: std({ color: 0x13131a, roughness: 0.92, metalness: 0.04 }),
-    skin: std({ color: 0xc39b7d, roughness: 0.85, metalness: 0 }),
+    black: std({ color: 0x0a0a0f, roughness: 0.94, metalness: 0.02 }),
+    skin: std({ color: 0x8a6a50, roughness: 0.88, metalness: 0 }),
     cloud: std({ color: 0xd8d6d0, roughness: 0.55, metalness: 0.1, emissive: 0x2a2a2a, emissiveIntensity: 0.4 }),
     glow: new T.MeshBasicMaterial({
       map: gradTex('rgba(255,236,198,0.9)', 'rgba(255,186,104,0.22)'),
@@ -447,16 +472,16 @@ function seats(ctx, pts, opt) {
   var A = [], B = [], H = [];
   for (var i = 0; i < pts.length; i++) {
     var p = pts[i], ry = p.ry || 0;
-    A.push({ p: [p.x, p.y + 0.30, p.z], r: [0, ry, 0] });
-    B.push({ p: [p.x - Math.sin(ry) * 0.25, p.y + 0.62, p.z - Math.cos(ry) * 0.25], r: [0, ry, 0] });
-    if (Math.random() < (opt.fill === undefined ? 0.74 : opt.fill)) {
-      H.push({ p: [p.x, p.y + 1.02, p.z], s: [1, 1.08, 1] });
+    A.push({ p: [p.x, p.y + 0.28, p.z], r: [0, ry, 0] });
+    B.push({ p: [p.x - Math.sin(ry) * 0.24, p.y + 0.56, p.z - Math.cos(ry) * 0.24], r: [0, ry, 0] });
+    if (Math.random() < (opt.fill === undefined ? 0.58 : opt.fill)) {
+      H.push({ p: [p.x, p.y + 0.94, p.z], s: [1, 1, 1] });
     }
   }
   if (!A.length) return;
   ctx.root.add(inst(new T.BoxGeometry(0.56, 0.16, 0.52), opt.cushion || ctx.mats.seat, A));
-  ctx.root.add(inst(new T.BoxGeometry(0.56, 0.64, 0.12), opt.back || ctx.mats.seat2, B));
-  if (H.length) ctx.root.add(inst(new T.SphereGeometry(0.17, 6, 5), ctx.mats.heads, H));
+  ctx.root.add(inst(new T.BoxGeometry(0.56, 0.56, 0.12), opt.back || ctx.mats.seat2, B));
+  if (H.length) ctx.root.add(inst(new T.SphereGeometry(0.125, 6, 5), ctx.mats.heads, H));
 }
 
 function orchestra(ctx, o) {
@@ -477,9 +502,18 @@ function orchestra(ctx, o) {
     }
   }
   ctx.root.add(inst(new T.CylinderGeometry(0.22, 0.29, 0.6, 6), m.black, bodies));
-  ctx.root.add(inst(new T.SphereGeometry(0.135, 6, 5), m.skin, heads));
+  ctx.root.add(inst(new T.SphereGeometry(0.115, 6, 5), m.skin, heads));
   ctx.root.add(inst(new T.BoxGeometry(0.44, 0.4, 0.035), m.standBoard, stands));
   ctx.root.add(inst(new T.SphereGeometry(0.045, 5, 4), m.standLight, lights));
+
+  /* 더블베이스 · 팀파니 */
+  for (var b = 0; b < 4; b++) {
+    bx(ctx, 0.44, 1.45, 0.36, m.woodDark, o.spread * 0.5 + b * 0.56, y + 0.74, z - 2.1 + b * 0.28);
+  }
+  for (var tp = 0; tp < 3; tp++) {
+    cyl(ctx, 0.52, 0.58, 0.6, 14, m.brass, -o.spread * 0.46 - tp * 1.05, y + 0.3, z - 2.7 + (tp % 2) * 0.55);
+    cyl(ctx, 0.5, 0.5, 0.05, 14, m.standLight, -o.spread * 0.46 - tp * 1.05, y + 0.62, z - 2.7 + (tp % 2) * 0.55);
+  }
 
   /* 지휘자 */
   var cz = z + (o.depth || 3.2) + 0.9;
@@ -562,7 +596,7 @@ function organ(ctx, w, hh, y, z) {
 
 function arch(ctx, w, hh, z, tube, mat) {
   var half = new T.Mesh(new T.TorusGeometry(w / 2, tube, 8, 26, Math.PI), mat);
-  half.position.set(0, hh, z); ctx.root.add(half);
+  half.position.set(0, hh, z); half.scale.set(1, 0.46, 1); ctx.root.add(half);
   bx(ctx, tube * 2, hh, tube * 2, mat, -w / 2, hh / 2, z);
   bx(ctx, tube * 2, hh, tube * 2, mat, w / 2, hh / 2, z);
 }
@@ -718,10 +752,11 @@ function buildVienna() {
   var pts = [];
   for (var r = 0; r < 22; r++) {
     var pz = -14 + r * 1.05;
+    var py = 0.06 + r * 0.035;
     for (var i = 0; i < 16; i++) {
       var px = -6 + i * 0.85;
       if (Math.abs(px) < 0.55) continue;
-      pts.push({ x: px, y: 0.06, z: pz, ry: Math.PI });
+      pts.push({ x: px, y: py, z: pz, ry: Math.PI });
     }
   }
   seats(ctx, pts, { fill: 0.82 });
@@ -844,15 +879,15 @@ function buildBayreuth() {
   /* 무대 + 이중 프로시니엄 */
   bx(ctx, 16, 0.7, 9.5, m.stage, 0, 1.6, -18.5);
   bx(ctx, W, 12, 0.5, m.woodDark, 0, 7, -23.2);
-  arch(ctx, 17, 9.6, -13.6, 0.55, m.wood);
-  arch(ctx, 15, 8.4, -15.2, 0.35, m.woodDark);
+  arch(ctx, 17, 6.6, -13.6, 0.55, m.wood);
+  arch(ctx, 15, 5.8, -15.2, 0.35, m.woodDark);
   orchestra(ctx, { z: -18.5, y: 1.95, rows: 4, perRow: 11, spread: 10, depth: 2.2, rowGap: 1.0 });
 
   /* 오케스트라 피트 (가려진 심연) */
   bx(ctx, 15.6, 2.6, 5.4, m.dark, 0, -1.3, -10.6);
-  var cover = new T.Mesh(new T.CylinderGeometry(2.7, 2.7, 15.2, 24, 1, true, 0, Math.PI), m.woodDark);
+  var cover = new T.Mesh(new T.CylinderGeometry(1.4, 1.4, 15.2, 24, 1, true, 0, Math.PI), m.woodDark);
   cover.rotation.z = Math.PI / 2;
-  cover.position.set(0, 0.15, -10.6);
+  cover.position.set(0, -0.85, -10.6);
   cover.material = m.woodDark.clone(); cover.material.side = T.DoubleSide;
   ctx.root.add(cover);
   var pitGlow = new T.Mesh(new T.PlaneGeometry(14.4, 1.0), m.glow);
@@ -926,19 +961,33 @@ function buildParis() {
   orchestra(ctx, { z: -7, y: 1.75, rows: 5, perRow: 14, spread: 12, depth: 3.0, rowGap: 1.05 });
 
   /* 실버 리본 발코니 */
-  var ribbons = [[16.5, 4.8, 0.55], [19.5, 7.8, 0.62], [22.5, 11.0, 0.7]];
-  ribbons.forEach(function (rb, idx) {
-    var arc = new T.Mesh(new T.TorusGeometry(rb[0], rb[2], 8, 44, Math.PI * 1.25), m.silver);
-    arc.rotation.x = Math.PI / 2;
-    arc.rotation.z = -Math.PI * 0.625;
-    arc.position.set(0, rb[1], -7);
-    ctx.root.add(arc);
-    /* 발코니 바닥 */
-    var band = new T.Mesh(new T.RingGeometry(rb[0] - 2.6, rb[0], 44, 1, Math.PI * 0.125, Math.PI * 1.25), m.woodDark);
+  var ribbons = [[12.8, 4.4, 0.42], [15.4, 7.2, 0.48], [17.8, 10.0, 0.54]];
+  ribbons.forEach(function (rb) {
+    var a0 = -0.12 * Math.PI, a1 = 1.12 * Math.PI, i, a;
+    var pts = [];
+    for (i = 0; i <= 48; i++) {
+      a = a0 + (a1 - a0) * i / 48;
+      pts.push(new T.Vector3(Math.cos(a) * rb[0], rb[1], Math.sin(a) * rb[0] - 7));
+    }
+    var tube = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 90, rb[2], 8, false), m.silver);
+    ctx.root.add(tube);
+
+    var band = new T.Mesh(new T.RingGeometry(rb[0] - 2.4, rb[0] - 0.12, 56, 1, a0, a1 - a0), m.woodDark);
     band.rotation.x = -Math.PI / 2;
-    band.position.set(0, rb[1] - 0.5, -7);
+    band.position.set(0, rb[1] - 0.45, -7);
+    band.material = m.woodDark.clone(); band.material.side = T.DoubleSide;
     ctx.root.add(band);
-    houseLight(ctx, [0, rb[1] + 0.4, -6], 0.35, 20, 0xcfe0ff);
+
+    var spts = [];
+    for (var r2 = 0; r2 < 2; r2++) {
+      for (var k = 0; k < 26; k++) {
+        var aa = a0 + (a1 - a0) * (k + 0.5) / 26;
+        var rr = rb[0] - 0.9 - r2 * 1.15;
+        spts.push({ x: Math.cos(aa) * rr, y: rb[1] - 0.35, z: Math.sin(aa) * rr - 7, ry: Math.atan2(-Math.cos(aa), -Math.sin(aa)) });
+      }
+    }
+    seats(ctx, spts, { fill: 0.72 });
+    houseLight(ctx, [0, rb[1] + 0.5, 0], 0.3, 22, 0xcfe0ff);
   });
 
   /* 떠 있는 음향 클라우드 */
@@ -1042,8 +1091,8 @@ function moveToSeat(h, seatId, instant) {
 /* --------------------------------------------------------- 조명 상태 */
 function applyPerf(p, force) {
   if (!current) return;
-  ambient.intensity = 0.34 * (1 - 0.82 * p) + 0.02;
-  hemi.intensity = 0.5 * (1 - 0.74 * p);
+  ambient.intensity = 0.16 * (1 - 0.8 * p) + 0.015;
+  hemi.intensity = 0.24 * (1 - 0.72 * p);
   current.house.forEach(function (l) {
     l.intensity = l.userData.base * (1 - 0.94 * p);
   });
@@ -1289,7 +1338,7 @@ function selectHall(id) {
   state.hall = id; state.seat = 'r';
   saveState();
   renderHalls();
-  buildHall(id, 'r', false);
+  buildHall(id, 'r', true);
   renderSeats(); renderInfo(); renderNotes(); renderScreen(false); updateHud();
 }
 function selectSeat(seat) {
@@ -1443,7 +1492,12 @@ function updateCamera(dt) {
     if (k >= 1) tween = null;
   }
   camera.position.copy(cam.pos);
-  camera.rotation.set(cam.pitch, cam.yaw, 0);
+  if (!tween && !dragging) {
+    var tt = performance.now() * 0.00021;
+    camera.rotation.set(cam.pitch + Math.sin(tt * 1.7) * 0.0032, cam.yaw + Math.cos(tt * 1.27) * 0.0042, 0);
+  } else {
+    camera.rotation.set(cam.pitch, cam.yaw, 0);
+  }
   if (Math.abs(camera.fov - cam.fov) > 0.01) {
     camera.fov = cam.fov;
     camera.updateProjectionMatrix();
@@ -1494,6 +1548,19 @@ function init() {
   setTimeout(function () { bootEl.classList.add('hide'); }, 400);
   tick();
 }
+
+/* 진단용(읽기 전용) — 렌더 상태 확인에 사용 */
+window.__hall = {
+  scene: scene, renderer: renderer, camera: camera, cam: cam, state: state, HALLS: HALLS,
+  info: function () {
+    return {
+      halls: HALLS.length, hall: state.hall, seat: state.seat, dark: state.dark,
+      children: scene.children.length, calls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles, fov: Math.round(cam.fov),
+      pos: [Math.round(cam.pos.x), Math.round(cam.pos.y), Math.round(cam.pos.z)]
+    };
+  }
+};
 
 window.addEventListener('error', function (e) {
   if (!bootEl) return;
