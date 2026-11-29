@@ -492,7 +492,7 @@ function texFor(h) {
     floor: woodTex(pal.floor, '255,210,160', 10, 10, '0,0,0'),
     wall: woodTex(pal.wall, '255,240,210', 6, 3, '20,12,4'),
     carpet: carpetTex(pal.seat, '255,190,160', 8, 8),
-    stage: stageWoodTex(mixHex(pal.wood, '#d6c3a2', 0.42), 4, 4),
+    stage: stageWoodTex(mixHex(pal.wood, '#d6c3a2', 0.3), 4, 4),
     velvet: velvetTex(mixHex(pal.seat, '#f0e6dc', 0.14))
   };
   TEX[h.id] = pack;
@@ -2180,7 +2180,7 @@ function buildSalzburg() {
   /* 무대 — 세계에서 가장 넓은 축에 드는 30m 폭 */
   bx(ctx, 30, 0.9, 14, m.stage, 0, 0.45, -12.6);
   bx(ctx, 30.05, 0.62, 8.6, m.stage, 0, 1.0, -15.6);
-  bx(ctx, 30.3, 1.34, 0.28, m.woodDark, 0, 0.67, -5.62);
+  bx(ctx, 30.6, 1.34, 0.3, m.woodDark, 0, 0.67, -5.47);
   bx(ctx, 30.2, 0.16, 0.18, m.woodDark, 0, 1.34, -5.52);
   bx(ctx, 30.4, 0.1, 0.3, m.brass, 0, 1.3, -5.44);
   /* 프로시니엄 — 석조 기둥과 황금 테두리 */
@@ -2199,9 +2199,7 @@ function buildSalzburg() {
   for (var rx = -14.4; rx <= 14.4; rx += 1.8) {
     sBox(ctx, 0.5, 12.6, 0.7, m.woodDark, rx, 6.8, -19.3);
   }
-  for (var rz2 = 0.4; rz2 <= 12.8; rz2 += 1.6) {
-    sBox(ctx, 29.2, 0.26, 0.5, m.woodDark, 0, rz2, -19.25);
-  }
+
 
   /* 오케스트라 */
   orchestra(ctx, { z: -10.6, y: 1.3, half: 12.4, depth: 2.4, rowGap: 1.12 });
