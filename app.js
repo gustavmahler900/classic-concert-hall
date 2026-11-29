@@ -449,7 +449,7 @@ function texFor(h) {
     wall: woodTex(pal.wall, '255,240,210', 6, 3, '20,12,4'),
     carpet: carpetTex(pal.seat, '255,190,160', 8, 8),
     stage: stageWoodTex(mixHex(pal.wood, '#d6c3a2', 0.42), 4, 4),
-    velvet: velvetTex(pal.seat)
+    velvet: velvetTex(mixHex(pal.seat, '#f0e6dc', 0.14))
   };
   TEX[h.id] = pack;
   return pack;
@@ -2056,7 +2056,7 @@ function buildParis() {
       frontPts.push({ x: fx, y: fy, z: fz, ry: Math.PI });
     }
   }
-  seats(ctx, frontPts, { fill: 0.72, clear: [[0, 4]] });
+  seats(ctx, frontPts, { fill: 0.72, clear: [[0, 4, 2.6]] });
 
   /* 포도밭 테라스 좌석 */
   var pts = [];
@@ -2071,7 +2071,7 @@ function buildParis() {
       pts.push({ x: x, y: 0.6 + r * 0.75, z: z, ry: Math.atan2(-x, -(z + 7)) });
     }
   }
-  seats(ctx, pts, { fill: 0.76, clear: [[-12.5, 2], [0, 12], [0, -16.5]] });
+  seats(ctx, pts, { fill: 0.76, clear: [[-12.5, 2], [0, 12, 2.6], [0, -16.5]] });
 
   /* 후면 벽 조명 · 루버 천장 */
   for (var zl = -18; zl <= 18; zl += 2.2) {
