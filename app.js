@@ -547,7 +547,8 @@ function hallMats(h) {
     chairWood: std({ map: t.woodDark, color: 0xb9a68f, roughness: 0.46, metalness: 0.16, envMapIntensity: 1.0 }),
     varnish: std({ color: 0x5e2a12, roughness: 0.36, metalness: 0.08, envMapIntensity: 1.15 }),
     ebony: std({ color: 0x110d0a, roughness: 0.36, metalness: 0.1 }),
-    strung: std({ color: 0xa79c86, roughness: 0.34, metalness: 0.65, envMapIntensity: 1.1 }),
+    strung: std({ color: 0x8e8571, roughness: 0.38, metalness: 0.6, envMapIntensity: 1.0 }),
+    bow: std({ color: 0x8a7e68, roughness: 0.62, metalness: 0.18 }),
     copper: std({ color: 0xbe7233, roughness: 0.24, metalness: 0.95, envMapIntensity: 1.35 }),
     brassHi: std({ color: 0xe2b86c, roughness: 0.14, metalness: 1, envMapIntensity: 1.7 }),
     piano: std({ color: 0x0c0c10, roughness: 0.12, metalness: 0.45, envMapIntensity: 1.6 }),
@@ -757,9 +758,9 @@ function vlnSet() {
     { geo: new T.BoxGeometry(0.046, 0.09, 0.02), m: M(0, -0.2, 0.018) }
   ];
   var str = [
-    { geo: new T.BoxGeometry(0.03, 0.42, 0.004), m: M(0, 0.28, 0.05) },
-    { geo: new T.BoxGeometry(0.007, 0.4, 0.003), m: M(-0.011, 0.28, 0.056) },
-    { geo: new T.BoxGeometry(0.007, 0.4, 0.003), m: M(0.011, 0.28, 0.056) }
+    { geo: new T.BoxGeometry(0.028, 0.36, 0.004), m: M(0, 0.24, 0.05) },
+    { geo: new T.BoxGeometry(0.006, 0.34, 0.003), m: M(-0.01, 0.24, 0.056) },
+    { geo: new T.BoxGeometry(0.006, 0.34, 0.003), m: M(0.01, 0.24, 0.056) }
   ];
   GEO.vlnSet = setOf({ varnish: wood, ebony: dark, strung: str });
   return GEO.vlnSet;
@@ -780,9 +781,9 @@ function celloSet() {
     { geo: new T.CylinderGeometry(0.016, 0.016, 0.62, 6), m: M(0, -0.72, 0) }
   ];
   var str = [
-    { geo: new T.BoxGeometry(0.05, 0.86, 0.005), m: M(0, 0.5, 0.072) },
-    { geo: new T.BoxGeometry(0.012, 0.8, 0.004), m: M(-0.016, 0.5, 0.078) },
-    { geo: new T.BoxGeometry(0.012, 0.8, 0.004), m: M(0.016, 0.5, 0.078) }
+    { geo: new T.BoxGeometry(0.042, 0.62, 0.004), m: M(0, 0.36, 0.072) },
+    { geo: new T.BoxGeometry(0.009, 0.58, 0.003), m: M(-0.014, 0.36, 0.078) },
+    { geo: new T.BoxGeometry(0.009, 0.58, 0.003), m: M(0.014, 0.36, 0.078) }
   ];
   GEO.celloSet = setOf({ varnish: wood, ebony: dark, strung: str });
   return GEO.celloSet;
@@ -792,14 +793,14 @@ function celloSet() {
 function bowSet() {
   if (GEO.bowSet) return GEO.bowSet;
   var stick = [
-    { geo: new T.CylinderGeometry(0.004, 0.005, 0.7, 5), m: M(0, 0, 0, 0, 0, Math.PI / 2) },
-    { geo: new T.BoxGeometry(0.02, 0.06, 0.02), m: M(-0.35, 0, 0) },
-    { geo: new T.BoxGeometry(0.02, 0.06, 0.02), m: M(0.35, 0, 0) }
+    { geo: new T.CylinderGeometry(0.0035, 0.0045, 0.62, 5), m: M(0, 0, 0, 0, 0, Math.PI / 2) },
+    { geo: new T.BoxGeometry(0.018, 0.05, 0.018), m: M(-0.31, 0, 0) },
+    { geo: new T.BoxGeometry(0.018, 0.05, 0.018), m: M(0.31, 0, 0) }
   ];
   var hair = [
-    { geo: new T.BoxGeometry(0.66, 0.012, 0.012), m: M(0, -0.03, 0.01) }
+    { geo: new T.BoxGeometry(0.58, 0.008, 0.01), m: M(0, -0.024, 0.008) }
   ];
-  GEO.bowSet = setOf({ ebony: stick, sheet: hair });
+  GEO.bowSet = setOf({ ebony: stick, bow: hair });
   return GEO.bowSet;
 }
 
@@ -1102,8 +1103,8 @@ function orchestra(ctx, o) {
       var zz = zc - (1.3 + row * gap);
       musician(x, zz, chair);
       if (kind) add(kind, x, zz, opt);
-      if (kind === 'vln') B.bow.push({ p: [x + 0.16, y + 0.8, zz + 0.26], r: [0.08, 0.05, 0.3], s: [1, 1, 1] });
-      else if (kind === 'cello') B.bow.push({ p: [x + 0.2, y + 0.78, zz + 0.24], r: [0.05, 0.1, 0.16], s: [1.15, 1.15, 1.15] });
+      if (kind === 'vln') B.bow.push({ p: [x + 0.12, y + 0.75, zz + 0.2], r: [0.06, 0.05, 0.24], s: [1, 1, 1] });
+      else if (kind === 'cello') B.bow.push({ p: [x + 0.16, y + 0.74, zz + 0.2], r: [0.05, 0.1, 0.14], s: [1.1, 1.1, 1.1] });
     }
   }
 
