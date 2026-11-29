@@ -1692,7 +1692,7 @@ function buildBerlin() {
   stg.position.y = 0.7; ctx.root.add(stg);
   var trim = new T.Mesh(new T.TorusGeometry(9.7, 0.07, 6, 64), m.brass);
   trim.rotation.x = Math.PI / 2; trim.position.y = 1.4; ctx.root.add(trim);
-  orchestra(ctx, { z: 2.4, y: 1.4, half: 8.0, depth: 2.2, rowGap: 1.05 });
+  orchestra(ctx, { z: 4.0, y: 1.4, half: 8.2, depth: 2.2, rowGap: 1.08 });
   dressBerlin(ctx);
 
   /* 합창석 · 오르간 */
