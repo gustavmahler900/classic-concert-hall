@@ -265,10 +265,10 @@ var HALLS = [
       '목재 패널 — 관객석을 감싼 나무 벽이 소리를 따뜻하게 다듬습니다.'
     ],
     videos: [
-      { id: 'o01RWq09xsI', title: '말러 교향곡 2번 ‘부활’ · 넬손스 (잘츠부르크 페스티벌)', channel: 'C Major · Wiener Philharmoniker', len: '클립' },
-      { id: '96YRTgqIrec', title: '하이팅크 고별 콘서트 · 브루크너 교향곡 7번 (대축제극장)', channel: 'C Major · Wiener Philharmoniker', len: '클립' },
-      { id: 'sStsQ4KYkyk', title: '슈트라우스 ‘네 개의 마지막 노래’ · 그리고리안, 뒤다멜 (2024)', channel: 'Asmik Grigorian', len: '5분' },
-      { id: '4EX09-eJ0yk', title: '잘츠부르크 페스티벌 공식 채널 — 무대 뒤 영상 (일 트로바토레)', channel: 'Salzburger Festspiele', len: '무대 뒤' }
+      { id: 'sStsQ4KYkyk', title: '슈트라우스 ‘네 개의 마지막 노래’ · 그리고리안 · 뒤다멜 · 빈 필 (2024 실황)', channel: 'Asmik Grigorian (ARTE Concert)', len: '5분' },
+      { id: '4EX09-eJ0yk', title: '페스티벌 공식 — 무대 뒤: 일 트로바토레 (2014)', channel: 'Salzburger Festspiele', len: '무대 뒤' },
+      { id: '6R-Uc1qcKm4', title: '마리아 스투아르다 2025 공식 트레일러', channel: 'Salzburger Festspiele', len: '트레일러' },
+      { id: 'Jw6UfO36Kvw', title: '피가로의 결혼 2023 공식 트레일러 · 빈 필 (피숑)', channel: 'Salzburger Festspiele', len: '트레일러' }
     ],
     links: [
       { label: '잘츠부르크 페스티벌', url: 'https://www.salzburgerfestspiele.at/' },
