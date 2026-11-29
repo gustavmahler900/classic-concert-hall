@@ -545,7 +545,7 @@ function hallMats(h) {
     stage: std({ map: t.stage.map, roughnessMap: t.stage.rough, roughness: 0.92, metalness: 0.12, envMapIntensity: 0.9 }),
     velvet: std({ map: t.velvet, bumpMap: t.velvet, bumpScale: 0.02, roughness: 0.97, metalness: 0 }),
     chairWood: std({ map: t.woodDark, color: 0xb9a68f, roughness: 0.46, metalness: 0.16, envMapIntensity: 1.0 }),
-    varnish: std({ color: 0x5e2a12, roughness: 0.36, metalness: 0.08, envMapIntensity: 1.15 }),
+    varnish: std({ color: 0x4d2410, roughness: 0.38, metalness: 0.07, envMapIntensity: 1.1 }),
     ebony: std({ color: 0x110d0a, roughness: 0.36, metalness: 0.1 }),
     strung: std({ color: 0x8e8571, roughness: 0.38, metalness: 0.6, envMapIntensity: 1.0 }),
     bow: std({ color: 0x8a7e68, roughness: 0.62, metalness: 0.18 }),
@@ -1121,7 +1121,7 @@ function orchestra(ctx, o) {
     var sz = zz + 0.46;
     stands.push({ p: [x, y + 0.9, sz], r: [0.25, 0, 0] });
     sheets.push({ p: [x, y + 0.9, sz - 0.024], r: [0.25, 0, 0] });
-    lamps.push({ p: [x, y + 1.13, sz + 0.02] });
+    lamps.push({ p: [x, y + 1.2, sz + 0.01] });
   }
   function add(kind, x, zz, opt) {
     opt = opt || {};
@@ -1140,13 +1140,13 @@ function orchestra(ctx, o) {
       musician(x, zz, chair, kind === 'cello' ? 'cello' : 'vln');
       if (kind) add(kind, x, zz, opt);
       if (kind === 'vln') B.bow.push({ p: [x + 0.09, y + 1.02, zz + 0.27], r: [0.06, 0.05, 0.22], s: [1, 1, 1] });
-      else if (kind === 'cello') B.bow.push({ p: [x + 0.13, y + 0.86, zz + 0.26], r: [0.05, 0.1, 0.14], s: [1.1, 1.1, 1.1] });
+      else if (kind === 'cello') B.bow.push({ p: [x + 0.1, y + 0.74, zz + 0.24], r: [0.05, 0.1, 0.14], s: [0.95, 0.95, 0.95] });
     }
   }
 
   var cols = Math.max(8, Math.round(half * 1.15));
   var V = { y: 1.0, dz: 0.2, r: [-0.16, 0.22, -1.12], s: 1.45 };
-  var CE = { y: 0.84, dz: 0.14, r: [0.06, 0.16, 0.03], s: 1.0 };
+  var CE = { y: 0.66, dz: 0.14, r: [0.06, 0.16, 0.03], s: 0.72 };
   /* 현악 — 1바이올린 · 첼로가 앞줄, 2바이올린 · 비올라가 다음 줄 */
   line('vln', -0.98, -0.14, cols, 0, V);
   line('cello', 0.15, 0.96, cols - 1, 0, CE);
@@ -1157,7 +1157,7 @@ function orchestra(ctx, o) {
   /* 바깥쪽 현악 한 줄 더 (무대 폭 채우기) */
   line('vln', -0.99, -0.2, cols - 1, 3, { y: 1.0, dz: 0.2, r: [-0.16, 0.22, -1.12], s: 1.3 });
   /* 더블베이스 — 오른쪽 뒤, 서서 연주 */
-  line('cello', 0.55, 0.95, 4, 3, { y: 1.05, dz: 0.14, r: [0.06, 0.28, 0.02], s: 1.42 }, false);
+  line('cello', 0.55, 0.95, 4, 3, { y: 0.98, dz: 0.14, r: [0.06, 0.28, 0.02], s: 1.25 }, false);
 
   /* 목관 — 중앙 뒤 */
   var winds = ['flute', 'oboe', 'clarinet', 'bassoon', 'flute', 'clarinet'];
@@ -1203,12 +1203,12 @@ function orchestra(ctx, o) {
     addInstSet(ctx, playerSet('wind'), P.wind);
     addInstSet(ctx, playerSet('perc'), P.perc);
     ctx.root.add(inst(new T.BoxGeometry(0.44, 0.34, 0.028), m.standBoard, stands));
-    ctx.root.add(inst(new T.BoxGeometry(0.34, 0.25, 0.008), m.sheet, sheets));
+    ctx.root.add(inst(new T.BoxGeometry(0.3, 0.22, 0.006), m.sheetDim, sheets));
     var lampMat = new T.MeshBasicMaterial({
       map: gradTex('rgba(255,232,190,0.95)', 'rgba(255,176,96,0.25)'),
-      transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0.55
+      transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0.4
     });
-    ctx.root.add(inst(new T.PlaneGeometry(0.26, 0.26), lampMat, lamps));
+    ctx.root.add(inst(new T.PlaneGeometry(0.17, 0.17), lampMat, lamps));
     ctx.standLamp = lampMat;
   }
 
@@ -1230,7 +1230,7 @@ function orchestra(ctx, o) {
   dais(ctx, y, zc);
 
   /* 오케스트라를 부드럽게 훑는 보조 조명 (그림자 없음) */
-  spot(ctx, [0, y + 7.2, zc - 0.4], [0, y + 0.8, zc - 2.4], 0.55, 1.0);
+  spot(ctx, [0, y + 7.2, zc - 0.4], [0, y + 0.8, zc - 2.4], 0.4, 1.0);
 
   /* 무대 바닥 조명 웅덩이 */
   var pool = new T.Mesh(new T.PlaneGeometry(half * 2.4, half * 1.7), m.glow);
