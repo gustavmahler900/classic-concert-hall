@@ -1146,7 +1146,7 @@ function orchestra(ctx, o) {
 
   var cols = Math.max(8, Math.round(half * 1.15));
   var V = { y: 1.0, dz: 0.2, r: [-0.16, 0.22, -1.12], s: 1.45 };
-  var CE = { y: 0.66, dz: 0.14, r: [0.06, 0.16, 0.03], s: 0.72 };
+  var CE = { y: 0.7, dz: 0.14, r: [0.06, 0.16, 0.03], s: 0.78 };
   /* 현악 — 1바이올린 · 첼로가 앞줄, 2바이올린 · 비올라가 다음 줄 */
   line('vln', -0.98, -0.14, cols, 0, V);
   line('cello', 0.15, 0.96, cols - 1, 0, CE);
@@ -1193,7 +1193,7 @@ function orchestra(ctx, o) {
 
   /* 피아노 — 지휘자 왼쪽 */
   if (o.piano !== false) {
-    B.piano.push({ p: [-half * 0.29, y, zc + 0.95], r: [0, -0.62, 0], s: [1, 1, 1] });
+    B.piano.push({ p: [-half * 0.63, y, zc + 0.7], r: [0, -0.5, 0], s: [1, 1, 1] });
   }
 
   /* 연주자 · 악보대 */
@@ -1203,7 +1203,7 @@ function orchestra(ctx, o) {
     addInstSet(ctx, playerSet('wind'), P.wind);
     addInstSet(ctx, playerSet('perc'), P.perc);
     ctx.root.add(inst(new T.BoxGeometry(0.44, 0.34, 0.028), m.standBoard, stands));
-    ctx.root.add(inst(new T.BoxGeometry(0.3, 0.22, 0.006), m.sheetDim, sheets));
+    ctx.root.add(inst(new T.BoxGeometry(0.24, 0.17, 0.006), m.sheetDim, sheets));
     var lampMat = new T.MeshBasicMaterial({
       map: gradTex('rgba(255,232,190,0.95)', 'rgba(255,176,96,0.25)'),
       transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0.4
