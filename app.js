@@ -414,7 +414,7 @@ function hallMats(h) {
     stage: std({ map: t.wood, color: 0xffffff, roughness: 0.5, metalness: 0.04 }),
     curtain: std({ color: 0x5d1a1d, roughness: 1, metalness: 0, side: T.DoubleSide }),
     black: std({ color: 0x0a0a0f, roughness: 0.94, metalness: 0.02 }),
-    skin: std({ color: 0x8a6a50, roughness: 0.88, metalness: 0 }),
+    skin: std({ color: 0x6d5440, roughness: 0.9, metalness: 0 }),
     cloud: std({ color: 0xd8d6d0, roughness: 0.55, metalness: 0.1, emissive: 0x2a2a2a, emissiveIntensity: 0.4 }),
     glow: new T.MeshBasicMaterial({
       map: gradTex('rgba(255,236,198,0.9)', 'rgba(255,186,104,0.22)'),
@@ -428,7 +428,7 @@ function hallMats(h) {
 function newCtx(h) {
   var ctx = {
     hall: h, mats: hallMats(h), root: new T.Group(),
-    house: [], stage: [], glowMats: [], baton: null
+    house: [], stage: [], glowMats: [], beams: [], baton: null
   };
   scene.add(ctx.root);
   return ctx;
@@ -544,6 +544,24 @@ function orchestra(ctx, o) {
   pool.rotation.x = -Math.PI / 2;
   pool.position.set(0, y + 0.035, z);
   ctx.root.add(pool);
+}
+
+function beam(ctx, from, to, rTop, rBot, color, base) {
+  var v0 = new T.Vector3(from[0], from[1], from[2]);
+  var v1 = new T.Vector3(to[0], to[1], to[2]);
+  var dir = new T.Vector3().subVectors(v1, v0);
+  var len = dir.length();
+  var geo = new T.CylinderGeometry(rTop, rBot, len, 14, 1, true);
+  var mat = new T.MeshBasicMaterial({
+    color: color || 0xffdca8, transparent: true, opacity: base || 0.06,
+    blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+  });
+  var mesh = new T.Mesh(geo, mat);
+  mesh.position.copy(v0).add(v1).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.normalize());
+  ctx.root.add(mesh);
+  ctx.beams.push({ mat: mat, base: base || 0.06 });
+  return mesh;
 }
 
 function spot(ctx, pos, target, intensity, angle, shadow) {
@@ -681,11 +699,11 @@ function buildBerlin() {
   });
 
   /* 원형 무대 */
-  var stg = new T.Mesh(new T.CylinderGeometry(10.4, 10.6, 1.4, 64), m.stage);
+  var stg = new T.Mesh(new T.CylinderGeometry(9.6, 9.8, 1.4, 64), m.stage);
   stg.position.y = 0.7; ctx.root.add(stg);
-  var trim = new T.Mesh(new T.TorusGeometry(10.5, 0.07, 6, 64), m.brass);
+  var trim = new T.Mesh(new T.TorusGeometry(9.7, 0.07, 6, 64), m.brass);
   trim.rotation.x = Math.PI / 2; trim.position.y = 1.4; ctx.root.add(trim);
-  orchestra(ctx, { z: 0, y: 1.4, rows: 5, perRow: 13, spread: 11.4, depth: 3.0, rowGap: 1.05 });
+  orchestra(ctx, { z: 0, y: 1.4, rows: 5, perRow: 14, spread: 8.4, depth: 3.4, rowGap: 1.0 });
 
   /* 합창석 · 오르간 */
   var choir = [];
@@ -699,6 +717,9 @@ function buildBerlin() {
   seats(ctx, choir, { fill: 0.65, clear: [[0, -14.4]] });
   organ(ctx, 8.5, 7.5, 3.2, -18.6);
 
+  beam(ctx, [-1.5, 14.5, 7.5], [0, 1.6, -0.5], 0.3, 4.2, 0xffd9a0, 0.055);
+  beam(ctx, [4.5, 13.8, 5.5], [1.5, 1.6, 0.5], 0.25, 3.0, 0xffe2b4, 0.045);
+  beam(ctx, [-5.5, 13.8, 3.5], [-2.0, 1.6, 0.5], 0.25, 3.0, 0xffe2b4, 0.045);
   spot(ctx, [0, 13.5, 6], [0, 1.8, 0], 2.4, 0.6, true);
   spot(ctx, [-8.5, 11.5, -1], [0, 1.8, 0], 1.0, 0.7);
   spot(ctx, [8.5, 11.5, -1], [0, 1.8, 0], 1.0, 0.7);
@@ -782,6 +803,9 @@ function buildVienna() {
     ros.rotation.x = Math.PI / 2; ros.position.set(0, 16.5, z); ctx.root.add(ros);
   });
 
+  beam(ctx, [0, 15.5, -13], [0, 1.8, -21], 0.3, 4.0, 0xffd9a0, 0.05);
+  beam(ctx, [-4, 13.5, -15.5], [-2.5, 1.8, -21], 0.2, 2.6, 0xffe2b4, 0.04);
+  beam(ctx, [4, 13.5, -15.5], [2.5, 1.8, -21], 0.2, 2.6, 0xffe2b4, 0.04);
   spot(ctx, [0, 12.5, -13], [0, 2.4, -21], 2.0, 0.55, true);
   spot(ctx, [-6, 10, -19], [0, 2.2, -21], 0.9, 0.7);
   spot(ctx, [6, 10, -19], [0, 2.2, -21], 0.9, 0.7);
@@ -864,6 +888,9 @@ function buildSuntory() {
     houseLight(ctx, [0, c[1] - 0.6, c[0]], 1.5, 30, 0xffdca8);
   });
 
+  beam(ctx, [0, 14.5, -3], [0, 1.8, -10.5], 0.3, 4.0, 0xffdcae, 0.05);
+  beam(ctx, [-5, 12.5, -6], [-3, 1.8, -10.5], 0.2, 2.6, 0xffe2b4, 0.04);
+  beam(ctx, [5, 12.5, -6], [3, 1.8, -10.5], 0.2, 2.6, 0xffe2b4, 0.04);
   spot(ctx, [0, 12, -4], [0, 1.8, -10.5], 2.2, 0.6, true);
   spot(ctx, [-8, 9.5, -8], [0, 1.8, -10.5], 0.9, 0.7);
   spot(ctx, [8, 9.5, -8], [0, 1.8, -10.5], 0.9, 0.7);
@@ -946,6 +973,9 @@ function buildBayreuth() {
     });
   }
 
+  beam(ctx, [0, 13.5, -11], [0, 2.2, -18.5], 0.28, 3.6, 0xffd7a0, 0.05);
+  beam(ctx, [-3.5, 12.5, -12.5], [-2, 2.2, -18.5], 0.2, 2.4, 0xffe2b4, 0.04);
+  beam(ctx, [3.5, 12.5, -12.5], [2, 2.2, -18.5], 0.2, 2.4, 0xffe2b4, 0.04);
   spot(ctx, [0, 11, -6], [0, 2.6, -18.5], 2.1, 0.5, true);
   spot(ctx, [-6, 8, -12], [0, 2.4, -18.5], 0.8, 0.65);
   spot(ctx, [6, 8, -12], [0, 2.4, -18.5], 0.8, 0.65);
@@ -1055,6 +1085,9 @@ function buildParis() {
   bigRing.rotation.x = Math.PI / 2; bigRing.position.set(0, 15.4, 0); ctx.root.add(bigRing);
   houseLight(ctx, [0, 14.6, 0], 1.0, 40, 0xdfe9ff);
 
+  beam(ctx, [0, 14.5, 3], [0, 1.9, -7], 0.3, 4.2, 0xe8ecf4, 0.04);
+  beam(ctx, [-6, 13.5, -1], [-3.5, 1.9, -7], 0.2, 2.8, 0xdfe9ff, 0.035);
+  beam(ctx, [6, 13.5, -1], [3.5, 1.9, -7], 0.2, 2.8, 0xdfe9ff, 0.035);
   spot(ctx, [0, 12.5, 2], [0, 2.0, -7], 2.3, 0.6, true);
   spot(ctx, [-9, 10, -4], [0, 2.0, -7], 1.0, 0.75);
   spot(ctx, [9, 10, -4], [0, 2.0, -7], 1.0, 0.75);
@@ -1128,6 +1161,9 @@ function applyPerf(p, force) {
   });
   current.glowMats.forEach(function (mm) {
     mm.emissiveIntensity = 1.2 * (1 - 0.88 * p) + 0.04;
+  });
+  current.beams.forEach(function (bm) {
+    bm.mat.opacity = bm.base * (0.5 + 1.5 * p);
   });
   renderer.toneMappingExposure = 1.0 - 0.1 * p;
 }
