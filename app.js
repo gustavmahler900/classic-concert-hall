@@ -488,7 +488,7 @@ function seats(ctx, pts, opt) {
     var p = pts[i], ry = p.ry || 0;
     A.push({ p: [p.x, p.y + 0.28, p.z], r: [0, ry, 0] });
     B.push({ p: [p.x - Math.sin(ry) * 0.24, p.y + 0.56, p.z - Math.cos(ry) * 0.24], r: [0, ry, 0] });
-    if (Math.random() < (opt.fill === undefined ? 0.58 : opt.fill)) {
+    if (Math.random() < (opt.fill === undefined ? 0.66 : opt.fill)) {
       H.push({ p: [p.x, p.y + 0.94, p.z], s: [1, 1, 1] });
     }
   }
@@ -703,7 +703,7 @@ function buildBerlin() {
   stg.position.y = 0.7; ctx.root.add(stg);
   var trim = new T.Mesh(new T.TorusGeometry(9.7, 0.07, 6, 64), m.brass);
   trim.rotation.x = Math.PI / 2; trim.position.y = 1.4; ctx.root.add(trim);
-  orchestra(ctx, { z: 0, y: 1.4, rows: 5, perRow: 14, spread: 8.4, depth: 3.4, rowGap: 1.0 });
+  orchestra(ctx, { z: 0, y: 1.4, rows: 6, perRow: 14, spread: 8.2, depth: 5.6, rowGap: 0.98 });
 
   /* 합창석 · 오르간 */
   var choir = [];
@@ -781,7 +781,7 @@ function buildVienna() {
   bx(ctx, 15.7, 1.5, 0.45, m.curtain, 0, 9.0, -16.9);
   bx(ctx, 0.5, 7.4, 0.45, m.curtain, -7.7, 5.2, -17.1);
   bx(ctx, 0.5, 7.4, 0.45, m.curtain, 7.7, 5.2, -17.1);
-  orchestra(ctx, { z: -21.2, y: 1.6, rows: 5, perRow: 12, spread: 11, depth: 2.4, rowGap: 0.95 });
+  orchestra(ctx, { z: -21.2, y: 1.6, rows: 5, perRow: 12, spread: 10.6, depth: 3.3, rowGap: 0.92 });
 
   /* 객석 */
   var pts = [];
@@ -844,7 +844,7 @@ function buildSuntory() {
   bx(ctx, W, 11, 0.5, m.woodDark, 0, 5.5, -17.2);
   organ(ctx, 13, 9, 4.9, -16.7);
   bx(ctx, 18.2, 1.6, 0.4, m.curtain, 0, 8.6, -6.2);
-  orchestra(ctx, { z: -10.5, y: 1.65, rows: 5, perRow: 14, spread: 12.5, depth: 2.8, rowGap: 1.05 });
+  orchestra(ctx, { z: -10.5, y: 1.65, rows: 5, perRow: 14, spread: 11.6, depth: 3.4, rowGap: 1.0 });
 
   /* 측면 · 후면 발코니 */
   [[4.6, 3.6], [8.4, 3.0]].forEach(function (lv) {
@@ -922,7 +922,7 @@ function buildBayreuth() {
   bx(ctx, W, 12, 0.5, m.woodDark, 0, 7, -23.2);
   arch(ctx, 17, 6.6, -13.6, 0.55, m.wood);
   arch(ctx, 15, 5.8, -15.2, 0.35, m.woodDark);
-  orchestra(ctx, { z: -18.5, y: 1.95, rows: 4, perRow: 11, spread: 10, depth: 2.2, rowGap: 1.0 });
+  orchestra(ctx, { z: -18.5, y: 1.95, rows: 4, perRow: 11, spread: 9.4, depth: 2.9, rowGap: 0.95 });
 
   /* 오케스트라 피트 (가려진 심연) */
   bx(ctx, 15.6, 2.6, 5.4, m.dark, 0, -1.3, -10.6);
@@ -1002,7 +1002,7 @@ function buildParis() {
   /* 무대 */
   bx(ctx, 18, 0.7, 10, m.stage, 0, 1.4, -7);
   bx(ctx, W, 13, 0.5, m.woodDark, 0, 6.5, -20.2);
-  orchestra(ctx, { z: -7, y: 1.75, rows: 5, perRow: 14, spread: 12, depth: 3.0, rowGap: 1.05 });
+  orchestra(ctx, { z: -7, y: 1.75, rows: 5, perRow: 14, spread: 11.4, depth: 3.8, rowGap: 1.0 });
 
   /* 실버 리본 발코니 */
   var ribbons = [[12.8, 4.4, 0.42], [15.4, 7.2, 0.48], [17.8, 10.0, 0.54]];
