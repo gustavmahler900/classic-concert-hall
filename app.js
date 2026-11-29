@@ -545,7 +545,7 @@ function hallMats(h) {
     stage: std({ map: t.stage.map, roughnessMap: t.stage.rough, roughness: 0.92, metalness: 0.12, envMapIntensity: 0.9 }),
     velvet: std({ map: t.velvet, bumpMap: t.velvet, bumpScale: 0.02, roughness: 0.97, metalness: 0 }),
     chairWood: std({ map: t.woodDark, color: 0xb9a68f, roughness: 0.46, metalness: 0.16, envMapIntensity: 1.0 }),
-    varnish: std({ color: 0x6f3418, roughness: 0.32, metalness: 0.08, envMapIntensity: 1.2 }),
+    varnish: std({ color: 0x5e2a12, roughness: 0.36, metalness: 0.08, envMapIntensity: 1.15 }),
     ebony: std({ color: 0x110d0a, roughness: 0.36, metalness: 0.1 }),
     strung: std({ color: 0xa79c86, roughness: 0.34, metalness: 0.65, envMapIntensity: 1.1 }),
     copper: std({ color: 0xbe7233, roughness: 0.24, metalness: 0.95, envMapIntensity: 1.35 }),
@@ -999,10 +999,10 @@ function chairGeos() {
   if (GEO.chair) return GEO.chair;
   var velvet = mergeGeos([
     { geo: new T.BoxGeometry(0.5, 0.1, 0.46), m: M(0, 0.45, 0) },
-    { geo: new T.BoxGeometry(0.5, 0.5, 0.085), m: M(0, 0.74, -0.2, -0.09, 0, 0) }
+    { geo: new T.BoxGeometry(0.48, 0.44, 0.085), m: M(0, 0.71, -0.2, -0.09, 0, 0) }
   ]);
   var wood = mergeGeos([
-    { geo: new T.BoxGeometry(0.54, 0.54, 0.05), m: M(0, 0.75, -0.248, -0.09, 0, 0) },
+    { geo: new T.BoxGeometry(0.52, 0.48, 0.05), m: M(0, 0.72, -0.248, -0.09, 0, 0) },
     { geo: new T.BoxGeometry(0.05, 0.44, 0.42), m: M(-0.25, 0.22, 0.0) },
     { geo: new T.BoxGeometry(0.05, 0.44, 0.42), m: M(0.25, 0.22, 0.0) },
     { geo: new T.BoxGeometry(0.5, 0.06, 0.42), m: M(0, 0.4, 0) }
@@ -1012,7 +1012,7 @@ function chairGeos() {
     { geo: new T.BoxGeometry(0.052, 0.05, 0.4), m: M(0.275, 0.62, -0.02) },
     { geo: new T.BoxGeometry(0.04, 0.2, 0.04), m: M(-0.275, 0.52, 0.16) },
     { geo: new T.BoxGeometry(0.04, 0.2, 0.04), m: M(0.275, 0.52, 0.16) },
-    { geo: new T.BoxGeometry(0.52, 0.035, 0.022), m: M(0, 0.995, -0.285, -0.09, 0, 0) }
+    { geo: new T.BoxGeometry(0.5, 0.032, 0.022), m: M(0, 0.955, -0.285, -0.09, 0, 0) }
   ]);
   GEO.chair = { velvet: sharedGeo(velvet), wood: sharedGeo(wood), gold: sharedGeo(gold) };
   return GEO.chair;
@@ -1108,7 +1108,7 @@ function orchestra(ctx, o) {
   }
 
   var cols = Math.max(8, Math.round(half * 1.15));
-  var V = { y: 0.76, dz: 0.16, r: [-0.16, 0.22, -1.12], s: 1.35 };
+  var V = { y: 0.77, dz: 0.17, r: [-0.16, 0.22, -1.12], s: 1.45 };
   var CE = { y: 0.84, dz: 0.12, r: [0.06, 0.16, 0.03], s: 1.0 };
   /* 현악 — 1바이올린 · 첼로가 앞줄, 2바이올린 · 비올라가 다음 줄 */
   line('vln', -0.98, -0.14, cols, 0, V);
@@ -1153,7 +1153,7 @@ function orchestra(ctx, o) {
 
   /* 피아노 — 지휘자 왼쪽 */
   if (o.piano !== false) {
-    B.piano.push({ p: [-half * 0.52, y, zc - 0.15], r: [0, -0.5, 0], s: [1, 1, 1] });
+    B.piano.push({ p: [-half * 0.29, y, zc + 0.95], r: [0, -0.62, 0], s: [1, 1, 1] });
   }
 
   /* 연주자 · 악보대 */
