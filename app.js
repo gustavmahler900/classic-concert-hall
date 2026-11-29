@@ -232,7 +232,7 @@ var HALLS = [
       { label: 'STAGE+', url: 'https://www.stage-plus.com/' }
     ],
     seats: {
-      r: { title: '1층 중앙 R석', dist: '무대까지 약 13m · 정면', note: '무대를 감싼 발코니가 시야 위쪽에 걸립니다. 소리는 밝고 곧게, 현의 배음이 투명하게 들립니다.', pos: [0, 2.4, 4], look: [0, 2.7, -8], fov: 60 },
+      r: { title: '1층 중앙 R석', dist: '무대까지 약 13m · 정면', note: '무대를 감싼 발코니가 시야 위쪽에 걸립니다. 소리는 밝고 곧게, 현의 배음이 투명하게 들립니다.', pos: [0, 3.0, 4.2], look: [0, 2.6, -8], fov: 60 },
       box: { title: '측면 발코니', dist: '무대까지 약 20m · 측면', note: '떠 있는 발코니에서 무대를 비스듬히 봅니다. 관악기 방향이 정면으로 향해 금관의 타격이 선명합니다.', pos: [-12.5, 6.2, 2], look: [0, 2.6, -8], fov: 62 },
       balcony: { title: '2층 발코니 정면', dist: '무대까지 약 28m · 높이 10m', note: '오케스트라 전체를 내려다보는 자리. 곡면 발코니가 소리를 관객석 안쪽으로 모아 잔향이 고르게 퍼집니다.', pos: [0, 9.6, 12], look: [0, 2.4, -8], fov: 55 },
       rear: { title: '무대 뒤 합창석', dist: '무대까지 약 11m · 무대 뒤', note: '지휘자의 얼굴과 악단의 등을 정면으로 봅니다. 무대 깊이보다 악기 사이의 균형이 궁금할 때.', pos: [0, 3.4, -16.5], look: [0, 2.6, -3], fov: 62 }
@@ -2056,7 +2056,7 @@ function buildParis() {
       frontPts.push({ x: fx, y: fy, z: fz, ry: Math.PI });
     }
   }
-  seats(ctx, frontPts, { fill: 0.72, clear: [[0, 4, 2.6]] });
+  seats(ctx, frontPts, { fill: 0.72, clear: [[0, 4.2, 3.4]] });
 
   /* 포도밭 테라스 좌석 */
   var pts = [];
