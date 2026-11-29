@@ -2928,7 +2928,13 @@ window.__hall = {
       triangles: renderer.info.render.triangles, fov: Math.round(cam.fov),
       pos: [Math.round(cam.pos.x), Math.round(cam.pos.y), Math.round(cam.pos.z)],
       buildMs: Math.round(lastBuildMs), fps: Math.round(lastFps),
-      seats: current && current.chairs ? current.chairs.length : 0
+      seats: current && current.chairs ? current.chairs.length : 0,
+      cursor: canvasEl.style.cursor, hoverSeat: !!hoverSeat,
+      seatMesh: !!(current && current.seatMesh),
+      pickAt: function (x, y) {
+        var c = pickSeat(x, y);
+        return c ? [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, Math.round(c.z * 10) / 10] : null;
+      }
     };
   }
 };
