@@ -368,7 +368,7 @@ function makeEnvTexture() {
 }
 scene.environment = makeEnvTexture();
 
-var ambient = new T.AmbientLight(0xffe6c4, 0.16);
+var ambient = new T.AmbientLight(0xffe6c4, 0.13);
 scene.add(ambient);
 var hemi = new T.HemisphereLight(0xffe7c8, 0x0d0906, 0.24);
 scene.add(hemi);
@@ -469,6 +469,20 @@ function inst(geo, mat, list) {
 
 function seats(ctx, pts, opt) {
   opt = opt || {};
+  if (opt.clear) {
+    var keep = [];
+    for (var q = 0; q < pts.length; q++) {
+      var pp = pts[q], ok = true;
+      for (var ci = 0; ci < opt.clear.length; ci++) {
+        var cx = opt.clear[ci][0], cz = opt.clear[ci][1];
+        var rr = opt.clear[ci][2] || 1.9;
+        var ddx = pp.x - cx, ddz = pp.z - cz;
+        if (ddx * ddx + ddz * ddz < rr * rr) { ok = false; break; }
+      }
+      if (ok) keep.push(pp);
+    }
+    pts = keep;
+  }
   var A = [], B = [], H = [];
   for (var i = 0; i < pts.length; i++) {
     var p = pts[i], ry = p.ry || 0;
@@ -575,7 +589,7 @@ function chandelier(ctx, x, y, z, r) {
   }
   ctx.root.add(inst(new T.SphereGeometry(0.1, 6, 5), mat, drops));
   cyl(ctx, 0.03, 0.03, 1.6, 4, m.gold, x, y + 2.0, z);
-  houseLight(ctx, [x, y - 0.4, z], 1.5, 34, 0xffd7a0);
+  houseLight(ctx, [x, y - 0.4, z], 1.0, 34, 0xffd7a0);
 }
 
 function organ(ctx, w, hh, y, z) {
@@ -662,7 +676,7 @@ function buildBerlin() {
         pts.push({ x: x, y: tr[2] + 0.05, z: z, ry: Math.atan2(-x, -z) });
       }
     }
-    seats(ctx, pts, { fill: 0.78 });
+    seats(ctx, pts, { fill: 0.78, clear: [[0, 15.2], [-16.5, 9], [0, 26], [0, -13]] });
     if (ti < 2) houseLight(ctx, [Math.cos(0.9) * (tr[0] + 2), tr[2] + 2.6, Math.sin(0.9) * (tr[0] + 2)], 0.5, 18);
   });
 
@@ -682,7 +696,7 @@ function buildBerlin() {
       choir.push({ x: cx, y: 2.6 + cr * 0.45, z: cz, ry: Math.atan2(-cx, -cz) });
     }
   }
-  seats(ctx, choir, { fill: 0.65 });
+  seats(ctx, choir, { fill: 0.65, clear: [[0, -14.4]] });
   organ(ctx, 8.5, 7.5, 3.2, -18.6);
 
   spot(ctx, [0, 13.5, 6], [0, 1.8, 0], 2.4, 0.6, true);
@@ -731,7 +745,7 @@ function buildVienna() {
           pts.push({ x: px + sgn * r * -1.25, y: y + 0.2, z: pz, ry: sgn > 0 ? -Math.PI / 2 : Math.PI / 2 });
         }
       }
-      seats(ctx, pts, { fill: 0.7 });
+      seats(ctx, pts, { fill: 0.7, clear: [[-8.4, -13], [0, 20]] });
     });
     /* 후면 발코니 */
     bx(ctx, W - 2.4, 0.3, 3.2, m.wood, 0, y, 23.4);
@@ -759,7 +773,7 @@ function buildVienna() {
       pts.push({ x: px, y: py, z: pz, ry: Math.PI });
     }
   }
-  seats(ctx, pts, { fill: 0.82 });
+  seats(ctx, pts, { fill: 0.82, clear: [[0, -6]] });
 
   /* 샹들리에 */
   [-12, -6, 0, 6, 12].forEach(function (z) {
@@ -821,7 +835,7 @@ function buildSuntory() {
           pts.push({ x: px, y: y + 0.2, z: -10 + k * 1.75, ry: sgn > 0 ? -Math.PI / 2 : Math.PI / 2 });
         }
       }
-      seats(ctx, pts, { fill: 0.7 });
+      seats(ctx, pts, { fill: 0.7, clear: [[-12.5, -2], [0, 9]] });
     });
     bx(ctx, W - 6, 0.3, 3, m.wood, 0, y, 15.4);
     bx(ctx, W - 6, 0.85, 0.1, m.brass, 0, y + 0.6, 13.9);
@@ -837,7 +851,7 @@ function buildSuntory() {
       pts.push({ x: px2, y: 0.06, z: pz, ry: Math.PI });
     }
   }
-  seats(ctx, pts, { fill: 0.8 });
+  seats(ctx, pts, { fill: 0.8, clear: [[0, 0]] });
 
   /* 둥근 천장 조명 */
   [[-1, 12.6, 1.6], [8, 12.2, 1.4]].forEach(function (c) {
@@ -908,7 +922,7 @@ function buildBayreuth() {
       pts.push({ x: px, y: py, z: pz, ry: Math.PI });
     }
   }
-  seats(ctx, pts, { fill: 0.85 });
+  seats(ctx, pts, { fill: 0.85, clear: [[0, -5], [-8.6, 7]] });
 
   /* 후면 갤러리 */
   bx(ctx, W - 2, 0.35, 4, m.wood, 0, 8.6, 20.5);
@@ -919,7 +933,7 @@ function buildBayreuth() {
       gpts.push({ x: -9 + gi * 1.05, y: 8.75, z: 19.2 + gr * 0.9, ry: 0 });
     }
   }
-  seats(ctx, gpts, { fill: 0.75 });
+  seats(ctx, gpts, { fill: 0.75, clear: [[0, 15]] });
 
   /* 벽 촛불 */
   for (var s = -16; s <= 20; s += 6) {
@@ -928,7 +942,7 @@ function buildBayreuth() {
       ctx.glowMats.push(lm);
       var bulb = new T.Mesh(new T.SphereGeometry(0.11, 6, 5), lm);
       bulb.position.set(x, 4.6, s); ctx.root.add(bulb);
-      houseLight(ctx, [x, 4.7, s], 0.45, 14, 0xffc98a);
+      houseLight(ctx, [x, 4.7, s], 0.28, 14, 0xffc98a);
     });
   }
 
@@ -991,7 +1005,7 @@ function buildParis() {
   });
 
   /* 떠 있는 음향 클라우드 */
-  var clouds = [[0, 11.5, -4, 4.2], [-6, 10.4, -8, 3.0], [6, 10.8, -8, 3.0], [-9, 12.6, -1, 3.4], [9, 12.2, -1, 3.4], [0, 13.4, 3, 3.6]];
+  var clouds = [[0, 13.4, -5, 3.4], [-6.5, 12.6, -8, 2.6], [6.5, 12.9, -8, 2.6], [-10, 14.2, -2, 2.8], [10, 14.0, -2, 2.8], [0, 15.0, 3, 3.0]];
   clouds.forEach(function (c) {
     var cl = new T.Mesh(new T.SphereGeometry(1, 24, 12), m.cloud);
     cl.scale.set(c[3], 0.34, c[3] * 0.75);
@@ -1002,6 +1016,19 @@ function buildParis() {
   under.rotation.x = -Math.PI / 2; under.position.set(0, 9.2, 0);
   under.material = m.glow.clone(); under.material.opacity = 0.25;
   ctx.root.add(under);
+
+  /* 정면 객석 행 */
+  var frontPts = [];
+  for (var fr = 0; fr < 10; fr++) {
+    var fz = -1.2 + fr * 1.05;
+    var fy = 0.06 + fr * 0.085;
+    for (var fi = 0; fi < 18; fi++) {
+      var fx = -7.7 + fi * 0.9;
+      if (Math.abs(fx) < 0.62) continue;
+      frontPts.push({ x: fx, y: fy, z: fz, ry: Math.PI });
+    }
+  }
+  seats(ctx, frontPts, { fill: 0.72, clear: [[0, 4]] });
 
   /* 포도밭 테라스 좌석 */
   var pts = [];
@@ -1016,7 +1043,7 @@ function buildParis() {
       pts.push({ x: x, y: 0.6 + r * 0.75, z: z, ry: Math.atan2(-x, -(z + 7)) });
     }
   }
-  seats(ctx, pts, { fill: 0.76 });
+  seats(ctx, pts, { fill: 0.76, clear: [[-12.5, 2], [0, 12], [0, -16.5]] });
 
   /* 후면 벽 조명 · 루버 천장 */
   for (var zl = -18; zl <= 18; zl += 2.2) {
@@ -1091,7 +1118,7 @@ function moveToSeat(h, seatId, instant) {
 /* --------------------------------------------------------- 조명 상태 */
 function applyPerf(p, force) {
   if (!current) return;
-  ambient.intensity = 0.16 * (1 - 0.8 * p) + 0.015;
+  ambient.intensity = 0.13 * (1 - 0.8 * p) + 0.012;
   hemi.intensity = 0.24 * (1 - 0.72 * p);
   current.house.forEach(function (l) {
     l.intensity = l.userData.base * (1 - 0.94 * p);
