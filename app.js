@@ -2004,7 +2004,7 @@ function buildBayreuth() {
       pts.push({ x: px, y: py, z: pz, ry: Math.PI });
     }
   }
-  seats(ctx, pts, { fill: 0.85, clear: [[0, -5], [-8.6, 7]] });
+  seats(ctx, pts, { fill: 0.85, clear: [[0, -5, 3.0], [-8.6, 7, 2.4]] });
 
   /* 후면 갤러리 */
   bx(ctx, W - 2, 0.35, 4, m.wood, 0, 8.6, 20.5);
