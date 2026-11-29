@@ -93,7 +93,7 @@ var HALLS = [
       { label: 'STAGE+ · 넬손스 말러 1번', url: 'https://www.stage-plus.com/video/vod_concert_APNM8GRFDPHMASJKBSOJ4DHO' }
     ],
     seats: {
-      r: { title: '1층 중앙 R석', dist: '무대까지 약 14m · 정면', note: '황금홀의 정석 자리. 무대 위 악단과 함께 천장 장식이 시야에 들어오고, 측면 반사가 정면에서 가장 균형 있게 도착합니다.', pos: [0, 1.95, -8], look: [0, 2.6, -21], fov: 58 },
+      r: { title: '1층 중앙 R석', dist: '무대까지 약 14m · 정면', note: '황금홀의 정석 자리. 무대 위 악단과 함께 천장 장식이 시야에 들어오고, 측면 반사가 정면에서 가장 균형 있게 도착합니다.', pos: [0, 1.9, -6], look: [0, 2.7, -21], fov: 58 },
       box: { title: '1층 측면 박스', dist: '무대까지 약 20m · 측면', note: '카리아티드 기둥 사이로 무대를 봅니다. 무대 폭이 줄어드는 대신, 벽 반사음이 가까워 현의 윤곽이 유난히 선명합니다.', pos: [-8.4, 5.4, -13], look: [0, 2.6, -21], fov: 64 },
       balcony: { title: '2층 발코니 정면', dist: '무대까지 약 26m · 높이 8m', note: '무대와 오케스트라를 위에서 내려다봅니다. 잔향이 길어 마지막 화음이 천장에 한 번 더 남는 것이 들립니다.', pos: [0, 8.4, -8], look: [0, 2.4, -21], fov: 55 },
       rear: { title: '후면 발코니 · 입석', dist: '무대까지 약 40m · 홀 맨 뒤', note: '홀 맨 뒤에서 서서 보는 자리. 소리는 가장 늦게, 가장 뭉쳐서 도착하지만, 이 홀의 긴 울림을 몸으로 느끼기엔 여기가 낫습니다.', pos: [0, 2.6, 20], look: [0, 3.2, -21], fov: 44 }
@@ -483,19 +483,21 @@ function seats(ctx, pts, opt) {
     }
     pts = keep;
   }
-  var A = [], B = [], H = [];
+  var A = [], B = [], H = [], S = [];
   for (var i = 0; i < pts.length; i++) {
     var p = pts[i], ry = p.ry || 0;
     A.push({ p: [p.x, p.y + 0.28, p.z], r: [0, ry, 0] });
     B.push({ p: [p.x - Math.sin(ry) * 0.24, p.y + 0.56, p.z - Math.cos(ry) * 0.24], r: [0, ry, 0] });
     if (Math.random() < (opt.fill === undefined ? 0.66 : opt.fill)) {
       H.push({ p: [p.x, p.y + 0.94, p.z], s: [1, 1, 1] });
+      S.push({ p: [p.x, p.y + 0.66, p.z], r: [0, ry, 0] });
     }
   }
   if (!A.length) return;
   ctx.root.add(inst(new T.BoxGeometry(0.56, 0.16, 0.52), opt.cushion || ctx.mats.seat, A));
   ctx.root.add(inst(new T.BoxGeometry(0.56, 0.56, 0.12), opt.back || ctx.mats.seat2, B));
   if (H.length) ctx.root.add(inst(new T.SphereGeometry(0.125, 6, 5), ctx.mats.heads, H));
+  if (S.length) ctx.root.add(inst(new T.BoxGeometry(0.4, 0.26, 0.26), ctx.mats.heads, S));
 }
 
 function orchestra(ctx, o) {
@@ -1133,7 +1135,7 @@ function buildHall(id, seatId, instant) {
 function moveToSeat(h, seatId, instant) {
   var s = seatInfo(h, seatId);
   var from = { x: cam.pos.x, y: cam.pos.y, z: cam.pos.z, yaw: cam.yaw, pitch: cam.pitch, fov: cam.fov };
-  var to = { x: s.pos[0], y: s.pos[1], z: s.pos[2], fov: (s.fov || 58) * 0.84 };
+  var to = { x: s.pos[0], y: s.pos[1], z: s.pos[2], fov: (s.fov || 58) * 0.92 };
   var a = aimAngles(s.pos, s.look);
   to.yaw = a.yaw; to.pitch = a.pitch;
 
