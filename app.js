@@ -425,6 +425,21 @@ function hallMats(h) {
   };
 }
 
+/* 재질 색을 sRGB→linear로 (r128은 색을 linear로 해석해 하얗게 뜨는 문제) */
+function srgbify(root) {
+  root.traverse(function (o) {
+    if (!o.material) return;
+    var mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (var i = 0; i < mats.length; i++) {
+      var mm = mats[i];
+      if (!mm || mm.__srgbDone) continue;
+      if (mm.color && mm.color.convertSRGBToLinear) mm.color.convertSRGBToLinear();
+      if (mm.emissive && mm.emissive.convertSRGBToLinear) mm.emissive.convertSRGBToLinear();
+      mm.__srgbDone = true;
+    }
+  });
+}
+
 function newCtx(h) {
   var ctx = {
     hall: h, mats: hallMats(h), root: new T.Group(),
@@ -1126,6 +1141,7 @@ function buildHall(id, seatId, instant) {
   var h = findHall(id) || HALLS[0];
   disposeRoot(current);
   current = BUILDERS[h.id]();
+  srgbify(current.root);
   applyPerf(perf, true);
   if (seatId) moveToSeat(h, seatId, instant);
   return h;
