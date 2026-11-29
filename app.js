@@ -284,6 +284,19 @@ var HALLS = [
   }
 ];
 var FOG_D = { berlin: 0.0062, vienna: 0.0070, suntory: 0.0066, bayreuth: 0.0082, paris: 0.0056, salzburg: 0.0058 };
+/* 걸어 다닐 수 있는 경계 (수평) */
+var BOUNDS = {
+  berlin: { r: 31.4 },
+  vienna: { x: 9.0, z: 24.2, z0: 0 },
+  suntory: { x: 15.2, z: 16.6, z0: 1 },
+  bayreuth: { x: 10.2, z: 21.6, z0: 1 },
+  paris: { x: 18.8, z: 18.8, z0: 0 },
+  salzburg: { x: 25.4, z: 21.4, z0: 1 }
+};
+for (var bi0 = 0; bi0 < HALLS.length; bi0++) {
+  var bb = BOUNDS[HALLS[bi0].id];
+  if (bb) HALLS[bi0].bounds = bb;
+}
 for (var fi0 = 0; fi0 < HALLS.length; fi0++) HALLS[fi0].fogD = FOG_D[HALLS[fi0].id];
 
 /* ------------------------------------------------------- 저장 (localStorage) */
@@ -1138,9 +1151,11 @@ function flushSeats(ctx) {
       var c = ctx.chairs[i];
       list.push({ p: [c.x, c.y, c.z], r: [0, c.ry || 0, 0] });
     }
-    ctx.root.add(inst(g.velvet, m.velvet, list));
+    var seatMesh = inst(g.velvet, m.velvet, list);
+    ctx.root.add(seatMesh);
     ctx.root.add(inst(g.wood, m.chairWood, list));
     ctx.root.add(inst(g.gold, m.gold, list));
+    ctx.seatMesh = seatMesh;
   }
   if (ctx.audHeads && ctx.audHeads.length) {
     ctx.root.add(inst(new T.SphereGeometry(0.105, 6, 5), m.heads, ctx.audHeads));
@@ -1161,7 +1176,7 @@ function orchestra(ctx, o) {
 
   function musician(x, zz, chair, pose) {
     P[pose || 'vln'].push({ p: [x, y, zz], r: [0, 0, 0], s: [1, 1, 1] });
-    if (chair !== false) ctx.chairs.push({ x: x, y: y, z: zz, ry: 0 });
+    if (chair !== false) ctx.chairs.push({ x: x, y: y, z: zz, ry: 0, player: true });
     var sz = zz + 0.46;
     stands.push({ p: [x, y + 0.9, sz], r: [0.25, 0, 0] });
     sheets.push({ p: [x, y + 0.87, sz - 0.055], r: [0.25, 0, 0] });
@@ -2322,6 +2337,70 @@ function moveToSeat(h, seatId, instant) {
   }
 }
 
+/* ------------------------------------------- 좌석 직접 선택 · 자유 보행 */
+var raycaster = new T.Raycaster();
+var pointerNDC = new T.Vector2();
+var hoverSeat = null;
+var keysDown = {};
+
+function pickSeat(clientX, clientY) {
+  if (!current || !current.seatMesh || !current.chairs) return null;
+  var rect = canvasEl.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+  var hits = raycaster.intersectObject(current.seatMesh, false);
+  if (!hits.length) return null;
+  var ch = current.chairs[hits[0].instanceId];
+  if (!ch || ch.player) return null;
+  return ch;
+}
+
+function sitAtSeat(ch) {
+  var h = hall(), look = seatInfo(h, 'r').look;
+  var pos = [ch.x, ch.y + 1.2, ch.z];
+  var a = aimAngles(pos, look);
+  var from = { x: cam.pos.x, y: cam.pos.y, z: cam.pos.z, yaw: cam.yaw, pitch: cam.pitch, fov: cam.fov };
+  var to = { x: pos[0], y: pos[1], z: pos[2], yaw: a.yaw, pitch: a.pitch, fov: 58 };
+  var dyaw = to.yaw - from.yaw;
+  while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+  while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+  to.yaw = from.yaw + dyaw;
+  tween = { t: 0, dur: 1.05, from: from, to: to };
+  $('chipSeat').textContent = '내가 고른 좌석';
+  $('hudNote').innerHTML = '이 좌석에 앉았습니다 · <b>W/A/S/D</b> 걷기 · 다른 좌석을 클릭해 옮겨 앉기';
+  canvasEl.style.cursor = 'grab';
+  hoverSeat = null;
+}
+
+function clampWalk() {
+  var b = hall().bounds || { x: 20, z: 20 };
+  if (b.r) {
+    var d = Math.sqrt(cam.pos.x * cam.pos.x + cam.pos.z * cam.pos.z);
+    if (d > b.r) { cam.pos.x *= b.r / d; cam.pos.z *= b.r / d; }
+    return;
+  }
+  var cz = cam.pos.z - (b.z0 || 0);
+  if (cam.pos.x > b.x) cam.pos.x = b.x;
+  if (cam.pos.x < -b.x) cam.pos.x = -b.x;
+  if (cz > b.z) cam.pos.z = b.z0 + b.z;
+  if (cz < -b.z) cam.pos.z = b.z0 - b.z;
+}
+
+function walkStep(dt) {
+  var f = (keysDown.w ? 1 : 0) - (keysDown.s ? 1 : 0);
+  var s = (keysDown.d ? 1 : 0) - (keysDown.a ? 1 : 0);
+  if ((!f && !s) || tween) return false;
+  var sp = 4.6 * Math.min(dt, 0.06);
+  var fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
+  var rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+  cam.pos.x += (fx * f + rx * s) * sp;
+  cam.pos.z += (fz * f + rz * s) * sp;
+  clampWalk();
+  return true;
+}
+
 /* --------------------------------------------------------- 조명 상태 */
 function applyPerf(p, force) {
   if (!current) return;
@@ -2632,26 +2711,50 @@ function bindEvents() {
   });
 
   /* 마우스 둘러보기 */
+  var downX = 0, downY = 0, dragDist = 0;
   canvasEl.addEventListener('pointerdown', function (e) {
     dragging = true; lastX = e.clientX; lastY = e.clientY;
+    downX = e.clientX; downY = e.clientY; dragDist = 0;
     canvasEl.classList.add('dragging');
     try { canvasEl.setPointerCapture(e.pointerId); } catch (err) {}
   });
   canvasEl.addEventListener('pointermove', function (e) {
-    if (!dragging) return;
+    if (!dragging) {
+      var ch = pickSeat(e.clientX, e.clientY);
+      if (ch !== hoverSeat) {
+        hoverSeat = ch;
+        canvasEl.style.cursor = ch ? 'pointer' : 'grab';
+        if (ch) $('hudNote').innerHTML = '클릭해 이 좌석에 앉기';
+        else updateHud();
+      }
+      return;
+    }
     var dx = e.clientX - lastX, dy = e.clientY - lastY;
     lastX = e.clientX; lastY = e.clientY;
+    dragDist += Math.abs(dx) + Math.abs(dy);
     if (tween) return;
     cam.yaw -= dx * 0.0034;
     cam.pitch = clamp(cam.pitch - dy * 0.0032, -1.15, 1.05);
   });
   function endDrag(e) {
+    var wasClick = dragging && dragDist < 6;
     dragging = false;
     canvasEl.classList.remove('dragging');
     try { canvasEl.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (wasClick) {
+      var ch = pickSeat(e.clientX, e.clientY);
+      if (ch) sitAtSeat(ch);
+    }
   }
   canvasEl.addEventListener('pointerup', endDrag);
-  canvasEl.addEventListener('pointercancel', endDrag);
+  canvasEl.addEventListener('pointercancel', function (e) {
+    dragging = false;
+    canvasEl.classList.remove('dragging');
+    try { canvasEl.releasePointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvasEl.addEventListener('pointerleave', function () {
+    if (!dragging) { hoverSeat = null; canvasEl.style.cursor = 'grab'; updateHud(); }
+  });
   canvasEl.addEventListener('wheel', function (e) {
     e.preventDefault();
     if (tween) return;
@@ -2674,8 +2777,20 @@ function bindEvents() {
     }
     if (e.key === 'l' || e.key === 'L') { toggleLight(); return; }
     if (e.key === 'n' || e.key === 'N') { $('noteInput').focus(); return; }
+    var kw = e.key.toLowerCase();
+    if (kw === 'w' || kw === 'a' || kw === 's' || kw === 'd') {
+      keysDown[kw] = true;
+      e.preventDefault();
+      return;
+    }
     if (e.key === 'Escape') { var s = document.getElementById('helpModal'); if (s) s.remove(); }
   });
+
+  document.addEventListener('keyup', function (e) {
+    var k = e.key.toLowerCase();
+    if (keysDown[k]) keysDown[k] = false;
+  });
+  window.addEventListener('blur', function () { keysDown = {}; });
 
   /* 도움말 */
   $('helpBtn').addEventListener('click', showHelp);
@@ -2695,6 +2810,7 @@ function showHelp() {
     + '<p>· 마우스를 <b>끌면</b> 고개를 돌려 천장·객석·무대를 360°로 봅니다.<br>'
     + '· <b>휠</b>은 시야를 당기고 밉니다(줌).<br>'
     + '· 왼쪽에서 홀을, 아래에서 <b>좌석 4곳</b>을 바꿉니다.<br>'
+    + '· 객석 의자를 <b>클릭</b>하면 그 자리로 걸어가 앉습니다. <b>W/A/S/D</b>로 직접 걸어 다닐 수 있습니다.<br>'
     + '· 위의 <b>공연 시작</b>을 누르면 객석 조명과 샹들리에가 꺼지고 무대 조명만 남습니다.<br>'
     + '· 무대 영상 패널에서 <b>▶</b>를 누르면 유튜브 공식 영상이 재생됩니다. 영상을 보면서도 3D 공간을 둘러볼 수 있습니다.<br>'
     + '· 메모는 이 브라우저에만 저장됩니다.</p>'
@@ -2766,6 +2882,7 @@ function tick() {
     current.dust.rotation.y = tt2 * 0.4;
     current.dust.position.y = Math.sin(tt2 * 1.7) * 0.06;
   }
+  walkStep(dt);
   updateCamera(dt);
   renderer.render(scene, camera);
 
