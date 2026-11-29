@@ -238,8 +238,52 @@ var HALLS = [
       rear: { title: '무대 뒤 합창석', dist: '무대까지 약 11m · 무대 뒤', note: '지휘자의 얼굴과 악단의 등을 정면으로 봅니다. 무대 깊이보다 악기 사이의 균형이 궁금할 때.', pos: [0, 3.4, -16.5], look: [0, 2.6, -3], fov: 62 }
     }
   }
+  ,
+
+  {
+    id: 'salzburg',
+    name: '잘츠부르크 대축제극장',
+    en: 'Salzburger Festspiele · Großes Festspielhaus',
+    city: '오스트리아 잘츠부르크',
+    thumb: ['#d9b26a', '#4a3a26', '#ffe0ac'],
+    pal: {
+      wood: '#8a6a44', woodDark: '#33261a', floor: '#2a1f16', wall: '#cfc0a4',
+      accent: '#e0bd7c', seat: '#5a1b1a', seat2: '#6b241f', ceil: '#2a2118', light: '#ffe3b4'
+    },
+    meta: [
+      ['개관', '1960년 7월 26일 (카라얀 《장미의 기사》)'],
+      ['규모', '2,179석 · 폭 30m의 넓은 무대'],
+      ['설계', '클레멘스 홀츠마이스터 (Clemens Holzmeister)'],
+      ['좌석 형태', '부채꼴 계단식 — 무대를 한 폭에 담는 와이드 뷰']
+    ],
+    sound: '잘츠부르크 페스티벌의 대표 무대. 세계에서 가장 넓은 축에 드는 무대 폭과 목재 음향 패널이 만드는 따뜻하고 두툼한 울림이 특징입니다. 오페라의 큰 장면과 말러·브루크너의 대편성이 같은 폭에서 펼쳐지고, 객석은 무대를 감싸듯 부채꼴로 올라갑니다.',
+    ensemble: '빈 필하모닉',
+    conductor: '여름마다 빈 필이 상주 · 카라얀, 무티, 넬손스, 틸레만, 뒤다멜 등이 지휘',
+    points: [
+      '빈 필의 여름 본거지 — 페스티벌 기간 다섯 개의 콘서트 프로그램이 이 무대에 오릅니다.',
+      '와이드 무대 — 오케스트라가 좌우로 넓게 펼쳐져, 현과 관의 분리가 정면에서도 또렷합니다.',
+      '목재 패널 — 관객석을 감싼 나무 벽이 소리를 따뜻하게 다듬습니다.'
+    ],
+    videos: [
+      { id: 'o01RWq09xsI', title: '말러 교향곡 2번 ‘부활’ · 넬손스 (잘츠부르크 페스티벌)', channel: 'C Major · Wiener Philharmoniker', len: '클립' },
+      { id: '96YRTgqIrec', title: '하이팅크 고별 콘서트 · 브루크너 교향곡 7번 (대축제극장)', channel: 'C Major · Wiener Philharmoniker', len: '클립' },
+      { id: 'sStsQ4KYkyk', title: '슈트라우스 ‘네 개의 마지막 노래’ · 그리고리안, 뒤다멜 (2024)', channel: 'Asmik Grigorian', len: '5분' },
+      { id: '4EX09-eJ0yk', title: '잘츠부르크 페스티벌 공식 채널 — 무대 뒤 영상 (일 트로바토레)', channel: 'Salzburger Festspiele', len: '무대 뒤' }
+    ],
+    links: [
+      { label: '잘츠부르크 페스티벌', url: 'https://www.salzburgerfestspiele.at/' },
+      { label: '빈 필 공식', url: 'https://www.wienerphilharmoniker.at/' },
+      { label: 'STAGE+', url: 'https://plus.stage.berliner-philharmoniker.de/' }
+    ],
+    seats: {
+      r: { title: '1층 중앙 파르케', dist: '무대까지 약 14m · 정면', note: '부채꼴 객석의 한가운데. 30m 폭 무대가 시야에 꽉 차고, 넓게 벌린 오케스트라의 좌우 균형이 가장 잘 보입니다.', pos: [0, 3.2, 6], look: [0, 2.6, -13], fov: 62 },
+      box: { title: '1층 측면 로지', dist: '무대까지 약 20m · 측면', note: '프로시니엄 기둥 옆에서 무대를 비스듬히 봅니다. 무대 폭이 줄어드는 대신 관악기 벨과 지휘자 손이 옆에서 또렷합니다.', pos: [-14.5, 5.6, -1], look: [0, 2.6, -13], fov: 64 },
+      balcony: { title: '발코니 (1랑)', dist: '무대까지 약 26m · 높이 8m', note: '부채꼴 객석을 내려다보는 자리. 오케스트라 배치와 무대 깊이가 한눈에 들어옵니다.', pos: [0, 10.2, 9], look: [0, 2.4, -13], fov: 54 },
+      rear: { title: '후면 갤러리 (입석)', dist: '무대까지 약 34m · 홀 맨 뒤', note: '홀 맨 뒤에서 보는 자리. 소리는 가장 늦게, 가장 뭉쳐서 도착하지만 목재 벽의 긴 울림을 몸으로 느끼기엔 여기가 낫습니다.', pos: [0, 4.8, 20], look: [0, 3.0, -13], fov: 44 }
+    }
+  }
 ];
-var FOG_D = { berlin: 0.0062, vienna: 0.0070, suntory: 0.0066, bayreuth: 0.0082, paris: 0.0056 };
+var FOG_D = { berlin: 0.0062, vienna: 0.0070, suntory: 0.0066, bayreuth: 0.0082, paris: 0.0056, salzburg: 0.0058 };
 for (var fi0 = 0; fi0 < HALLS.length; fi0++) HALLS[fi0].fogD = FOG_D[HALLS[fi0].id];
 
 /* ------------------------------------------------------- 저장 (localStorage) */
@@ -2094,9 +2138,130 @@ function buildParis() {
   return ctx;
 }
 
+function buildSalzburg() {
+  var h = findHall('salzburg'), ctx = newCtx(h), m = ctx.mats;
+  var W = 54, D = 46, H = 20;
+
+  bx(ctx, W, 0.25, D, m.floor, 0, -0.12, 0);
+  var shellMat = m.wall.clone(); shellMat.side = T.BackSide;
+  var shell = new T.Mesh(new T.BoxGeometry(W, H, D), shellMat);
+  shell.position.y = H / 2; ctx.root.add(shell);
+  bx(ctx, W - 8, 0.05, D - 9, m.carpet, 0, 0.04, 1);
+
+  /* 석조 하부 띠 + 목재 음향 패널 */
+  bx(ctx, 0.4, 3.2, D - 1, m.wall, -W / 2 + 0.2, 1.6, 0);
+  bx(ctx, 0.4, 3.2, D - 1, m.wall, W / 2 - 0.2, 1.6, 0);
+  bx(ctx, W - 2, 3.2, 0.4, m.wall, 0, 1.6, -D / 2 + 0.2);
+  bx(ctx, W - 2, 3.2, 0.4, m.wall, 0, 1.6, D / 2 - 0.2);
+  for (var pz = -21; pz <= 22; pz += 2.4) {
+    [-W / 2 + 0.28, W / 2 - 0.28].forEach(function (x) {
+      bx(ctx, 0.34, 11, 0.46, m.wood, x, 9, pz);
+      bx(ctx, 0.5, 0.18, 0.62, m.gold, x, 14.55, pz);
+    });
+  }
+  for (var px2 = -W / 2 + 3; px2 <= W / 2 - 3; px2 += 2.4) {
+    bx(ctx, 0.46, 11, 0.34, m.wood, px2, 9, D / 2 - 0.28);
+  }
+
+  /* 천장 — 목재 슬랫 + 빛 홈 */
+  bx(ctx, W, 0.3, D, m.woodDark, 0, H - 0.15, 0);
+  for (var cz2 = -21; cz2 <= 21; cz2 += 3.2) bx(ctx, W - 2, 0.28, 0.5, m.wood, 0, H - 0.46, cz2);
+  var coveMat = new T.MeshStandardMaterial({
+    color: 0xffe8c8, emissive: 0xffd39a, emissiveIntensity: 1.0, roughness: 0.5
+  });
+  ctx.glowMats.push(coveMat);
+  [-22, -11, 0, 11, 22].forEach(function (xx) {
+    var c = new T.Mesh(new T.BoxGeometry(0.45, 0.12, D - 8), coveMat);
+    c.position.set(xx, H - 0.62, 0); ctx.root.add(c);
+  });
+  houseLight(ctx, [0, 15.5, 6], 1.3, 46, 0xffe0b8);
+  houseLight(ctx, [0, 14.5, -12], 1.0, 34, 0xffdcb0);
+
+  /* 무대 — 세계에서 가장 넓은 축에 드는 30m 폭 */
+  bx(ctx, 30, 0.9, 14, m.stage, 0, 0.45, -12.6);
+  bx(ctx, 30.05, 0.62, 8.6, m.stage, 0, 1.0, -15.6);
+  bx(ctx, 30.2, 0.16, 0.18, m.woodDark, 0, 1.34, -5.52);
+  bx(ctx, 30.4, 0.1, 0.3, m.brass, 0, 1.3, -5.44);
+  /* 프로시니엄 — 석조 기둥과 황금 테두리 */
+  [-16.6, 16.6].forEach(function (x) {
+    bx(ctx, 2.4, 13.4, 2.0, m.wall, x, 6.7, -5.2);
+    bx(ctx, 3.0, 0.5, 2.5, m.gold, x, 13.5, -5.2);
+    bx(ctx, 2.6, 0.45, 2.1, m.woodDark, x, 0.24, -5.2);
+  });
+  bx(ctx, 35.8, 2.2, 2.2, m.wall, 0, 11.6, -5.2);
+  bx(ctx, 36.2, 0.3, 2.5, m.gold, 0, 12.85, -5.2);
+  bx(ctx, 36.6, 0.16, 0.2, m.brass, 0, 10.4, -5.2);
+
+  /* 무대 뒤 목재 반사판 (오케스트라 셸) */
+  bx(ctx, 30, 13.5, 0.8, m.woodDark, 0, 7.4, -19.9);
+  for (var rz = -14.2; rz <= -8; rz += 1.55) {
+    bx(ctx, 29.4, 0.4, 0.3, m.wood, 0, 12.4, rz);
+  }
+  sBox(ctx, 30.4, 0.4, 1.2, m.gold, 0, 14.2, -19.7);
+  for (var rx = -14.4; rx <= 14.4; rx += 2.4) {
+    sBox(ctx, 0.34, 12, 0.5, m.wood, rx, 6.2, -19.4);
+  }
+
+  /* 오케스트라 */
+  orchestra(ctx, { z: -12.4, y: 1.3, half: 12.4, depth: 2.6, rowGap: 1.12 });
+
+  /* 부채꼴 계단식 객석 */
+  var pts = [];
+  for (var r = 0; r < 21; r++) {
+    var pz = -3.9 + r * 1.02;
+    var halfw = 8.2 + r * 0.66;
+    var py = 0.06 + r * 0.115;
+    var n = Math.round(halfw * 1.85);
+    for (var i = 0; i < n; i++) {
+      var t = (i - (n - 1) / 2) / ((n - 1) || 1);
+      var px = t * halfw * 2;
+      if (Math.abs(px) < 0.55) continue;
+      pts.push({ x: px, y: py, z: pz, ry: Math.PI });
+    }
+  }
+  seats(ctx, pts, { fill: 0.8, clear: [[0, 6, 3.4]] });
+
+  /* 후면 발코니 */
+  bx(ctx, W - 7, 0.4, 5.6, m.wood, 0, 7.6, 16.6);
+  bx(ctx, W - 7, 0.95, 0.14, m.brass, 0, 8.2, 13.9);
+  var bpts = [];
+  for (var br = 0; br < 3; br++) {
+    for (var bi = 0; bi < 28; bi++) {
+      bpts.push({ x: -19.5 + bi * 1.45, y: 7.8, z: 15 + br * 0.95, ry: Math.PI });
+    }
+  }
+  seats(ctx, bpts, { fill: 0.72, clear: [[0, 16.6, 3.0]] });
+  houseLight(ctx, [0, 9.4, 16], 0.55, 24, 0xffdcae);
+
+  /* 금장 몰딩 · 계단 안전등 · 발조명 */
+  sBox(ctx, 0.34, 0.3, D - 2, m.gold, -W / 2 + 0.2, 15.1, 0);
+  sBox(ctx, 0.34, 0.3, D - 2, m.gold, W / 2 - 0.2, 15.1, 0);
+  sBox(ctx, W - 2, 0.3, 0.34, m.gold, 0, 15.1, D / 2 - 0.2);
+  var lights = [];
+  for (var sr = 0; sr < 21; sr += 2) {
+    var hw = 8.2 + sr * 0.66 + 0.3;
+    lights.push({ p: [-hw, 0.12 + sr * 0.115, -3.9 + sr * 1.02], r: [0, Math.PI, 0] });
+    lights.push({ p: [hw, 0.12 + sr * 0.115, -3.9 + sr * 1.02], r: [0, Math.PI, 0] });
+  }
+  stepLights(ctx, lights);
+  var foot = [];
+  for (var f = 0; f < 30; f++) foot.push({ p: [-14.5 + f, 1.36, -5.6], r: [0, 0, 0] });
+  stepLights(ctx, foot);
+  /* 발코니 난간 동자 */
+  for (var bk = 0; bk < 24; bk++) sCyl(ctx, 0.035, 0.045, 0.78, 6, m.brass, -22.5 + bk * 1.9, 8.0, 13.9);
+
+  beam(ctx, [0, 16.5, -2], [0, 1.8, -12.4], 0.4, 5.2, 0xffdca8, 0.05);
+  beam(ctx, [-8, 15.5, -3], [-5, 1.8, -12.4], 0.28, 3.0, 0xffe2b4, 0.04);
+  beam(ctx, [8, 15.5, -3], [5, 1.8, -12.4], 0.28, 3.0, 0xffe2b4, 0.04);
+  spot(ctx, [0, 15.5, -1], [0, 2.0, -12.4], 1.35, 0.62, true);
+  spot(ctx, [-11, 13, -6], [0, 2.0, -12.4], 0.5, 0.75);
+  spot(ctx, [11, 13, -6], [0, 2.0, -12.4], 0.5, 0.75);
+  return ctx;
+}
+
 var BUILDERS = {
   berlin: buildBerlin, vienna: buildVienna, suntory: buildSuntory,
-  bayreuth: buildBayreuth, paris: buildParis
+  bayreuth: buildBayreuth, paris: buildParis, salzburg: buildSalzburg
 };
 
 /* ------------------------------------------------------------ 홀 전환 */
