@@ -985,14 +985,50 @@ function drumSet() {
   return GEO.drumSet;
 }
 
-/* 연주자 실루엣 (몸통 + 어깨) */
-function musicianGeo() {
-  if (GEO.musician) return GEO.musician;
-  GEO.musician = sharedGeo(mergeGeos([
-    { geo: new T.CylinderGeometry(0.17, 0.235, 0.6, 6), m: M(0, 0, 0) },
-    { geo: new T.BoxGeometry(0.46, 0.14, 0.24), m: M(0, 0.26, 0) }
-  ]));
-  return GEO.musician;
+/* 두 점을 잇는 팔 마디 */
+function limbGeo(a, b, r1, r2) {
+  var va = new T.Vector3(a[0], a[1], a[2]);
+  var vb = new T.Vector3(b[0], b[1], b[2]);
+  var dir = new T.Vector3().subVectors(vb, va);
+  var len = Math.max(0.03, dir.length());
+  var g = new T.CylinderGeometry(r2, r1, len, 6);
+  var q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize());
+  return {
+    geo: g,
+    m: new T.Matrix4().compose(va.clone().add(vb).multiplyScalar(0.5), q, new T.Vector3(1, 1, 1))
+  };
+}
+
+/* 자세 — [왼손, 오른손, 왼팔꿈치, 오른팔꿈치] (발밑 원점, 정면 +z) */
+var POSES = {
+  vln: [[0.33, 1.03, 0.22], [-0.06, 1.05, 0.28], [0.32, 0.84, 0.02], [-0.27, 0.82, 0.14]],
+  cello: [[0.11, 1.0, 0.35], [-0.13, 0.92, 0.34], [0.29, 0.8, 0.08], [-0.3, 0.78, 0.12]],
+  wind: [[0.04, 1.07, 0.31], [-0.03, 1.04, 0.32], [0.26, 0.83, 0.1], [-0.26, 0.81, 0.1]],
+  perc: [[0.41, 0.98, 0.38], [-0.41, 0.98, 0.38], [0.31, 0.79, 0.12], [-0.31, 0.79, 0.12]]
+};
+
+/* 연주자 — 연주복 상체 · 어깨 · 양팔 · 머리 (자세별 인스턴스) */
+function playerSet(kind) {
+  var key = 'player_' + kind;
+  if (GEO[key]) return GEO[key];
+  var black = [], skin = [];
+  black.push({ geo: new T.BoxGeometry(0.4, 0.18, 0.34), m: M(0, 0.5, 0.04) });          /* 허벅지 */
+  black.push({ geo: new T.CylinderGeometry(0.155, 0.22, 0.56, 8), m: M(0, 0.78, 0) });   /* 상체 */
+  black.push({ geo: new T.BoxGeometry(0.44, 0.14, 0.23), m: M(0, 0.99, 0) });            /* 어깨 */
+  black.push({ geo: new T.BoxGeometry(0.14, 0.3, 0.02), m: M(0, 0.85, 0.185) });         /* 연주복 깃 */
+  skin.push({ geo: new T.CylinderGeometry(0.048, 0.055, 0.09, 6), m: M(0, 1.07, 0) });   /* 목 */
+  skin.push({ geo: new T.SphereGeometry(0.105, 9, 7), m: M(0, 1.16, 0.008) });           /* 머리 */
+  black.push({ geo: new T.SphereGeometry(0.108, 9, 7, 0, Math.PI * 2, 0, Math.PI * 0.6), m: M(0, 1.17, 0.004) }); /* 머리카락 */
+  var pose = POSES[kind] || POSES.vln;
+  var sh = [[0.19, 1.0, 0], [-0.19, 1.0, 0]];
+  for (var i = 0; i < 2; i++) {
+    var hand = pose[i], elb = pose[i + 2];
+    black.push(limbGeo(sh[i], elb, 0.06, 0.045));
+    black.push(limbGeo(elb, hand, 0.045, 0.037));
+    skin.push({ geo: new T.SphereGeometry(0.047, 6, 5), m: M(hand[0], hand[1], hand[2]) });
+  }
+  GEO[key] = setOf({ black: black, skin: skin });
+  return GEO[key];
 }
 
 /* ------------------------------------------------------- 클래식 극장 의자 */
@@ -1074,18 +1110,18 @@ function orchestra(ctx, o) {
   var half = o.half || Math.min(o.spread || 9, 8);
   var gap = o.rowGap || 1.05;
   var zc = z + (o.depth === undefined ? 2.4 : o.depth);
-  var bodies = [], heads = [], stands = [], sheets = [], lamps = [];
+  var stands = [], sheets = [], lamps = [];
+  var P = { vln: [], cello: [], wind: [], perc: [] };
   var B = { vln: [], cello: [], bow: [], harp: [], piano: [], timp: [], brass: [], horn: [], flute: [], oboe: [], clarinet: [], bassoon: [], drum: [] };
   if (!ctx.chairs) ctx.chairs = [];
 
-  function musician(x, zz, chair) {
-    bodies.push({ p: [x, y + 0.33, zz] });
-    heads.push({ p: [x, y + 0.79, zz] });
+  function musician(x, zz, chair, pose) {
+    P[pose || 'vln'].push({ p: [x, y, zz], r: [0, 0, 0], s: [1, 1, 1] });
     if (chair !== false) ctx.chairs.push({ x: x, y: y, z: zz, ry: 0 });
-    var sz = zz + 0.45;
-    stands.push({ p: [x, y + 0.68, sz], r: [0.27, 0, 0] });
-    sheets.push({ p: [x, y + 0.675, sz - 0.022], r: [0.27, 0, 0] });
-    lamps.push({ p: [x, y + 0.87, sz + 0.02] });
+    var sz = zz + 0.46;
+    stands.push({ p: [x, y + 0.9, sz], r: [0.25, 0, 0] });
+    sheets.push({ p: [x, y + 0.9, sz - 0.024], r: [0.25, 0, 0] });
+    lamps.push({ p: [x, y + 1.13, sz + 0.02] });
   }
   function add(kind, x, zz, opt) {
     opt = opt || {};
@@ -1101,43 +1137,43 @@ function orchestra(ctx, o) {
       var t = n > 1 ? i / (n - 1) : 0.5;
       var x = (x0 + (x1 - x0) * t) * half;
       var zz = zc - (1.3 + row * gap);
-      musician(x, zz, chair);
+      musician(x, zz, chair, kind === 'cello' ? 'cello' : 'vln');
       if (kind) add(kind, x, zz, opt);
-      if (kind === 'vln') B.bow.push({ p: [x + 0.12, y + 0.75, zz + 0.2], r: [0.06, 0.05, 0.24], s: [1, 1, 1] });
-      else if (kind === 'cello') B.bow.push({ p: [x + 0.16, y + 0.74, zz + 0.2], r: [0.05, 0.1, 0.14], s: [1.1, 1.1, 1.1] });
+      if (kind === 'vln') B.bow.push({ p: [x + 0.09, y + 1.02, zz + 0.27], r: [0.06, 0.05, 0.22], s: [1, 1, 1] });
+      else if (kind === 'cello') B.bow.push({ p: [x + 0.13, y + 0.86, zz + 0.26], r: [0.05, 0.1, 0.14], s: [1.1, 1.1, 1.1] });
     }
   }
 
   var cols = Math.max(8, Math.round(half * 1.15));
-  var V = { y: 0.77, dz: 0.17, r: [-0.16, 0.22, -1.12], s: 1.45 };
-  var CE = { y: 0.84, dz: 0.12, r: [0.06, 0.16, 0.03], s: 1.0 };
+  var V = { y: 1.0, dz: 0.2, r: [-0.16, 0.22, -1.12], s: 1.45 };
+  var CE = { y: 0.84, dz: 0.14, r: [0.06, 0.16, 0.03], s: 1.0 };
   /* 현악 — 1바이올린 · 첼로가 앞줄, 2바이올린 · 비올라가 다음 줄 */
   line('vln', -0.98, -0.14, cols, 0, V);
   line('cello', 0.15, 0.96, cols - 1, 0, CE);
   line('vln', -0.96, -0.14, cols, 1, V);
   line('cello', 0.17, 0.94, cols - 2, 1, CE);
   line('vln', -0.94, -0.16, cols, 2, V);
-  line('vln', 0.19, 0.94, cols - 2, 2, { y: 0.77, dz: 0.16, r: [-0.16, 0.2, -1.1], s: 1.5 });
+  line('vln', 0.19, 0.94, cols - 2, 2, { y: 1.0, dz: 0.2, r: [-0.16, 0.2, -1.1], s: 1.5 });
   /* 바깥쪽 현악 한 줄 더 (무대 폭 채우기) */
-  line('vln', -0.99, -0.2, cols - 1, 3, { y: 0.76, dz: 0.16, r: [-0.16, 0.22, -1.12], s: 1.3 });
+  line('vln', -0.99, -0.2, cols - 1, 3, { y: 1.0, dz: 0.2, r: [-0.16, 0.22, -1.12], s: 1.3 });
   /* 더블베이스 — 오른쪽 뒤, 서서 연주 */
-  line('cello', 0.55, 0.95, 4, 3, { y: 1.0, dz: 0.1, r: [0.06, 0.28, 0.02], s: 1.42 }, false);
+  line('cello', 0.55, 0.95, 4, 3, { y: 1.05, dz: 0.14, r: [0.06, 0.28, 0.02], s: 1.42 }, false);
 
   /* 목관 — 중앙 뒤 */
   var winds = ['flute', 'oboe', 'clarinet', 'bassoon', 'flute', 'clarinet'];
   var wz = zc - (1.3 + 4 * gap);
   for (var wi = 0; wi < winds.length; wi++) {
     var wx = (-0.36 + (0.72 * wi) / (winds.length - 1)) * half;
-    musician(wx, wz);
-    add(winds[wi], wx, wz, { y: 0.72, dz: 0.18, r: [-1.05, 0.15, 0.04] });
+    musician(wx, wz, true, 'wind');
+    add(winds[wi], wx, wz, { y: 0.95, dz: 0.24, r: [-1.05, 0.15, 0.04] });
   }
   /* 금관 — 목관 뒤 */
   var bz = zc - (1.3 + 5 * gap);
   for (var bi = 0; bi < 9; bi++) {
     var bx2 = (-0.7 + (1.4 * bi) / 8) * half;
-    musician(bx2, bz);
-    if (bi >= 5) add('brass', bx2, bz, { y: 0.82, dz: 0.2, r: [-0.55, 0.1, -0.2] });
-    else add('horn', bx2, bz, { y: 0.8, dz: 0.1, r: [-0.35, 3.05, 0.12] });
+    musician(bx2, bz, true, 'wind');
+    if (bi >= 5) add('brass', bx2, bz, { y: 1.02, dz: 0.24, r: [-0.55, 0.1, -0.2] });
+    else add('horn', bx2, bz, { y: 1.0, dz: 0.12, r: [-0.35, 3.05, 0.12] });
   }
 
   /* 하프 — 왼쪽 */
@@ -1151,6 +1187,9 @@ function orchestra(ctx, o) {
   }
   /* 큰북 · 심벌즈 — 오른쪽 뒤 */
   add('drum', half * 0.74, zc - (1.3 + 5.2 * gap), { y: 0, dz: 0, r: [0, 0.4, 0] });
+  /* 팀파니스트 · 타악기 연주자 */
+  musician(-half * 0.6, zc - (1.3 + 5.2 * gap), true, 'perc');
+  musician(half * 0.58, zc - (1.3 + 4.4 * gap), true, 'perc');
 
   /* 피아노 — 지휘자 왼쪽 */
   if (o.piano !== false) {
@@ -1158,9 +1197,11 @@ function orchestra(ctx, o) {
   }
 
   /* 연주자 · 악보대 */
-  if (bodies.length) {
-    ctx.root.add(inst(musicianGeo(), m.black, bodies));
-    ctx.root.add(inst(new T.SphereGeometry(0.105, 6, 5), m.skin, heads));
+  if (P.vln.length || P.cello.length || P.wind.length || P.perc.length) {
+    addInstSet(ctx, playerSet('vln'), P.vln);
+    addInstSet(ctx, playerSet('cello'), P.cello);
+    addInstSet(ctx, playerSet('wind'), P.wind);
+    addInstSet(ctx, playerSet('perc'), P.perc);
     ctx.root.add(inst(new T.BoxGeometry(0.44, 0.34, 0.028), m.standBoard, stands));
     ctx.root.add(inst(new T.BoxGeometry(0.34, 0.25, 0.008), m.sheet, sheets));
     var lampMat = new T.MeshBasicMaterial({
@@ -1253,20 +1294,34 @@ function dais(ctx, y, zc) {
   legL.position.set(-0.08, y + 0.21, zc); ctx.root.add(legL);
   var legR = new T.Mesh(new T.CylinderGeometry(0.06, 0.055, 0.42, 6), legMat);
   legR.position.set(0.08, y + 0.21, zc); ctx.root.add(legR);
-  var armL = new T.Mesh(new T.CylinderGeometry(0.042, 0.036, 0.42, 6), m.black);
-  armL.position.set(-0.2, y + 0.98, zc - 0.12); armL.rotation.set(0.7, 0, 0.5); ctx.root.add(armL);
-  var armR = new T.Mesh(new T.CylinderGeometry(0.042, 0.036, 0.42, 6), m.black);
-  armR.position.set(0.22, y + 1.0, zc - 0.16); armR.rotation.set(0.9, 0, -0.45); ctx.root.add(armR);
-  var handR = new T.Mesh(new T.SphereGeometry(0.045, 6, 5), m.skin);
-  handR.position.set(0.3, y + 1.16, zc - 0.3); ctx.root.add(handR);
+  /* 양팔 — 어깨를 축으로 함께 움직이는 그룹 */
+  function armGroup(sh, hand, r1, r2) {
+    var g = new T.Group();
+    g.position.set(sh[0], sh[1], sh[2]);
+    var d = [hand[0] - sh[0], hand[1] - sh[1], hand[2] - sh[2]];
+    var limb = limbGeo([0, 0, 0], d, r1, r2);
+    var mesh = new T.Mesh(limb.geo, m.black);
+    mesh.applyMatrix4(limb.m);
+    g.add(mesh);
+    var handMesh = new T.Mesh(new T.SphereGeometry(0.047, 6, 5), m.skin);
+    handMesh.position.set(d[0], d[1], d[2]);
+    g.add(handMesh);
+    ctx.root.add(g);
+    return { g: g, hand: d };
+  }
+  var armL = armGroup([-0.19, y + 1.0, zc], [-0.34, y + 1.16, zc - 0.3], 0.055, 0.04);
+  var armR = armGroup([0.19, y + 1.0, zc], [0.33, y + 1.18, zc - 0.32], 0.055, 0.04);
+  ctx.condArmL = armL.g;
+  ctx.condArmR = armR.g;
 
-  /* 지휘봉 — 손잡이를 축으로 흔들림 */
-  var bgeo = new T.CylinderGeometry(0.007, 0.009, 0.44, 5);
-  bgeo.translate(0, 0.22, 0);
+  /* 지휘봉 — 오른손에 붙어 손잡이를 축으로 흔들림 */
+  var bgeo = new T.CylinderGeometry(0.007, 0.009, 0.46, 5);
+  bgeo.translate(0, 0.23, 0);
   var baton = new T.Mesh(bgeo, m.standLight);
-  baton.position.set(0.3, y + 1.16, zc - 0.3);
-  baton.rotation.z = -0.7;
-  ctx.root.add(baton); ctx.baton = baton;
+  baton.position.set(armR.hand[0], armR.hand[1], armR.hand[2]);
+  baton.rotation.z = -0.75;
+  armR.g.add(baton);
+  ctx.baton = baton;
 }
 
 /* 무대 위 먼지 · 공기 입자 */
@@ -2534,7 +2589,13 @@ function tick() {
     applyPerf(perf);
   }
   if (current && current.baton) {
-    current.baton.rotation.z = -0.7 + Math.sin(performance.now() * 0.0042) * 0.4;
+    var bt = performance.now() * 0.0042;
+    current.baton.rotation.z = -0.8 + Math.sin(bt) * 0.5;
+    if (current.condArmR) {
+      current.condArmR.rotation.x = Math.sin(bt * 0.5) * 0.1;
+      current.condArmR.rotation.z = Math.sin(bt * 0.33) * 0.05;
+    }
+    if (current.condArmL) current.condArmL.rotation.x = Math.sin(bt * 0.42 + 1.3) * 0.09;
   }
   if (current && current.dust) {
     var tt2 = performance.now() * 0.00006;
