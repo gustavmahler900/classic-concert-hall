@@ -1120,7 +1120,7 @@ function orchestra(ctx, o) {
     if (chair !== false) ctx.chairs.push({ x: x, y: y, z: zz, ry: 0 });
     var sz = zz + 0.46;
     stands.push({ p: [x, y + 0.9, sz], r: [0.25, 0, 0] });
-    sheets.push({ p: [x, y + 0.9, sz - 0.024], r: [0.25, 0, 0] });
+    sheets.push({ p: [x, y + 0.87, sz - 0.055], r: [0.25, 0, 0] });
     lamps.push({ p: [x, y + 1.2, sz + 0.01] });
   }
   function add(kind, x, zz, opt) {
@@ -1692,7 +1692,7 @@ function buildBerlin() {
   stg.position.y = 0.7; ctx.root.add(stg);
   var trim = new T.Mesh(new T.TorusGeometry(9.7, 0.07, 6, 64), m.brass);
   trim.rotation.x = Math.PI / 2; trim.position.y = 1.4; ctx.root.add(trim);
-  orchestra(ctx, { z: 0, y: 1.4, half: 7.6, depth: 2.2, rowGap: 1.02 });
+  orchestra(ctx, { z: 2.4, y: 1.4, half: 8.0, depth: 2.2, rowGap: 1.05 });
   dressBerlin(ctx);
 
   /* 합창석 · 오르간 */
