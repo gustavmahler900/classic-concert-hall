@@ -545,7 +545,7 @@ function hallMats(h) {
     stage: std({ map: t.stage.map, roughnessMap: t.stage.rough, roughness: 0.92, metalness: 0.12, envMapIntensity: 0.9 }),
     velvet: std({ map: t.velvet, bumpMap: t.velvet, bumpScale: 0.02, roughness: 0.97, metalness: 0 }),
     chairWood: std({ map: t.woodDark, color: 0xb9a68f, roughness: 0.46, metalness: 0.16, envMapIntensity: 1.0 }),
-    varnish: std({ color: 0x7e3b19, roughness: 0.3, metalness: 0.08, envMapIntensity: 1.2 }),
+    varnish: std({ color: 0x6f3418, roughness: 0.32, metalness: 0.08, envMapIntensity: 1.2 }),
     ebony: std({ color: 0x110d0a, roughness: 0.36, metalness: 0.1 }),
     strung: std({ color: 0xa79c86, roughness: 0.34, metalness: 0.65, envMapIntensity: 1.1 }),
     copper: std({ color: 0xbe7233, roughness: 0.24, metalness: 0.95, envMapIntensity: 1.35 }),
@@ -1107,47 +1107,49 @@ function orchestra(ctx, o) {
     }
   }
 
-  var cols = Math.max(7, Math.round(half * 1.0));
+  var cols = Math.max(8, Math.round(half * 1.15));
   var V = { y: 0.76, dz: 0.16, r: [-0.16, 0.22, -1.12], s: 1.35 };
-  var CE = { y: 0.88, dz: 0.12, r: [0.06, 0.16, 0.03], s: 1.0 };
+  var CE = { y: 0.84, dz: 0.12, r: [0.06, 0.16, 0.03], s: 1.0 };
   /* 현악 — 1바이올린 · 첼로가 앞줄, 2바이올린 · 비올라가 다음 줄 */
-  line('vln', -0.97, -0.15, cols, 0, V);
-  line('cello', 0.16, 0.95, cols - 1, 0, CE);
-  line('vln', -0.95, -0.15, cols, 1, V);
-  line('cello', 0.18, 0.92, cols - 2, 1, CE);
-  line('vln', -0.92, -0.18, cols, 2, V);
-  line('vln', 0.2, 0.92, cols - 2, 2, { y: 0.77, dz: 0.16, r: [-0.16, 0.2, -1.1], s: 1.5 });
+  line('vln', -0.98, -0.14, cols, 0, V);
+  line('cello', 0.15, 0.96, cols - 1, 0, CE);
+  line('vln', -0.96, -0.14, cols, 1, V);
+  line('cello', 0.17, 0.94, cols - 2, 1, CE);
+  line('vln', -0.94, -0.16, cols, 2, V);
+  line('vln', 0.19, 0.94, cols - 2, 2, { y: 0.77, dz: 0.16, r: [-0.16, 0.2, -1.1], s: 1.5 });
+  /* 바깥쪽 현악 한 줄 더 (무대 폭 채우기) */
+  line('vln', -0.99, -0.2, cols - 1, 3, { y: 0.76, dz: 0.16, r: [-0.16, 0.22, -1.12], s: 1.3 });
   /* 더블베이스 — 오른쪽 뒤, 서서 연주 */
   line('cello', 0.55, 0.95, 4, 3, { y: 1.0, dz: 0.1, r: [0.06, 0.28, 0.02], s: 1.42 }, false);
 
   /* 목관 — 중앙 뒤 */
   var winds = ['flute', 'oboe', 'clarinet', 'bassoon', 'flute', 'clarinet'];
-  var wz = zc - (1.3 + 3 * gap);
+  var wz = zc - (1.3 + 4 * gap);
   for (var wi = 0; wi < winds.length; wi++) {
     var wx = (-0.36 + (0.72 * wi) / (winds.length - 1)) * half;
     musician(wx, wz);
     add(winds[wi], wx, wz, { y: 0.72, dz: 0.18, r: [-1.05, 0.15, 0.04] });
   }
   /* 금관 — 목관 뒤 */
-  var bz = zc - (1.3 + 4 * gap);
-  for (var bi = 0; bi < 7; bi++) {
-    var bx2 = (-0.62 + (1.24 * bi) / 6) * half;
+  var bz = zc - (1.3 + 5 * gap);
+  for (var bi = 0; bi < 9; bi++) {
+    var bx2 = (-0.7 + (1.4 * bi) / 8) * half;
     musician(bx2, bz);
-    if (bi >= 4) add('brass', bx2, bz, { y: 0.82, dz: 0.2, r: [-0.55, 0.1, -0.2] });
+    if (bi >= 5) add('brass', bx2, bz, { y: 0.82, dz: 0.2, r: [-0.55, 0.1, -0.2] });
     else add('horn', bx2, bz, { y: 0.8, dz: 0.1, r: [-0.35, 3.05, 0.12] });
   }
 
   /* 하프 — 왼쪽 */
-  add('harp', -half * 0.99, zc - (1.3 + 2 * gap), { y: 0, dz: 0, r: [0, 0.5, 0] });
+  add('harp', -half * 0.99, zc - (1.3 + 2.2 * gap), { y: 0, dz: 0, r: [0, 0.5, 0] });
   if (half > 7) add('harp', -half * 0.99, zc - (1.3 + 3.6 * gap), { y: 0, dz: 0, r: [0, 0.45, 0] });
 
   /* 팀파니 — 왼쪽 뒤 */
   for (var ti = 0; ti < 4; ti++) {
-    add('timp', -half * (0.72 - ti * 0.075), zc - (1.3 + (4.6 + (ti % 2) * 0.6) * gap),
+    add('timp', -half * (0.72 - ti * 0.075), zc - (1.3 + (5.2 + (ti % 2) * 0.7) * gap),
       { y: 0, dz: 0, r: [0, 0, 0], s: 0.92 + (ti % 2) * 0.14 });
   }
   /* 큰북 · 심벌즈 — 오른쪽 뒤 */
-  add('drum', half * 0.72, zc - (1.3 + 4.6 * gap), { y: 0, dz: 0, r: [0, 0.4, 0] });
+  add('drum', half * 0.74, zc - (1.3 + 5.2 * gap), { y: 0, dz: 0, r: [0, 0.4, 0] });
 
   /* 피아노 — 지휘자 왼쪽 */
   if (o.piano !== false) {
@@ -1184,6 +1186,9 @@ function orchestra(ctx, o) {
 
   /* 지휘자 포디움 */
   dais(ctx, y, zc);
+
+  /* 오케스트라를 부드럽게 훑는 보조 조명 (그림자 없음) */
+  spot(ctx, [0, y + 7.2, zc - 0.4], [0, y + 0.8, zc - 2.4], 0.55, 1.0);
 
   /* 무대 바닥 조명 웅덩이 */
   var pool = new T.Mesh(new T.PlaneGeometry(half * 2.4, half * 1.7), m.glow);
