@@ -552,8 +552,8 @@ function orchestra(ctx, o) {
   bx(ctx, 0.36, 0.62, 0.3, m.black, 0, y + 0.52, cz);
   var ch = new T.Mesh(new T.SphereGeometry(0.135, 8, 6), m.skin);
   ch.position.set(0, y + 0.98, cz); ctx.root.add(ch);
-  var baton = new T.Mesh(new T.CylinderGeometry(0.011, 0.011, 0.85, 4), m.standLight);
-  baton.position.set(0.3, y + 1.0, cz); baton.rotation.z = -0.7;
+  var baton = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 0.42, 4), m.standLight);
+  baton.position.set(0.22, y + 1.0, cz); baton.rotation.z = -0.7;
   ctx.root.add(baton); ctx.baton = baton;
 
   /* 무대 바닥 조명 웅덩이 */
