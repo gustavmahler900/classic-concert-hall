@@ -1,0 +1,1506 @@
+"use strict";
+/* =========================================================================
+   가상 클래식 공연장 · 3D Concert Hall
+   Three.js r128 · 단일 페이지 · 공식 유튜브 영상 14개
+   ========================================================================= */
+
+var bootEl = document.getElementById('boot');
+var bootMsg = document.getElementById('bootMsg');
+if (!window.THREE) {
+  bootMsg.textContent = '3D 라이브러리를 불러오지 못했습니다. 네트워크를 확인한 뒤 새로고침해 주세요.';
+  throw new Error('THREE missing');
+}
+var T = THREE;
+
+/* ---------------------------------------------------------------- 데이터 */
+var SEAT_ORDER = ['r', 'box', 'balcony', 'rear'];
+
+var HALLS = [
+  {
+    id: 'berlin',
+    name: '베를린 필하모니',
+    en: 'Berliner Philharmonie',
+    city: '독일 베를린',
+    thumb: ['#d9b26a', '#4c3a24', '#ffd79a'],
+    pal: {
+      wood: '#7a5433', woodDark: '#2e2117', floor: '#241a12', wall: '#4a3524',
+      accent: '#d9b26a', seat: '#5f2b22', seat2: '#7b3a2c', ceil: '#3a2c1d', light: '#ffd9a4'
+    },
+    meta: [
+      ['개관', '1963년 (1960–63 건립)'],
+      ['규모', '대연주홀 2,440석 · 실내악홀 1,180석'],
+      ['설계', '한스 샤로운 (Hans Scharoun)'],
+      ['좌석 형태', '포도밭형 — 무대를 사방에서 감쌈']
+    ],
+    sound: '무대를 둘러싼 계단식 테라스가 가까운 반사음을 만들어, 악기 하나하나가 분리되어 들리면서도 무대와의 거리가 짧게 느껴집니다. 이 배치는 1963년 이 홀이 세계 최초로 도입한 뒤 전 세계 홀의 표준이 되었습니다.',
+    ensemble: '베를린 필하모닉',
+    conductor: '키릴 페트렌코 (수석 지휘자, 2019년부터)',
+    points: [
+      '말러 교향곡 5번 4악장 아다지에토 — 테라스에서 겹겹이 쌓이는 현의 층을 확인할 자리.',
+      '베토벤 교향곡 9번 — 페트렌코 취임 연주(2019)로 시작된 이 악단의 현재.',
+      '실황 전막은 공식 디지털 콘서트홀(DCH)에서 이어서 감상.'
+    ],
+    videos: [
+      { id: 'eIz086p-8xA', title: '말러 교향곡 9번 · 키릴 페트렌코 (리허설·해설)', channel: 'Berliner Philharmoniker', len: 'Upbeat' },
+      { id: '39OFMgh6JwY', title: '말러 교향곡 5번 4악장 아다지에토 · 사이먼 래틀', channel: 'Berliner Philharmoniker', len: '클립' },
+      { id: 'IDOAT1ZbTRI', title: '베토벤 교향곡 9번 · 페트렌코 (취임 연주, 2019)', channel: 'Berliner Philharmoniker', len: '클립' }
+    ],
+    links: [
+      { label: '디지털 콘서트홀', url: 'https://www.digitalconcerthall.com/' },
+      { label: '베를린 필 공식', url: 'https://www.berliner-philharmoniker.de/' },
+      { label: 'STAGE+', url: 'https://www.stage-plus.com/' }
+    ],
+    seats: {
+      r: { title: '1층 중앙 R석', dist: '무대까지 약 12m · 정면', note: '지휘자의 손과 현악기 활이 정면으로 보입니다. 무대가 낮고 가까워, 테라스에 앉은 옆 블록 관객이 시야 가장자리에 함께 들어옵니다.', pos: [0, 3.0, 15], look: [0, 2.2, 0], fov: 58 },
+      box: { title: '1층 측면 테라스', dist: '무대까지 약 18m · 45° 측면', note: '첼로·베이스의 앞면과 관악기 벨이 옆에서 보입니다. 무대의 깊이는 줄지만 악기별 소리가 더 또렷하게 갈라집니다.', pos: [-16.5, 4.9, 9], look: [0, 2.1, 0], fov: 62 },
+      balcony: { title: '2층 발코니 정면', dist: '무대까지 약 24m · 높이 9m', note: '오케스트라 전체 배치가 한눈에 들어옵니다. 아래 테라스가 소리를 한 번 섞어 주어 고음이 부드러워지고 전체가 하나로 뭉쳐 들립니다.', pos: [0, 8.4, 23], look: [0, 2.0, 0], fov: 52 },
+      rear: { title: '합창석 (무대 뒤)', dist: '무대까지 약 10m · 무대 뒤', note: '지휘자의 얼굴을 정면으로 봅니다. 관악기는 관객석 쪽으로 소리를 내보내므로 여기서는 금관이 조금 멀고, 목관과 현이 가깝게 들립니다.', pos: [0, 4.8, -14.5], look: [0, 2.2, 0], fov: 60 }
+    }
+  },
+
+  {
+    id: 'vienna',
+    name: '빈 무지크페라인 황금홀',
+    en: 'Wiener Musikverein · Goldener Saal',
+    city: '오스트리아 빈',
+    thumb: ['#f0cf8a', '#5a4326', '#ffe3ae'],
+    pal: {
+      wood: '#b08a52', woodDark: '#3a2a18', floor: '#2b1a14', wall: '#e8dcc0',
+      accent: '#f0cf8a', seat: '#6e1f24', seat2: '#8c2a2e', ceil: '#f2e6c8', light: '#ffe6b8'
+    },
+    meta: [
+      ['개관', '1870년 1월 6일'],
+      ['규모', '황금홀 1,744석 + 입석 약 300'],
+      ['설계', '테오필 한젠 (Theophil Hansen)'],
+      ['좌석 형태', '쇼박스형 — 길이 49m · 폭 19m · 높이 18m']
+    ],
+    sound: '좁고 긴 상자 모양, 두꺼운 석고벽, 다중 반사면이 만드는 강한 측면 반사가 이 홀의 상징입니다. 따뜻하고 풍성하면서도 윤곽이 흐려지지 않는 소리 — 신년음악회의 그 울림입니다.',
+    ensemble: '빈 필하모닉',
+    conductor: '상임 지휘자 없이 단원 자치 · 신년음악회와 객원 지휘로 운영',
+    points: [
+      '신년음악회 — 슈트라우스 가문 음악이 이 홀에서 가장 잘 울립니다.',
+      '말러 교향곡 — 넬손스의 말러 사이클이 STAGE+에서 이 홀 무대로 공개됩니다.',
+      '금빛 천장과 카리아티드 — 무대 위보다 천장을 한 번 올려다볼 것.'
+    ],
+    videos: [
+      { id: 'I5iUImCRInw', title: '베토벤 교향곡 9번 · 리카르도 무티', channel: 'Vienna Philharmonic', len: '5분' },
+      { id: 'q_kw904K2bw', title: '베토벤 교향곡 5번 전곡 · 크리스티안 틸레만 (무지크페라인)', channel: 'DW Classical Music', len: '전곡' },
+      { id: 'l3e26D3yS9A', title: "비발디 사계 중 '여름'", channel: 'Vienna Philharmonic', len: '2분' }
+    ],
+    links: [
+      { label: '빈 필 공식', url: 'https://www.wienerphilharmoniker.at/' },
+      { label: '무지크페라인', url: 'https://www.musikverein.at/' },
+      { label: 'STAGE+ · 넬손스 말러 1번', url: 'https://www.stage-plus.com/video/vod_concert_APNM8GRFDPHMASJKBSOJ4DHO' }
+    ],
+    seats: {
+      r: { title: '1층 중앙 R석', dist: '무대까지 약 14m · 정면', note: '황금홀의 정석 자리. 무대 위 악단과 함께 천장 장식이 시야에 들어오고, 측면 반사가 정면에서 가장 균형 있게 도착합니다.', pos: [0, 1.55, -6], look: [0, 2.6, -21], fov: 58 },
+      box: { title: '1층 측면 박스', dist: '무대까지 약 20m · 측면', note: '카리아티드 기둥 사이로 무대를 봅니다. 무대 폭이 줄어드는 대신, 벽 반사음이 가까워 현의 윤곽이 유난히 선명합니다.', pos: [-8.4, 5.4, -13], look: [0, 2.6, -21], fov: 64 },
+      balcony: { title: '2층 발코니 정면', dist: '무대까지 약 26m · 높이 8m', note: '무대와 오케스트라를 위에서 내려다봅니다. 잔향이 길어 마지막 화음이 천장에 한 번 더 남는 것이 들립니다.', pos: [0, 8.4, -8], look: [0, 2.4, -21], fov: 55 },
+      rear: { title: '후면 발코니 · 입석', dist: '무대까지 약 40m · 홀 맨 뒤', note: '홀 맨 뒤에서 서서 보는 자리. 소리는 가장 늦게, 가장 뭉쳐서 도착하지만, 이 홀의 긴 울림을 몸으로 느끼기엔 여기가 낫습니다.', pos: [0, 2.6, 20], look: [0, 3.2, -21], fov: 44 }
+    }
+  },
+
+  {
+    id: 'suntory',
+    name: '도쿄 산토리홀',
+    en: 'Suntory Hall, Tokyo',
+    city: '일본 도쿄 아카사카',
+    thumb: ['#e6c08a', '#4a3624', '#ffdca6'],
+    pal: {
+      wood: '#8c4a30', woodDark: '#2a1710', floor: '#22130d', wall: '#7a3b28',
+      accent: '#e6c08a', seat: '#4a1a16', seat2: '#6a2a22', ceil: '#3a2118', light: '#ffdca6'
+    },
+    meta: [
+      ['개관', '1986년 10월 12일'],
+      ['규모', '대홀 2,006석 (소홀 블루로즈 384–432석)'],
+      ['설계', '야스이 건축 · 음향 나가타 미노루'],
+      ['좌석 형태', '포도밭형을 절충한 하이브리드']
+    ],
+    sound: "카라얀이 '소리의 보석함'이라 부른 홀. 무대 뒤·측면 좌석을 베를린 필보다 줄인 절충형이라, 쇼박스의 밀도와 포도밭형의 둘러싸임을 함께 가집니다. 후면 벽에는 리거 오르간(74스톱·5,898관)이 있습니다.",
+    ensemble: '상주 악단 없음 — 세계 악단 일본 투어의 중심 무대',
+    conductor: '빈 필하모닉 위크 인 재팬, NHK 교향악단·요미우리 니혼 교향악단 정기연주 등',
+    points: [
+      '무대 뒤 좌석 — 오케스트라의 앞면과 지휘자 얼굴을 동시에 보는 희귀한 시점.',
+      '오르간 — 대홀 후면의 5,898관, 마지막 화음 뒤에 한 번 올려다볼 것.',
+      '2026년 개관 40주년 시즌.'
+    ],
+    videos: [
+      { id: '180z7rAu98M', title: '빈 필하모닉 & 게르기에프 — 산토리홀 (2020)', channel: 'Suntory', len: '공연' },
+      { id: 'QT2vHTe6_NE', title: '요미우리 니혼 교향악단 제603회 정기연주회 (산토리홀 발췌)', channel: '読響 Yomiuri Nippon SO', len: '발췌' }
+    ],
+    links: [
+      { label: '산토리홀 공식', url: 'https://www.suntory.co.jp/suntoryhall/' },
+      { label: 'STAGE+', url: 'https://www.stage-plus.com/' }
+    ],
+    seats: {
+      r: { title: '1층 중앙 R석', dist: '무대까지 약 13m · 정면', note: '무대와 오르간이 한 화면에 들어오는 중심 자리. 절충형 좌석 덕분에 측면 반사가 과하지 않고 소리가 곧게 도착합니다.', pos: [0, 1.55, 0], look: [0, 2.6, -11], fov: 58 },
+      box: { title: '1층 측면', dist: '무대까지 약 17m · 측면', note: '무대 옆 블록에서 관악기를 정면으로 마주합니다. 목관의 방향감이 가장 분명한 자리.', pos: [-12.5, 3.4, -2], look: [0, 2.5, -11], fov: 62 },
+      balcony: { title: '2층 발코니', dist: '무대까지 약 22m · 높이 7m', note: '오케스트라 배치를 위에서 읽습니다. 홀 뒤쪽 오르간 앞이라 잔향이 조금 더 길게 들립니다.', pos: [0, 7.6, 9], look: [0, 2.3, -11], fov: 55 },
+      rear: { title: '무대 뒤 좌석', dist: '무대까지 약 9m · 무대 뒤', note: '지휘자의 지시와 악단의 등을 봅니다. 관객석을 향해 퍼지는 소리를 뒤에서 받아, 금관이 유난히 크게 들립니다.', pos: [0, 3.6, -14], look: [0, 2.4, -2], fov: 64 }
+    }
+  },
+
+  {
+    id: 'bayreuth',
+    name: '바이로이트 축제극장',
+    en: 'Bayreuth Festspielhaus',
+    city: '독일 바이로이트',
+    thumb: ['#c8a06a', '#3a2b1d', '#f4c98a'],
+    pal: {
+      wood: '#6b4a2c', woodDark: '#241a12', floor: '#2a1c12', wall: '#5a3f27',
+      accent: '#c8a06a', seat: '#5a2a1e', seat2: '#743626', ceil: '#241a13', light: '#f4c98a'
+    },
+    meta: [
+      ['개관', '1876년 (초연: 8월 13–17일, 링 전곡)'],
+      ['규모', '1,925석 · 목조 내부 · 잔향 1.55초'],
+      ['설계', '고트프리트 젬퍼 안을 바탕으로 바그너·오토 브뤼크발트'],
+      ['좌석 형태', '부채꼴 단일 경사 객석 + 후면 갤러리']
+    ],
+    sound: "오케스트라 피트가 무대 아래로 내려가 덮개로 가려져, 악단은 관객에게 보이지 않습니다. 바그너가 '신비의 심연'이라 부른 이 구조가 소리를 먼저 무대 위로 섞어 올려 보내고, 이중 프로시니엄이 무대를 실제보다 멀게 만듭니다.",
+    ensemble: '바이로이트 축제 오케스트라',
+    conductor: '여름마다 독일 주요 악단 단원들로 구성 · 크나퍼츠부슈, 카라얀(1951), 바렌보임, 틸레만 등이 거쳐 간 피트',
+    points: [
+      '피트 — 소리가 어디서 오는지 눈으로 찾을 수 없습니다. 1막이 끝날 때까지 피트를 보지 말 것.',
+      '부채꼴 객석 — 어느 자리에서도 시선이 무대에 수직으로 떨어집니다.',
+      '2026년 개관 150주년 — 공식 채널에는 전막 대신 트레일러와 무대 뒤 영상이 올라옵니다.'
+    ],
+    videos: [
+      { id: 'nsv7tEz2hig', title: '『발퀴레의 질주』를 피트 속에서 (Der Walkürenritt hautnah)', channel: 'Bayreuther Festspiele', len: '무대 뒤' },
+      { id: 'D8QW9yY2KdY', title: '파르지팔 (2023 초연) 공식 트레일러', channel: 'Bayreuther Festspiele', len: '1분' },
+      { id: 'm549whSplAk', title: '트리스탄과 이졸데 (2024 초연) 공식 트레일러', channel: 'Bayreuther Festspiele', len: '1분' }
+    ],
+    links: [
+      { label: '바이로이트 축제 공식', url: 'https://www.bayreuther-festspiele.de/' },
+      { label: 'STAGE+', url: 'https://www.stage-plus.com/' }
+    ],
+    seats: {
+      r: { title: '파르케 중앙', dist: '무대까지 약 16m · 정면', note: '피트가 보이지 않는 대신, 소리가 무대 위에서 시작된 것처럼 들립니다. 이중 프로시니엄 때문에 무대가 실제보다 멀고 깊게 느껴집니다.', pos: [0, 1.2, -5], look: [0, 3.4, -19], fov: 56 },
+      box: { title: '후면 로지', dist: '무대까지 약 24m · 높이 4m', note: '단일 경사 객석의 뒤쪽. 목조 내부의 짧은 잔향(1.55초)이 음절을 또렷하게 남깁니다.', pos: [-8.6, 2.8, 7], look: [0, 3.2, -19], fov: 54 },
+      balcony: { title: '상층 갤러리', dist: '무대까지 약 26m · 높은 곳', note: '무대를 내려다보는 자리. 피트의 덮개 곡선이 시야 아래로 보이고, 금관은 위쪽으로 퍼져 올라옵니다.', pos: [0, 8.2, 15], look: [0, 3.2, -19], fov: 48 },
+      rear: { title: '무대 뒤 시점 (가상)', dist: '무대까지 약 12m · 무대 뒤', note: '축제극장에는 합창석이 없습니다. 이 시점은 무대 뒤에서 피트와 객석을 함께 보는 상상으로, 소리가 뒤집혀 들리는 방향 감각을 확인하는 용도입니다.', pos: [0, 4.2, -23], look: [0, 2.6, -6], fov: 62 }
+    }
+  },
+
+  {
+    id: 'paris',
+    name: '필하모니 드 파리',
+    en: 'Philharmonie de Paris',
+    city: '프랑스 파리',
+    thumb: ['#cdd6e3', '#2f3a48', '#eadfc6'],
+    pal: {
+      wood: '#6d5a45', woodDark: '#1a1f27', floor: '#1c2129', wall: '#2b3342',
+      accent: '#cdd6e3', seat: '#262b36', seat2: '#333a49', ceil: '#39424f', light: '#eadfc6'
+    },
+    meta: [
+      ['개관', '2015년 1월 14일'],
+      ['규모', '그랑드 살 피에르 불레즈 2,400석'],
+      ['설계', '장 누벨 · 음향 마셜 데이 / 나가타 아쿠스틱스'],
+      ['좌석 형태', '포도밭형 + 떠 있는 발코니']
+    ],
+    sound: '무대를 감싸는 떠 있는 발코니가 가장 먼 좌석도 지휘자에서 약 33m 안에 두게 설계되었습니다. 밝고 투명하며, 프랑스 음악의 색채가 그대로 드러나는 현대적 음향입니다.',
+    ensemble: '파리 오케스트라',
+    conductor: '클라우스 메켈레 (음악감독 2021~2027) · 2027년부터 에사-페카 살로넨',
+    points: [
+      '말러 교향곡 4번 — 생중계 영상으로 이 홀의 투명한 현을 확인.',
+      '라벨·드뷔시 — 프랑스 음악의 색채가 가장 자연스럽게 앉는 홀.',
+      '발코니 — 무대를 감싼 곡면이 소리를 관객석 안쪽으로 되돌립니다.'
+    ],
+    videos: [
+      { id: 'RsgtaF8sTeA', title: '말러 교향곡 4번 · 레베카 통 (필하모니 드 파리 생중계)', channel: 'Orchestre de Paris', len: '전곡' },
+      { id: 'M29kYLylZPk', title: '바그너 《발퀴레》 1막 전주곡 · 다니엘 하딩', channel: 'Orchestre de Paris', len: '2분' },
+      { id: 'Y0xriiKjgSk', title: '라벨 《세미라미스》 (프랑스 초연)', channel: 'Orchestre de Paris', len: '8분' }
+    ],
+    links: [
+      { label: '필하모니 드 파리', url: 'https://philharmoniedeparis.fr/' },
+      { label: '파리 오케스트라', url: 'https://www.orchestredeparis.com/' },
+      { label: 'STAGE+', url: 'https://www.stage-plus.com/' }
+    ],
+    seats: {
+      r: { title: '1층 중앙 R석', dist: '무대까지 약 13m · 정면', note: '무대를 감싼 발코니가 시야 위쪽에 걸립니다. 소리는 밝고 곧게, 현의 배음이 투명하게 들립니다.', pos: [0, 1.6, 4], look: [0, 2.8, -8], fov: 60 },
+      box: { title: '측면 발코니', dist: '무대까지 약 20m · 측면', note: '떠 있는 발코니에서 무대를 비스듬히 봅니다. 관악기 방향이 정면으로 향해 금관의 타격이 선명합니다.', pos: [-14.5, 5.2, -2], look: [0, 2.6, -8], fov: 62 },
+      balcony: { title: '2층 발코니 정면', dist: '무대까지 약 28m · 높이 10m', note: '오케스트라 전체를 내려다보는 자리. 곡면 발코니가 소리를 관객석 안쪽으로 모아 잔향이 고르게 퍼집니다.', pos: [0, 9.6, 12], look: [0, 2.4, -8], fov: 55 },
+      rear: { title: '무대 뒤 합창석', dist: '무대까지 약 11m · 무대 뒤', note: '지휘자의 얼굴과 악단의 등을 정면으로 봅니다. 무대 깊이보다 악기 사이의 균형이 궁금할 때.', pos: [0, 3.4, -16.5], look: [0, 2.6, -3], fov: 62 }
+    }
+  }
+];
+
+/* ------------------------------------------------------- 저장 (localStorage) */
+var STORE_KEY = 'virtualConcertHall3d.v1';
+var state = { hall: 'berlin', seat: 'r', dark: false, video: {}, notes: {} };
+
+function loadState() {
+  try {
+    var raw = window.localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    if (!d || typeof d !== 'object') return;
+    if (findHall(d.hall)) state.hall = d.hall;
+    if (d.seat && SEAT_ORDER.indexOf(d.seat) >= 0) state.seat = d.seat;
+    if (d.notes && typeof d.notes === 'object') state.notes = d.notes;
+    if (d.video && typeof d.video === 'object') state.video = d.video;
+  } catch (e) { /* 저장소를 못 쓰면 기본값 */ }
+}
+function saveState() {
+  try {
+    window.localStorage.setItem(STORE_KEY, JSON.stringify({
+      hall: state.hall, seat: state.seat, video: state.video, notes: state.notes
+    }));
+  } catch (e) { /* 무시 */ }
+}
+function findHall(id) {
+  for (var i = 0; i < HALLS.length; i++) if (HALLS[i].id === id) return HALLS[i];
+  return null;
+}
+function hall() { return findHall(state.hall) || HALLS[0]; }
+function seatInfo(h, id) { return h.seats[id] || h.seats.r; }
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+/* ------------------------------------------------------------- 텍스처 */
+var TEX = {};
+function canvasTex(w, h, draw, repX, repY) {
+  var c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  var t = new T.CanvasTexture(c);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  if (repX || repY) t.repeat.set(repX || 1, repY || 1);
+  t.encoding = T.sRGBEncoding;
+  t.anisotropy = 4;
+  return t;
+}
+function woodTex(base, grain, repX, repY, dark) {
+  return canvasTex(256, 256, function (g) {
+    g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+    for (var i = 0; i < 70; i++) {
+      var y = Math.random() * 256;
+      g.strokeStyle = 'rgba(' + grain + ',' + (0.03 + Math.random() * 0.09).toFixed(2) + ')';
+      g.lineWidth = 1 + Math.random() * 2.2;
+      g.beginPath();
+      g.moveTo(0, y);
+      g.bezierCurveTo(64, y + (Math.random() * 8 - 4), 176, y + (Math.random() * 8 - 4), 256, y);
+      g.stroke();
+    }
+    for (var j = 0; j < 900; j++) {
+      g.fillStyle = 'rgba(' + (dark || '0,0,0') + ',' + (Math.random() * 0.05).toFixed(2) + ')';
+      g.fillRect(Math.random() * 256, Math.random() * 256, 2, 1);
+    }
+  }, repX, repY);
+}
+function carpetTex(base, spec, repX, repY) {
+  return canvasTex(128, 128, function (g) {
+    g.fillStyle = base; g.fillRect(0, 0, 128, 128);
+    for (var i = 0; i < 2600; i++) {
+      g.fillStyle = 'rgba(' + spec + ',' + (Math.random() * 0.16).toFixed(2) + ')';
+      g.fillRect(Math.random() * 128, Math.random() * 128, 1.6, 1.6);
+    }
+  }, repX, repY);
+}
+function gradTex(inner, outer) {
+  var key = 'grad_' + inner + '_' + outer;
+  if (TEX[key]) return TEX[key];
+  TEX[key] = canvasTex(256, 256, function (g) {
+    var rg = g.createRadialGradient(128, 128, 4, 128, 128, 126);
+    rg.addColorStop(0, inner);
+    rg.addColorStop(0.45, outer);
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+  });
+  return TEX[key];
+}
+function texFor(h) {
+  if (TEX[h.id]) return TEX[h.id];
+  var pal = h.pal;
+  var pack = {
+    wood: woodTex(pal.wood, '255,225,185', 6, 3, '40,24,10'),
+    woodDark: woodTex(pal.woodDark, '150,120,85', 4, 2, '10,6,2'),
+    floor: woodTex(pal.floor, '255,210,160', 10, 10, '0,0,0'),
+    wall: woodTex(pal.wall, '255,240,210', 6, 3, '20,12,4'),
+    carpet: carpetTex(pal.seat, '255,190,160', 8, 8)
+  };
+  TEX[h.id] = pack;
+  return pack;
+}
+
+/* --------------------------------------------------------------- 장면 */
+var canvasEl = document.getElementById('gl');
+var viewportEl = document.getElementById('viewport');
+var renderer = new T.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.outputEncoding = T.sRGBEncoding;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.setClearColor(0x04040a, 1);
+
+var scene = new T.Scene();
+scene.background = new T.Color(0x04040a);
+scene.fog = new T.FogExp2(0x05050a, 0.0075);
+
+var camera = new T.PerspectiveCamera(58, 1, 0.08, 420);
+camera.rotation.order = 'YXZ';
+
+var ambient = new T.AmbientLight(0xffe6c4, 0.34);
+scene.add(ambient);
+var hemi = new T.HemisphereLight(0xffe7c8, 0x120c08, 0.5);
+scene.add(hemi);
+
+/* --------------------------------------------------------- 카메라 상태 */
+var cam = { pos: new T.Vector3(0, 3, 15), yaw: 0, pitch: 0, fov: 58 };
+var tween = null;
+var perf = 0, perfTarget = 0;
+var current = null; /* 현재 홀의 ctx */
+
+function aimAngles(pos, look) {
+  var dx = look[0] - pos[0], dy = look[1] - pos[1], dz = look[2] - pos[2];
+  var len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+  return {
+    yaw: Math.atan2(-dx / len, -dz / len),
+    pitch: Math.asin(clamp(dy / len, -1, 1))
+  };
+}
+
+function easeInOut(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+/* =======================================================================
+   재질 · 도형 헬퍼
+   ======================================================================= */
+function hallMats(h) {
+  var t = texFor(h), p = h.pal;
+  function std(o) { return new T.MeshStandardMaterial(o); }
+  return {
+    wood: std({ map: t.wood, roughness: 0.76, metalness: 0.05 }),
+    woodDark: std({ map: t.woodDark, roughness: 0.86, metalness: 0.03 }),
+    floor: std({ map: t.floor, roughness: 0.6, metalness: 0.08 }),
+    wall: std({ map: t.wall, roughness: 0.88, metalness: 0.02 }),
+    carpet: std({ map: t.carpet, roughness: 0.97, metalness: 0 }),
+    seat: std({ color: p.seat, roughness: 0.93, metalness: 0.02 }),
+    seat2: std({ color: p.seat2, roughness: 0.9, metalness: 0.03 }),
+    heads: std({ color: 0x0d0d12, roughness: 0.96, metalness: 0 }),
+    gold: std({ color: p.accent, roughness: 0.3, metalness: 0.86 }),
+    brass: std({ color: 0xc9a15c, roughness: 0.34, metalness: 0.9 }),
+    silver: std({ color: 0xb9c2cd, roughness: 0.24, metalness: 0.92 }),
+    dark: std({ color: 0x09090d, roughness: 0.96, metalness: 0.02 }),
+    stage: std({ map: t.wood, color: 0xdcc9a8, roughness: 0.55, metalness: 0.06 }),
+    curtain: std({ color: 0x5d1a1d, roughness: 1, metalness: 0, side: T.DoubleSide }),
+    black: std({ color: 0x13131a, roughness: 0.92, metalness: 0.04 }),
+    skin: std({ color: 0xc39b7d, roughness: 0.85, metalness: 0 }),
+    cloud: std({ color: 0xd8d6d0, roughness: 0.55, metalness: 0.1, emissive: 0x2a2a2a, emissiveIntensity: 0.4 }),
+    glow: new T.MeshBasicMaterial({
+      map: gradTex('rgba(255,236,198,0.9)', 'rgba(255,186,104,0.22)'),
+      transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0.55
+    }),
+    standBoard: std({ color: 0x2a2118, roughness: 0.8, metalness: 0.2 }),
+    standLight: new T.MeshBasicMaterial({ color: 0xffe6b4 })
+  };
+}
+
+function newCtx(h) {
+  var ctx = {
+    hall: h, mats: hallMats(h), root: new T.Group(),
+    house: [], stage: [], glowMats: [], baton: null
+  };
+  scene.add(ctx.root);
+  return ctx;
+}
+
+function bx(ctx, w, hh, d, mat, x, y, z, ry, rx, rz) {
+  var mesh = new T.Mesh(new T.BoxGeometry(w, hh, d), mat);
+  mesh.position.set(x, y, z);
+  if (ry || rx || rz) mesh.rotation.set(rx || 0, ry || 0, rz || 0);
+  ctx.root.add(mesh);
+  return mesh;
+}
+
+function cyl(ctx, rt, rb, hh, seg, mat, x, y, z, open) {
+  var mesh = new T.Mesh(new T.CylinderGeometry(rt, rb, hh, seg, 1, !!open), mat);
+  mesh.position.set(x, y, z);
+  ctx.root.add(mesh);
+  return mesh;
+}
+
+function inst(geo, mat, list) {
+  var im = new T.InstancedMesh(geo, mat, list.length);
+  var m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler();
+  var v = new T.Vector3(), s = new T.Vector3();
+  for (var i = 0; i < list.length; i++) {
+    var t = list[i];
+    v.set(t.p[0], t.p[1], t.p[2]);
+    e.set(t.r ? t.r[0] : 0, t.r ? t.r[1] : 0, t.r ? t.r[2] : 0);
+    q.setFromEuler(e);
+    s.set(t.s ? t.s[0] : 1, t.s ? t.s[1] : 1, t.s ? t.s[2] : 1);
+    m4.compose(v, q, s);
+    im.setMatrixAt(i, m4);
+  }
+  im.instanceMatrix.needsUpdate = true;
+  im.frustumCulled = false;
+  return im;
+}
+
+function seats(ctx, pts, opt) {
+  opt = opt || {};
+  var A = [], B = [], H = [];
+  for (var i = 0; i < pts.length; i++) {
+    var p = pts[i], ry = p.ry || 0;
+    A.push({ p: [p.x, p.y + 0.30, p.z], r: [0, ry, 0] });
+    B.push({ p: [p.x - Math.sin(ry) * 0.25, p.y + 0.62, p.z - Math.cos(ry) * 0.25], r: [0, ry, 0] });
+    if (Math.random() < (opt.fill === undefined ? 0.74 : opt.fill)) {
+      H.push({ p: [p.x, p.y + 1.02, p.z], s: [1, 1.08, 1] });
+    }
+  }
+  if (!A.length) return;
+  ctx.root.add(inst(new T.BoxGeometry(0.56, 0.16, 0.52), opt.cushion || ctx.mats.seat, A));
+  ctx.root.add(inst(new T.BoxGeometry(0.56, 0.64, 0.12), opt.back || ctx.mats.seat2, B));
+  if (H.length) ctx.root.add(inst(new T.SphereGeometry(0.17, 6, 5), ctx.mats.heads, H));
+}
+
+function orchestra(ctx, o) {
+  var m = ctx.mats, y = o.y, z = o.z;
+  var bodies = [], heads = [], stands = [], lights = [];
+  var rows = o.rows || 5, base = o.perRow || 13;
+  for (var r = 0; r < rows; r++) {
+    var n = Math.max(4, base - r * 2);
+    var spread = o.spread * (1 - r * 0.06);
+    for (var i = 0; i < n; i++) {
+      var t = (i - (n - 1) / 2) / ((n - 1) || 1);
+      var x = t * spread + (r % 2 ? 0.2 : -0.2);
+      var zz = z + (o.depth || 3.2) - r * (o.rowGap || 1.05);
+      bodies.push({ p: [x, y + 0.3, zz], r: [0, 0, 0] });
+      heads.push({ p: [x, y + 0.82, zz], r: [0, 0, 0] });
+      stands.push({ p: [x, y + 0.7, zz - 0.44], r: [0.2, 0, 0] });
+      if (Math.random() < 0.9) lights.push({ p: [x, y + 0.62, zz - 0.42] });
+    }
+  }
+  ctx.root.add(inst(new T.CylinderGeometry(0.22, 0.29, 0.6, 6), m.black, bodies));
+  ctx.root.add(inst(new T.SphereGeometry(0.135, 6, 5), m.skin, heads));
+  ctx.root.add(inst(new T.BoxGeometry(0.44, 0.4, 0.035), m.standBoard, stands));
+  ctx.root.add(inst(new T.SphereGeometry(0.045, 5, 4), m.standLight, lights));
+
+  /* 지휘자 */
+  var cz = z + (o.depth || 3.2) + 0.9;
+  bx(ctx, 1.3, 0.22, 1.05, m.woodDark, 0, y + 0.11, cz);
+  bx(ctx, 0.36, 0.62, 0.3, m.black, 0, y + 0.52, cz);
+  var ch = new T.Mesh(new T.SphereGeometry(0.135, 8, 6), m.skin);
+  ch.position.set(0, y + 0.98, cz); ctx.root.add(ch);
+  var baton = new T.Mesh(new T.CylinderGeometry(0.011, 0.011, 0.85, 4), m.standLight);
+  baton.position.set(0.3, y + 1.0, cz); baton.rotation.z = -0.7;
+  ctx.root.add(baton); ctx.baton = baton;
+
+  /* 무대 바닥 조명 웅덩이 */
+  var pool = new T.Mesh(new T.PlaneGeometry((o.spread || 10) * 2.5, 10), m.glow);
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.set(0, y + 0.035, z);
+  ctx.root.add(pool);
+}
+
+function spot(ctx, pos, target, intensity, angle, shadow) {
+  var s = new T.SpotLight(0xffe2b4, intensity, 70, angle || 0.6, 0.6, 1.3);
+  s.position.set(pos[0], pos[1], pos[2]);
+  s.target.position.set(target[0], target[1], target[2]);
+  ctx.root.add(s); ctx.root.add(s.target);
+  s.userData.base = intensity;
+  if (shadow) {
+    s.castShadow = true;
+    s.shadow.mapSize.set(1024, 1024);
+    s.shadow.bias = -0.0015;
+    s.shadow.camera.far = 60;
+  }
+  ctx.stage.push(s);
+  return s;
+}
+
+function houseLight(ctx, pos, intensity, dist, color) {
+  var l = new T.PointLight(color || 0xffd9a8, intensity, dist || 30, 2);
+  l.position.set(pos[0], pos[1], pos[2]);
+  l.userData.base = intensity;
+  ctx.root.add(l); ctx.house.push(l);
+  return l;
+}
+
+function chandelier(ctx, x, y, z, r) {
+  var m = ctx.mats;
+  var ring = new T.Mesh(new T.TorusGeometry(r, 0.07, 6, 26), m.gold);
+  ring.rotation.x = Math.PI / 2; ring.position.set(x, y, z); ctx.root.add(ring);
+  var ring2 = new T.Mesh(new T.TorusGeometry(r * 0.55, 0.05, 5, 20), m.gold);
+  ring2.rotation.x = Math.PI / 2; ring2.position.set(x, y + 0.35, z); ctx.root.add(ring2);
+  var mat = new T.MeshStandardMaterial({
+    color: 0xffeecd, emissive: 0xffd79a, emissiveIntensity: 1.25, roughness: 0.25, metalness: 0.1
+  });
+  ctx.glowMats.push(mat);
+  var core = new T.Mesh(new T.OctahedronGeometry(r * 0.5, 0), mat);
+  core.position.set(x, y, z); ctx.root.add(core);
+  var drops = [];
+  for (var i = 0; i < 12; i++) {
+    var a = i / 12 * Math.PI * 2;
+    drops.push({ p: [x + Math.cos(a) * r, y + 0.2, z + Math.sin(a) * r] });
+  }
+  ctx.root.add(inst(new T.SphereGeometry(0.1, 6, 5), mat, drops));
+  cyl(ctx, 0.03, 0.03, 1.6, 4, m.gold, x, y + 2.0, z);
+  houseLight(ctx, [x, y - 0.4, z], 1.5, 34, 0xffd7a0);
+}
+
+function organ(ctx, w, hh, y, z) {
+  var m = ctx.mats;
+  bx(ctx, w + 1.4, hh + 1.2, 1.0, m.woodDark, 0, y + hh / 2, z - 0.4);
+  bx(ctx, w + 1.8, 0.35, 1.4, m.gold, 0, y + hh + 0.55, z - 0.2);
+  var pipes = [], n = Math.round(w / 0.46);
+  for (var r = 0; r < 2; r++) {
+    for (var i = 0; i < n; i++) {
+      var x = -w / 2 + (i + 0.5) * (w / n);
+      var hgt = hh * (0.42 + 0.52 * Math.abs(Math.sin(i * 0.62 + r * 1.4)));
+      pipes.push({ p: [x, y + hgt / 2, z + 0.05 + r * 0.42], s: [1, hgt, 1] });
+    }
+  }
+  ctx.root.add(inst(new T.CylinderGeometry(0.1, 0.12, 1, 7), m.brass, pipes));
+  houseLight(ctx, [0, y + hh * 0.6, z + 1.6], 0.9, 16, 0xffd9a8);
+}
+
+function arch(ctx, w, hh, z, tube, mat) {
+  var half = new T.Mesh(new T.TorusGeometry(w / 2, tube, 8, 26, Math.PI), mat);
+  half.position.set(0, hh, z); ctx.root.add(half);
+  bx(ctx, tube * 2, hh, tube * 2, mat, -w / 2, hh / 2, z);
+  bx(ctx, tube * 2, hh, tube * 2, mat, w / 2, hh / 2, z);
+}
+
+/* =======================================================================
+   공연장 5곳
+   ======================================================================= */
+function buildBerlin() {
+  var h = findHall('berlin'), ctx = newCtx(h), m = ctx.mats, R = 33;
+
+  var floor = new T.Mesh(new T.CircleGeometry(R, 64), m.carpet);
+  floor.rotation.x = -Math.PI / 2; ctx.root.add(floor);
+
+  var wallMat = m.wall.clone(); wallMat.side = T.BackSide;
+  var wall = new T.Mesh(new T.CylinderGeometry(R, R, 14, 64, 1, true), wallMat);
+  wall.position.y = 7; ctx.root.add(wall);
+
+  /* 나무 띠 */
+  [2.6, 6.4, 10.2].forEach(function (yy) {
+    var ringMat = m.wood.clone(); ringMat.side = T.BackSide;
+    var ring = new T.Mesh(new T.CylinderGeometry(R - 0.12, R - 0.12, 1.15, 64, 1, true), ringMat);
+    ring.position.y = yy; ctx.root.add(ring);
+  });
+
+  /* 텐트형 천장 */
+  var tentGeo = new T.CylinderGeometry(1.5, R * 1.01, 7.4, 7, 1, true);
+  var tentMat = m.woodDark.clone(); tentMat.side = T.DoubleSide;
+  var tent = new T.Mesh(tentGeo, tentMat);
+  tent.position.y = 17.5; ctx.root.add(tent);
+  var ribs = new T.LineSegments(
+    new T.EdgesGeometry(tentGeo),
+    new T.LineBasicMaterial({ color: 0xd9b26a, transparent: true, opacity: 0.24 })
+  );
+  ribs.position.copy(tent.position); ctx.root.add(ribs);
+
+  var rim = new T.Mesh(new T.TorusGeometry(R * 0.98, 0.14, 6, 64), m.brass);
+  rim.rotation.x = Math.PI / 2; rim.position.y = 13.8; ctx.root.add(rim);
+  var apex = new T.Mesh(new T.SphereGeometry(0.5, 10, 8), m.gold);
+  apex.position.set(0, 21, 0); ctx.root.add(apex);
+  houseLight(ctx, [0, 14.5, 0], 1.1, 40, 0xffdcb0);
+
+  /* 포도밭 테라스 */
+  var tiers = [[13.0, 18.2, 2.3], [18.9, 24.1, 4.4], [24.8, 30.4, 6.5]];
+  tiers.forEach(function (tr, ti) {
+    var ring = new T.Mesh(new T.RingGeometry(tr[0], tr[1], 64), m.wood);
+    ring.rotation.x = -Math.PI / 2; ring.position.y = tr[2]; ctx.root.add(ring);
+
+    var skirtMat = m.woodDark.clone(); skirtMat.side = T.DoubleSide;
+    var skirt = new T.Mesh(new T.CylinderGeometry(tr[0], tr[0], tr[2], 64, 1, true), skirtMat);
+    skirt.position.y = tr[2] / 2; ctx.root.add(skirt);
+
+    var rail = new T.Mesh(new T.TorusGeometry(tr[1] - 0.08, 0.05, 5, 64), m.brass);
+    rail.rotation.x = Math.PI / 2; rail.position.y = tr[2] + 0.95; ctx.root.add(rail);
+
+    var pts = [];
+    for (var r = 0; r < 3; r++) {
+      var rad = tr[0] + 1.1 + r * 1.5;
+      var n = Math.round(rad * 6.0);
+      for (var k = 0; k < n; k++) {
+        if (k % 16 < 1) continue;
+        var a = (k / n) * Math.PI * 2;
+        var x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+        pts.push({ x: x, y: tr[2] + 0.05, z: z, ry: Math.atan2(-x, -z) });
+      }
+    }
+    seats(ctx, pts, { fill: 0.78 });
+    if (ti < 2) houseLight(ctx, [Math.cos(0.9) * (tr[0] + 2), tr[2] + 2.6, Math.sin(0.9) * (tr[0] + 2)], 0.5, 18);
+  });
+
+  /* 원형 무대 */
+  var stg = new T.Mesh(new T.CylinderGeometry(10.4, 10.6, 1.4, 64), m.stage);
+  stg.position.y = 0.7; ctx.root.add(stg);
+  var trim = new T.Mesh(new T.TorusGeometry(10.5, 0.07, 6, 64), m.brass);
+  trim.rotation.x = Math.PI / 2; trim.position.y = 1.4; ctx.root.add(trim);
+  orchestra(ctx, { z: 0, y: 1.4, rows: 5, perRow: 13, spread: 11.4, depth: 3.0, rowGap: 1.05 });
+
+  /* 합창석 · 오르간 */
+  var choir = [];
+  for (var cr = 0; cr < 3; cr++) {
+    for (var ci = 0; ci < 14; ci++) {
+      var cx = -6.9 + ci * 1.05;
+      var cz = -13.4 - cr * 1.15;
+      choir.push({ x: cx, y: 2.6 + cr * 0.45, z: cz, ry: Math.atan2(-cx, -cz) });
+    }
+  }
+  seats(ctx, choir, { fill: 0.65 });
+  organ(ctx, 8.5, 7.5, 3.2, -18.6);
+
+  spot(ctx, [0, 13.5, 6], [0, 1.8, 0], 2.4, 0.6, true);
+  spot(ctx, [-8.5, 11.5, -1], [0, 1.8, 0], 1.0, 0.7);
+  spot(ctx, [8.5, 11.5, -1], [0, 1.8, 0], 1.0, 0.7);
+  spot(ctx, [0, 10.5, -12], [0, 2, -6], 0.6, 0.7);
+
+  return ctx;
+}
+
+function buildVienna() {
+  var h = findHall('vienna'), ctx = newCtx(h), m = ctx.mats;
+  var W = 20, D = 52, H = 17;
+
+  bx(ctx, W, 0.25, D, m.floor, 0, -0.12, 0);
+  var shellMat = m.wall.clone(); shellMat.side = T.BackSide;
+  var shell = new T.Mesh(new T.BoxGeometry(W, H, D), shellMat);
+  shell.position.y = H / 2; ctx.root.add(shell);
+  bx(ctx, W - 6.4, 0.05, D - 12, m.carpet, 0, 0.04, -1);
+
+  /* 천장 코퍼 */
+  bx(ctx, W, 0.3, D, m.ceil || m.wall, 0, H - 0.1, 0);
+  for (var zz = -24; zz <= 24; zz += 3.4) bx(ctx, W - 0.4, 0.22, 0.32, m.gold, 0, H - 0.28, zz);
+  for (var xx = -8; xx <= 8; xx += 4) bx(ctx, 0.32, 0.22, D - 0.8, m.gold, xx, H - 0.28, 0);
+
+  /* 벽 기둥(카리아티드) */
+  for (var cz = -17; cz <= 22; cz += 5.2) {
+    [-9.2, 9.2].forEach(function (x) {
+      cyl(ctx, 0.48, 0.55, 12, 14, m.gold, x, 6, cz);
+      bx(ctx, 1.25, 0.45, 1.25, m.gold, x, 12.15, cz);
+      bx(ctx, 1.35, 0.35, 1.35, m.gold, x, 0.25, cz);
+    });
+  }
+
+  /* 발코니 2단 */
+  [[6.4, 3.8], [10.6, 3.2]].forEach(function (lv, i) {
+    var y = lv[0], wpx = lv[1], xpos = 10 - wpx / 2 - 0.35;
+    [-1, 1].forEach(function (sgn) {
+      bx(ctx, wpx, 0.32, D - 12, m.wood, sgn * xpos, y, 1);
+      bx(ctx, 0.1, 0.9, D - 12, m.gold, sgn * (xpos - wpx / 2 + 0.06), y + 0.62, 1);
+      var pts = [];
+      for (var r = 0; r < 2; r++) {
+        var px = sgn * (xpos - 0.5 - r * 0.05);
+        for (var k = 0; k < 22; k++) {
+          var pz = -18 + k * 1.75;
+          pts.push({ x: px + sgn * r * -1.25, y: y + 0.2, z: pz, ry: sgn > 0 ? -Math.PI / 2 : Math.PI / 2 });
+        }
+      }
+      seats(ctx, pts, { fill: 0.7 });
+    });
+    /* 후면 발코니 */
+    bx(ctx, W - 2.4, 0.3, 3.2, m.wood, 0, y, 23.4);
+    bx(ctx, W - 2.4, 0.9, 0.1, m.gold, 0, y + 0.6, 21.8);
+  });
+
+  /* 무대 */
+  bx(ctx, 15.5, 0.6, 8.8, m.stage, 0, 1.3, -21.2);
+  bx(ctx, 15.5, 0.3, 1.0, m.stage, 0, 0.85, -16.6);
+  bx(ctx, W, 12, 0.45, m.woodDark, 0, 6, -25.8);
+  organ(ctx, 9.5, 6.4, 6.6, -25.3);
+  bx(ctx, 15.7, 1.5, 0.45, m.curtain, 0, 9.0, -16.9);
+  bx(ctx, 0.5, 7.4, 0.45, m.curtain, -7.7, 5.2, -17.1);
+  bx(ctx, 0.5, 7.4, 0.45, m.curtain, 7.7, 5.2, -17.1);
+  orchestra(ctx, { z: -21.2, y: 1.6, rows: 5, perRow: 12, spread: 11, depth: 2.4, rowGap: 0.95 });
+
+  /* 객석 */
+  var pts = [];
+  for (var r = 0; r < 22; r++) {
+    var pz = -14 + r * 1.05;
+    for (var i = 0; i < 16; i++) {
+      var px = -6 + i * 0.85;
+      if (Math.abs(px) < 0.55) continue;
+      pts.push({ x: px, y: 0.06, z: pz, ry: Math.PI });
+    }
+  }
+  seats(ctx, pts, { fill: 0.82 });
+
+  /* 샹들리에 */
+  [-12, -6, 0, 6, 12].forEach(function (z) {
+    chandelier(ctx, 0, 12.9, z, 1.15);
+    var ros = new T.Mesh(new T.TorusGeometry(1.9, 0.08, 6, 24), m.gold);
+    ros.rotation.x = Math.PI / 2; ros.position.set(0, 16.5, z); ctx.root.add(ros);
+  });
+
+  spot(ctx, [0, 12.5, -13], [0, 2.4, -21], 2.0, 0.55, true);
+  spot(ctx, [-6, 10, -19], [0, 2.2, -21], 0.9, 0.7);
+  spot(ctx, [6, 10, -19], [0, 2.2, -21], 0.9, 0.7);
+  return ctx;
+}
+
+function buildSuntory() {
+  var h = findHall('suntory'), ctx = newCtx(h), m = ctx.mats;
+  var W = 32, D = 36, H = 17;
+
+  bx(ctx, W, 0.25, D, m.floor, 0, -0.12, 0);
+  var shellMat = m.wall.clone(); shellMat.side = T.BackSide;
+  var shell = new T.Mesh(new T.BoxGeometry(W, H, D), shellMat);
+  shell.position.y = H / 2; ctx.root.add(shell);
+  bx(ctx, W - 4, 0.05, D - 5, m.carpet, 0, 0.04, 1);
+
+  /* 붉은 목재 벽 패널 */
+  for (var p = -16; p <= 16; p += 4) {
+    bx(ctx, 0.22, 12, 0.5, m.wood, -W / 2 + 0.2, 6, p);
+    bx(ctx, 0.22, 12, 0.5, m.wood, W / 2 - 0.2, 6, p);
+  }
+
+  /* 천장 슬랫 */
+  for (var z = -16; z <= 16; z += 1.45) {
+    bx(ctx, W - 1.5, 0.3, 0.42, m.wood, 0, H - 0.6, z);
+  }
+  /* 무대 위 반사판 */
+  var refl = bx(ctx, 16, 0.35, 9, m.cloud, 0, 12.4, -7, 0, 0.22, 0);
+  refl.material = m.silver.clone();
+  refl.material.emissive = new T.Color(0x2a2620);
+  refl.material.emissiveIntensity = 0.5;
+
+  /* 무대 · 오르간 */
+  bx(ctx, 18, 0.65, 9, m.stage, 0, 1.35, -10.5);
+  bx(ctx, 18, 0.3, 1.0, m.stage, 0, 0.9, -5.6);
+  bx(ctx, W, 11, 0.5, m.woodDark, 0, 5.5, -17.2);
+  organ(ctx, 13, 9, 4.9, -16.7);
+  bx(ctx, 18.2, 1.6, 0.4, m.curtain, 0, 8.6, -6.2);
+  orchestra(ctx, { z: -10.5, y: 1.65, rows: 5, perRow: 14, spread: 12.5, depth: 2.8, rowGap: 1.05 });
+
+  /* 측면 · 후면 발코니 */
+  [[4.6, 3.6], [8.4, 3.0]].forEach(function (lv) {
+    var y = lv[0], wpx = lv[1], xpos = W / 2 - 0.4 - wpx / 2;
+    [-1, 1].forEach(function (sgn) {
+      bx(ctx, wpx, 0.3, 26, m.wood, sgn * xpos, y, 2);
+      bx(ctx, 0.09, 0.85, 26, m.brass, sgn * (xpos - wpx / 2 + 0.05), y + 0.6, 2);
+      var pts = [];
+      for (var r = 0; r < 2; r++) {
+        var px = sgn * (xpos - (r ? 1.1 : 0.35));
+        for (var k = 0; k < 20; k++) {
+          pts.push({ x: px, y: y + 0.2, z: -10 + k * 1.75, ry: sgn > 0 ? -Math.PI / 2 : Math.PI / 2 });
+        }
+      }
+      seats(ctx, pts, { fill: 0.7 });
+    });
+    bx(ctx, W - 6, 0.3, 3, m.wood, 0, y, 15.4);
+    bx(ctx, W - 6, 0.85, 0.1, m.brass, 0, y + 0.6, 13.9);
+  });
+
+  /* 플로어 객석 */
+  var pts = [];
+  for (var r2 = 0; r2 < 20; r2++) {
+    var pz = -4.5 + r2 * 1.02;
+    for (var i = 0; i < 20; i++) {
+      var px2 = -8.5 + i * 0.92;
+      if (Math.abs(px2) < 0.6) continue;
+      pts.push({ x: px2, y: 0.06, z: pz, ry: Math.PI });
+    }
+  }
+  seats(ctx, pts, { fill: 0.8 });
+
+  /* 둥근 천장 조명 */
+  [[-1, 12.6, 1.6], [8, 12.2, 1.4]].forEach(function (c) {
+    var ring = new T.Mesh(new T.TorusGeometry(c[2], 0.09, 6, 32), m.brass);
+    ring.rotation.x = Math.PI / 2; ring.position.set(0, c[1], c[0]); ctx.root.add(ring);
+    var disc = new T.Mesh(new T.CircleGeometry(c[2] * 0.95, 32),
+      new T.MeshStandardMaterial({ color: 0xfff2d6, emissive: 0xffdca8, emissiveIntensity: 1.1, side: T.DoubleSide }));
+    ctx.glowMats.push(disc.material);
+    disc.rotation.x = Math.PI / 2; disc.position.set(0, c[1] - 0.06, c[0]); ctx.root.add(disc);
+    houseLight(ctx, [0, c[1] - 0.6, c[0]], 1.5, 30, 0xffdca8);
+  });
+
+  spot(ctx, [0, 12, -4], [0, 1.8, -10.5], 2.2, 0.6, true);
+  spot(ctx, [-8, 9.5, -8], [0, 1.8, -10.5], 0.9, 0.7);
+  spot(ctx, [8, 9.5, -8], [0, 1.8, -10.5], 0.9, 0.7);
+  return ctx;
+}
+
+function buildBayreuth() {
+  var h = findHall('bayreuth'), ctx = newCtx(h), m = ctx.mats;
+  var W = 22, D = 46, H = 15;
+
+  bx(ctx, W, 0.25, D, m.floor, 0, -0.12, 0);
+  var shellMat = m.wall.clone(); shellMat.side = T.BackSide;
+  var shell = new T.Mesh(new T.BoxGeometry(W, H, D), shellMat);
+  shell.position.y = H / 2; ctx.root.add(shell);
+  bx(ctx, W - 3, 0.05, D - 8, m.carpet, 0, 0.04, 2);
+
+  /* 벽 기둥 열주 */
+  for (var z = -20; z <= 22; z += 4) {
+    [-10.4, 10.4].forEach(function (x) {
+      bx(ctx, 0.55, 11, 0.55, m.wood, x, 5.5, z);
+    });
+  }
+  /* 천장 들보 */
+  for (var zb = -20; zb <= 22; zb += 3.5) bx(ctx, W, 0.3, 0.4, m.woodDark, 0, H - 0.5, zb);
+  bx(ctx, W, 0.3, D, m.woodDark, 0, H - 0.15, 0);
+
+  /* 무대 + 이중 프로시니엄 */
+  bx(ctx, 16, 0.7, 9.5, m.stage, 0, 1.6, -18.5);
+  bx(ctx, W, 12, 0.5, m.woodDark, 0, 7, -23.2);
+  arch(ctx, 17, 9.6, -13.6, 0.55, m.wood);
+  arch(ctx, 15, 8.4, -15.2, 0.35, m.woodDark);
+  orchestra(ctx, { z: -18.5, y: 1.95, rows: 4, perRow: 11, spread: 10, depth: 2.2, rowGap: 1.0 });
+
+  /* 오케스트라 피트 (가려진 심연) */
+  bx(ctx, 15.6, 2.6, 5.4, m.dark, 0, -1.3, -10.6);
+  var cover = new T.Mesh(new T.CylinderGeometry(2.7, 2.7, 15.2, 24, 1, true, 0, Math.PI), m.woodDark);
+  cover.rotation.z = Math.PI / 2;
+  cover.position.set(0, 0.15, -10.6);
+  cover.material = m.woodDark.clone(); cover.material.side = T.DoubleSide;
+  ctx.root.add(cover);
+  var pitGlow = new T.Mesh(new T.PlaneGeometry(14.4, 1.0), m.glow);
+  pitGlow.rotation.x = -Math.PI / 2; pitGlow.position.set(0, 0.06, -8.4); ctx.root.add(pitGlow);
+  houseLight(ctx, [0, 1.1, -10.6], 0.7, 12, 0xffcf9a);
+
+  /* 부채꼴 경사 객석 */
+  var pts = [];
+  for (var r = 0; r < 26; r++) {
+    var pz = -7.4 + r * 1.12;
+    var half = 5.2 + r * 0.19;
+    var py = 0.12 + r * 0.135;
+    var n = Math.round(half * 1.7);
+    for (var i = 0; i < n; i++) {
+      var t = (i - (n - 1) / 2) / ((n - 1) || 1);
+      var px = t * half * 2;
+      if (Math.abs(px) < 0.5) continue;
+      pts.push({ x: px, y: py, z: pz, ry: Math.PI });
+    }
+  }
+  seats(ctx, pts, { fill: 0.85 });
+
+  /* 후면 갤러리 */
+  bx(ctx, W - 2, 0.35, 4, m.wood, 0, 8.6, 20.5);
+  bx(ctx, W - 2, 0.9, 0.12, m.brass, 0, 9.1, 18.6);
+  var gpts = [];
+  for (var gr = 0; gr < 3; gr++) {
+    for (var gi = 0; gi < 18; gi++) {
+      gpts.push({ x: -9 + gi * 1.05, y: 8.75, z: 19.2 + gr * 0.9, ry: 0 });
+    }
+  }
+  seats(ctx, gpts, { fill: 0.75 });
+
+  /* 벽 촛불 */
+  for (var s = -16; s <= 20; s += 6) {
+    [-10.1, 10.1].forEach(function (x) {
+      var lm = new T.MeshStandardMaterial({ color: 0xffdca8, emissive: 0xffb96a, emissiveIntensity: 1.2 });
+      ctx.glowMats.push(lm);
+      var bulb = new T.Mesh(new T.SphereGeometry(0.11, 6, 5), lm);
+      bulb.position.set(x, 4.6, s); ctx.root.add(bulb);
+      houseLight(ctx, [x, 4.7, s], 0.45, 14, 0xffc98a);
+    });
+  }
+
+  spot(ctx, [0, 11, -6], [0, 2.6, -18.5], 2.1, 0.5, true);
+  spot(ctx, [-6, 8, -12], [0, 2.4, -18.5], 0.8, 0.65);
+  spot(ctx, [6, 8, -12], [0, 2.4, -18.5], 0.8, 0.65);
+  houseLight(ctx, [0, 12, 8], 0.7, 30, 0xf7cf9a);
+  return ctx;
+}
+
+function buildParis() {
+  var h = findHall('paris'), ctx = newCtx(h), m = ctx.mats;
+  var W = 40, D = 40, H = 19;
+
+  bx(ctx, W, 0.25, D, m.floor, 0, -0.12, 0);
+  var shellMat = m.wall.clone(); shellMat.side = T.BackSide;
+  var shell = new T.Mesh(new T.BoxGeometry(W, H, D), shellMat);
+  shell.position.y = H / 2; ctx.root.add(shell);
+  bx(ctx, W - 10, 0.05, D - 10, m.carpet, 0, 0.04, 0);
+
+  /* 어두운 패널 벽 */
+  for (var p = -18; p <= 18; p += 4.5) {
+    bx(ctx, 0.2, H - 2, 3.2, m.woodDark, -W / 2 + 0.15, H / 2, p);
+    bx(ctx, 0.2, H - 2, 3.2, m.woodDark, W / 2 - 0.15, H / 2, p);
+  }
+
+  /* 무대 */
+  bx(ctx, 18, 0.7, 10, m.stage, 0, 1.4, -7);
+  bx(ctx, W, 13, 0.5, m.woodDark, 0, 6.5, -20.2);
+  orchestra(ctx, { z: -7, y: 1.75, rows: 5, perRow: 14, spread: 12, depth: 3.0, rowGap: 1.05 });
+
+  /* 실버 리본 발코니 */
+  var ribbons = [[16.5, 4.8, 0.55], [19.5, 7.8, 0.62], [22.5, 11.0, 0.7]];
+  ribbons.forEach(function (rb, idx) {
+    var arc = new T.Mesh(new T.TorusGeometry(rb[0], rb[2], 8, 44, Math.PI * 1.25), m.silver);
+    arc.rotation.x = Math.PI / 2;
+    arc.rotation.z = -Math.PI * 0.625;
+    arc.position.set(0, rb[1], -7);
+    ctx.root.add(arc);
+    /* 발코니 바닥 */
+    var band = new T.Mesh(new T.RingGeometry(rb[0] - 2.6, rb[0], 44, 1, Math.PI * 0.125, Math.PI * 1.25), m.woodDark);
+    band.rotation.x = -Math.PI / 2;
+    band.position.set(0, rb[1] - 0.5, -7);
+    ctx.root.add(band);
+    houseLight(ctx, [0, rb[1] + 0.4, -6], 0.35, 20, 0xcfe0ff);
+  });
+
+  /* 떠 있는 음향 클라우드 */
+  var clouds = [[0, 11.5, -4, 4.2], [-6, 10.4, -8, 3.0], [6, 10.8, -8, 3.0], [-9, 12.6, -1, 3.4], [9, 12.2, -1, 3.4], [0, 13.4, 3, 3.6]];
+  clouds.forEach(function (c) {
+    var cl = new T.Mesh(new T.SphereGeometry(1, 24, 12), m.cloud);
+    cl.scale.set(c[3], 0.34, c[3] * 0.75);
+    cl.position.set(c[0], c[1], c[2]);
+    ctx.root.add(cl);
+  });
+  var under = new T.Mesh(new T.PlaneGeometry(30, 14), m.glow);
+  under.rotation.x = -Math.PI / 2; under.position.set(0, 9.2, 0);
+  under.material = m.glow.clone(); under.material.opacity = 0.25;
+  ctx.root.add(under);
+
+  /* 포도밭 테라스 좌석 */
+  var pts = [];
+  for (var r = 0; r < 4; r++) {
+    var rad = 13.5 + r * 3.4;
+    var n = Math.round(rad * 4.6);
+    for (var k = 0; k < n; k++) {
+      var a = (k / n) * Math.PI * 2;
+      if (k % 14 < 1) continue;
+      var x = Math.cos(a) * rad, z = Math.sin(a) * rad - 4;
+      if (z < -13) continue;
+      pts.push({ x: x, y: 0.6 + r * 0.75, z: z, ry: Math.atan2(-x, -(z + 7)) });
+    }
+  }
+  seats(ctx, pts, { fill: 0.76 });
+
+  /* 후면 벽 조명 · 루버 천장 */
+  for (var zl = -18; zl <= 18; zl += 2.2) {
+    bx(ctx, W - 2, 0.18, 0.5, m.woodDark, 0, H - 1.1, zl);
+  }
+  var ringMat = new T.MeshStandardMaterial({ color: 0xdfe6ee, emissive: 0x9fb6cc, emissiveIntensity: 1.0 });
+  ctx.glowMats.push(ringMat);
+  var bigRing = new T.Mesh(new T.TorusGeometry(6, 0.12, 8, 48), ringMat);
+  bigRing.rotation.x = Math.PI / 2; bigRing.position.set(0, 15.4, 0); ctx.root.add(bigRing);
+  houseLight(ctx, [0, 14.6, 0], 1.0, 40, 0xdfe9ff);
+
+  spot(ctx, [0, 12.5, 2], [0, 2.0, -7], 2.3, 0.6, true);
+  spot(ctx, [-9, 10, -4], [0, 2.0, -7], 1.0, 0.75);
+  spot(ctx, [9, 10, -4], [0, 2.0, -7], 1.0, 0.75);
+  houseLight(ctx, [0, 8, 12], 0.45, 26, 0xbfd2ea);
+  return ctx;
+}
+
+var BUILDERS = {
+  berlin: buildBerlin, vienna: buildVienna, suntory: buildSuntory,
+  bayreuth: buildBayreuth, paris: buildParis
+};
+
+/* ------------------------------------------------------------ 홀 전환 */
+function disposeRoot(ctx) {
+  if (!ctx) return;
+  scene.remove(ctx.root);
+  ctx.root.traverse(function (o) {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) {
+      var mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(function (mm) {
+        if (mm.map && mm.map.__cached) return;
+        if (mm.dispose) mm.dispose();
+      });
+    }
+  });
+}
+
+function buildHall(id, seatId, instant) {
+  var h = findHall(id) || HALLS[0];
+  disposeRoot(current);
+  current = BUILDERS[h.id]();
+  applyPerf(perf, true);
+  if (seatId) moveToSeat(h, seatId, instant);
+  return h;
+}
+
+/* --------------------------------------------------------- 좌석 이동 */
+function moveToSeat(h, seatId, instant) {
+  var s = seatInfo(h, seatId);
+  var from = { x: cam.pos.x, y: cam.pos.y, z: cam.pos.z, yaw: cam.yaw, pitch: cam.pitch, fov: cam.fov };
+  var to = { x: s.pos[0], y: s.pos[1], z: s.pos[2], fov: s.fov || 58 };
+  var a = aimAngles(s.pos, s.look);
+  to.yaw = a.yaw; to.pitch = a.pitch;
+
+  /* 가장 짧은 회전 경로 */
+  var dyaw = to.yaw - from.yaw;
+  while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+  while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+  to.yaw = from.yaw + dyaw;
+
+  if (instant) {
+    cam.pos.set(to.x, to.y, to.z);
+    cam.yaw = to.yaw; cam.pitch = to.pitch; cam.fov = to.fov;
+    tween = null;
+  } else {
+    tween = { t: 0, dur: 1.15, from: from, to: to };
+  }
+}
+
+/* --------------------------------------------------------- 조명 상태 */
+function applyPerf(p, force) {
+  if (!current) return;
+  ambient.intensity = 0.34 * (1 - 0.82 * p) + 0.02;
+  hemi.intensity = 0.5 * (1 - 0.74 * p);
+  current.house.forEach(function (l) {
+    l.intensity = l.userData.base * (1 - 0.94 * p);
+  });
+  current.stage.forEach(function (l) {
+    l.intensity = l.userData.base * (1 + 0.22 * p);
+  });
+  current.glowMats.forEach(function (mm) {
+    mm.emissiveIntensity = 1.2 * (1 - 0.88 * p) + 0.04;
+  });
+  renderer.toneMappingExposure = 1.0 - 0.1 * p;
+}
+
+/* =======================================================================
+   UI
+   ======================================================================= */
+function $(id) { return document.getElementById(id); }
+
+function thumbSvg(h) {
+  var c = h.thumb;
+  return '<svg viewBox="0 0 44 33" aria-hidden="true">'
+    + '<rect width="44" height="33" fill="#08080c"/>'
+    + '<rect x="13" y="5" width="18" height="5" rx="1" fill="' + c[0] + '" opacity=".6"/>'
+    + '<path d="M2 27 L13 15 H31 L42 27 Z" fill="' + c[1] + '"/>'
+    + '<path d="M2 27 H42" stroke="' + c[0] + '" stroke-opacity=".45"/>'
+    + '<circle cx="22" cy="20" r="1.7" fill="' + c[2] + '"/>'
+    + '</svg>';
+}
+
+function renderHalls() {
+  var out = '';
+  HALLS.forEach(function (h) {
+    out += '<button class="hall" type="button" data-hall="' + h.id + '" aria-current="' + (h.id === state.hall ? 'true' : 'false') + '">'
+      + '<span class="thumb">' + thumbSvg(h) + '</span>'
+      + '<span><span class="nm">' + esc(h.name) + '</span><span class="ct">' + esc(h.city) + '</span></span>'
+      + '</button>';
+  });
+  $('hallList').innerHTML = out;
+}
+
+function renderSeats() {
+  var h = hall(), out = '';
+  SEAT_ORDER.forEach(function (sid) {
+    var s = seatInfo(h, sid);
+    out += '<button class="stab" type="button" data-seat="' + sid + '" aria-pressed="' + (sid === state.seat ? 'true' : 'false') + '">'
+      + '<span class="t">' + esc(s.title) + '</span><span class="d">' + esc(s.dist) + '</span></button>';
+  });
+  $('seatBar').innerHTML = out;
+}
+
+function videoOf(h, id) {
+  for (var i = 0; i < h.videos.length; i++) if (h.videos[i].id === id) return h.videos[i];
+  return null;
+}
+function nowVideo(h) {
+  return videoOf(h, state.video[h.id]) || h.videos[0];
+}
+
+function renderInfo() {
+  var h = hall(), i, out = '';
+  out += '<div class="info-head"><div class="city">' + esc(h.city) + '</div>'
+    + '<h2>' + esc(h.name) + '</h2><div class="en">' + esc(h.en) + '</div></div>';
+
+  out += '<dl class="meta">';
+  for (i = 0; i < h.meta.length; i++) out += '<dt>' + esc(h.meta[i][0]) + '</dt><dd>' + esc(h.meta[i][1]) + '</dd>';
+  out += '</dl>';
+
+  out += '<div class="sec"><h3>음향</h3><p>' + esc(h.sound) + '</p></div>';
+  out += '<div class="sec"><h3>대표 악단 · 지휘</h3><div class="who">' + esc(h.ensemble) + '</div>'
+    + '<div class="sub">' + esc(h.conductor) + '</div></div>';
+  out += '<div class="sec"><h3>감상 포인트</h3><ul class="points">';
+  for (i = 0; i < h.points.length; i++) out += '<li>' + esc(h.points[i]) + '</li>';
+  out += '</ul></div>';
+
+  out += '<div class="sec" style="padding:0"><div class="panel-head"><h2>공식 영상</h2>'
+    + '<span class="hint">' + h.videos.length + '개</span></div>';
+  out += '<div class="vlist" id="vlist">';
+  var cur = nowVideo(h);
+  for (i = 0; i < h.videos.length; i++) {
+    var v = h.videos[i];
+    out += '<div class="vitem" role="button" tabindex="0" data-video="' + v.id + '" aria-current="' + (cur.id === v.id ? 'true' : 'false') + '">'
+      + '<span class="no">' + (i + 1) + '</span>'
+      + '<span><span class="vt">' + esc(v.title) + '</span><span class="vc">' + esc(v.channel) + ' · ' + esc(v.len) + '</span></span>'
+      + '<a class="go" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener" title="유튜브에서 보기">↗</a>'
+      + '</div>';
+  }
+  out += '</div></div>';
+
+  out += '<div class="linkrow">';
+  out += '<a class="pill" id="ytOpen" href="https://www.youtube.com/watch?v=' + cur.id + '" target="_blank" rel="noopener">유튜브에서 열기 ↗</a>';
+  out += '<a class="pill" href="https://www.youtube.com/results?search_query=' + encodeURIComponent(h.en) + '" target="_blank" rel="noopener">유튜브 검색 ↗</a>';
+  for (i = 0; i < h.links.length; i++) {
+    out += '<a class="pill" href="' + h.links[i].url + '" target="_blank" rel="noopener">' + esc(h.links[i].label) + ' ↗</a>';
+  }
+  out += '</div>';
+
+  $('info').innerHTML = out;
+  $('noteHall').textContent = h.name;
+}
+
+/* --------------------------------------------------------- 무대 영상 패널 */
+var screenEl = $('screen');
+var screenBody = $('screenBody');
+var screenTitle = $('screenTitle');
+var screenOpenBtn = null;
+
+function ensureOpenBtn() {
+  if (screenOpenBtn) return;
+  screenOpenBtn = document.createElement('button');
+  screenOpenBtn.className = 'btn btn-gold btn-sm';
+  screenOpenBtn.type = 'button';
+  screenOpenBtn.textContent = '▶ 무대 영상';
+  screenOpenBtn.style.cssText = 'position:absolute;left:12px;bottom:40px;z-index:9;display:none;box-shadow:0 6px 20px rgba(0,0,0,.5)';
+  screenOpenBtn.addEventListener('click', function () {
+    screenEl.style.display = '';
+    screenOpenBtn.style.display = 'none';
+  });
+  viewportEl.appendChild(screenOpenBtn);
+}
+
+function renderScreen(autoplay) {
+  var h = hall(), v = nowVideo(h);
+  ensureOpenBtn();
+  screenTitle.textContent = v.title;
+  $('screenFoot').textContent = autoplay
+    ? '영상은 유튜브에서 재생됩니다. 화면을 드래그해 공연장을 둘러보세요.'
+    : '무대 위 연주를 켜면 3D 공간을 돌아다니며 들을 수 있습니다.';
+
+  if (autoplay) {
+    screenBody.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id)
+      + '?rel=0&modestbranding=1&playsinline=1&autoplay=1" title="' + esc(v.title)
+      + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
+      + ' allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  } else {
+    screenBody.innerHTML = '<button class="poster" id="poster" type="button" aria-label="영상 재생">'
+      + '<img alt="" loading="lazy" src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" onerror="this.style.display=\'none\'">'
+      + '<span class="pp">▶</span>'
+      + '<span class="pt">' + esc(v.title) + '</span>'
+      + '<span class="pc">' + esc(v.channel) + ' · ' + esc(v.len) + '</span>'
+      + '</button>';
+    var poster = $('poster');
+    if (poster) poster.addEventListener('click', function () { playVideo(v.id); });
+  }
+}
+
+function playVideo(id) {
+  state.video[state.hall] = id;
+  saveState();
+  screenEl.style.display = '';
+  if (screenOpenBtn) screenOpenBtn.style.display = 'none';
+  screenEl.classList.remove('collapsed');
+  renderScreen(true);
+  renderInfo();
+}
+
+/* --------------------------------------------------------------- 메모 */
+function currentNotes() {
+  var list = state.notes[state.hall];
+  return list && list.length ? list : [];
+}
+function fmtTime(ts) {
+  var d = new Date(ts);
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function renderNotes() {
+  var h = hall(), list = currentNotes(), out = '', i;
+  if (!list.length) {
+    out = '<li class="note-empty">아직 메모가 없습니다. 이 홀에서 들은 것을 한 줄로 남겨 보세요.</li>';
+  } else {
+    for (i = list.length - 1; i >= 0; i--) {
+      var n = list[i];
+      out += '<li class="note-item"><div><div class="tx">' + esc(n.text) + '</div>'
+        + '<div class="mt">' + esc(n.seat || '') + ' · ' + fmtTime(n.ts) + '</div></div>'
+        + '<button class="del" type="button" data-del="' + n.ts + '" aria-label="메모 삭제">삭제</button></li>';
+    }
+  }
+  $('noteList').innerHTML = out;
+  var total = 0;
+  for (var k in state.notes) if (state.notes.hasOwnProperty(k) && state.notes[k]) total += state.notes[k].length;
+  $('noteCount').textContent = list.length + '개 (전체 ' + total + '개)';
+  $('exportNotes').disabled = (total === 0);
+}
+function addNote() {
+  var ta = $('noteInput');
+  var text = ta.value.replace(/\s+$/, '');
+  if (!text) { $('noteHint').textContent = '내용을 입력해 주세요.'; ta.focus(); return; }
+  if (!state.notes[state.hall]) state.notes[state.hall] = [];
+  state.notes[state.hall].push({ text: text, seat: seatInfo(hall(), state.seat).title, ts: Date.now() });
+  ta.value = '';
+  $('noteHint').textContent = '저장했습니다 · 이 브라우저에만 남습니다';
+  saveState(); renderNotes();
+}
+function deleteNote(ts) {
+  var list = state.notes[state.hall] || [], out = [], i;
+  for (i = 0; i < list.length; i++) if (String(list[i].ts) !== String(ts)) out.push(list[i]);
+  state.notes[state.hall] = out;
+  saveState(); renderNotes();
+}
+function exportNotes() {
+  var lines = ['가상 클래식 공연장 · 감상 메모', '내보낸 시각: ' + fmtTime(Date.now()), ''];
+  HALLS.forEach(function (h) {
+    var list = state.notes[h.id] || [];
+    if (!list.length) return;
+    lines.push('■ ' + h.name + ' (' + h.en + ')');
+    list.forEach(function (n) {
+      lines.push('- ' + fmtTime(n.ts) + ' · ' + (n.seat || '') + ' : ' + n.text);
+    });
+    lines.push('');
+  });
+  var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = '클래식-감상메모.txt';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+}
+
+/* ------------------------------------------------------------- 상태 UI */
+function setLightUI() {
+  var b = $('lightBtn');
+  b.setAttribute('aria-pressed', state.dark ? 'true' : 'false');
+  $('lightLabel').textContent = state.dark ? '객석 조명 켜기' : '공연 시작';
+  $('chipState').textContent = state.dark ? '공연 중 · 객석 소등' : '객석 조명 켜짐';
+  $('chipState').className = 'chip' + (state.dark ? ' onair' : '');
+  document.body.classList.toggle('dark', state.dark);
+}
+function toggleLight() {
+  state.dark = !state.dark;
+  perfTarget = state.dark ? 1 : 0;
+  setLightUI();
+}
+
+function updateHud() {
+  var h = hall(), s = seatInfo(h, state.seat);
+  $('chipHall').textContent = h.name;
+  $('chipSeat').textContent = s.title;
+  $('hudNote').innerHTML = (state.dark ? '<span class="live-dot"></span>' : '') + esc(s.dist) + ' · ' + esc(s.note);
+}
+
+/* ---------------------------------------------------------------- 전환 */
+function selectHall(id) {
+  if (!findHall(id) || id === state.hall) return;
+  state.hall = id; state.seat = 'r';
+  saveState();
+  renderHalls();
+  buildHall(id, 'r', false);
+  renderSeats(); renderInfo(); renderNotes(); renderScreen(false); updateHud();
+}
+function selectSeat(seat) {
+  if (SEAT_ORDER.indexOf(seat) < 0) return;
+  state.seat = seat;
+  saveState();
+  moveToSeat(hall(), seat, false);
+  renderSeats(); updateHud();
+}
+
+/* ------------------------------------------------------------- 이벤트 */
+var dragging = false, lastX = 0, lastY = 0;
+
+function bindEvents() {
+  $('hallList').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-hall]');
+    if (b) selectHall(b.getAttribute('data-hall'));
+  });
+  $('seatBar').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-seat]');
+    if (b) selectSeat(b.getAttribute('data-seat'));
+  });
+  $('info').addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) return;
+    var v = e.target.closest && e.target.closest('[data-video]');
+    if (v) playVideo(v.getAttribute('data-video'));
+  });
+  $('info').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var v = e.target.closest && e.target.closest('[data-video]');
+    if (v) { e.preventDefault(); playVideo(v.getAttribute('data-video')); }
+  });
+
+  $('lightBtn').addEventListener('click', toggleLight);
+  $('saveNote').addEventListener('click', addNote);
+  $('noteInput').addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); addNote(); }
+  });
+  $('noteList').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-del]');
+    if (b) deleteNote(b.getAttribute('data-del'));
+  });
+  $('exportNotes').addEventListener('click', exportNotes);
+
+  /* 영상 패널 */
+  $('screenSize').addEventListener('click', function () { screenEl.classList.toggle('big'); });
+  $('screenMin').addEventListener('click', function () { screenEl.classList.toggle('collapsed'); });
+  $('screenClose').addEventListener('click', function () {
+    screenEl.style.display = 'none';
+    if (screenOpenBtn) screenOpenBtn.style.display = '';
+  });
+
+  /* 마우스 둘러보기 */
+  canvasEl.addEventListener('pointerdown', function (e) {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvasEl.classList.add('dragging');
+    try { canvasEl.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvasEl.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    if (tween) return;
+    cam.yaw -= dx * 0.0034;
+    cam.pitch = clamp(cam.pitch - dy * 0.0032, -1.15, 1.05);
+  });
+  function endDrag(e) {
+    dragging = false;
+    canvasEl.classList.remove('dragging');
+    try { canvasEl.releasePointerCapture(e.pointerId); } catch (err) {}
+  }
+  canvasEl.addEventListener('pointerup', endDrag);
+  canvasEl.addEventListener('pointercancel', endDrag);
+  canvasEl.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    if (tween) return;
+    cam.fov = clamp(cam.fov + e.deltaY * 0.012, 30, 88);
+  }, { passive: false });
+
+  /* 키보드 */
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea') return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var idx = parseInt(e.key, 10);
+    if (idx >= 1 && idx <= HALLS.length) { selectHall(HALLS[idx - 1].id); return; }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      var cur = SEAT_ORDER.indexOf(state.seat);
+      var next = e.key === 'ArrowRight' ? (cur + 1) % SEAT_ORDER.length : (cur - 1 + SEAT_ORDER.length) % SEAT_ORDER.length;
+      selectSeat(SEAT_ORDER[next]);
+      return;
+    }
+    if (e.key === 'l' || e.key === 'L') { toggleLight(); return; }
+    if (e.key === 'n' || e.key === 'N') { $('noteInput').focus(); return; }
+    if (e.key === 'Escape') { var s = document.getElementById('helpModal'); if (s) s.remove(); }
+  });
+
+  /* 도움말 */
+  $('helpBtn').addEventListener('click', showHelp);
+
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(viewportEl);
+}
+
+function showHelp() {
+  var old = document.getElementById('helpModal');
+  if (old) { old.remove(); return; }
+  var d = document.createElement('div');
+  d.id = 'helpModal';
+  d.style.cssText = 'position:fixed;inset:0;z-index:100;background:rgba(4,4,8,.78);display:flex;align-items:center;justify-content:center;padding:20px';
+  d.innerHTML = '<div style="max-width:460px;background:#12121a;border:1px solid #34343f;border-radius:14px;padding:20px 22px;color:#e7e1d5;font-size:13.5px;line-height:1.85">'
+    + '<h3 style="font-family:var(--serif);font-size:19px;margin-bottom:10px">이용 안내</h3>'
+    + '<p>· 마우스를 <b>끌면</b> 고개를 돌려 천장·객석·무대를 360°로 봅니다.<br>'
+    + '· <b>휠</b>은 시야를 당기고 밉니다(줌).<br>'
+    + '· 왼쪽에서 홀을, 아래에서 <b>좌석 4곳</b>을 바꿉니다.<br>'
+    + '· 위의 <b>공연 시작</b>을 누르면 객석 조명과 샹들리에가 꺼지고 무대 조명만 남습니다.<br>'
+    + '· 무대 영상 패널에서 <b>▶</b>를 누르면 유튜브 공식 영상이 재생됩니다. 영상을 보면서도 3D 공간을 둘러볼 수 있습니다.<br>'
+    + '· 메모는 이 브라우저에만 저장됩니다.</p>'
+    + '<div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-gold" id="helpClose" type="button">닫기</button></div></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click', function (e) { if (e.target === d) d.remove(); });
+  var c = document.getElementById('helpClose');
+  if (c) c.addEventListener('click', function () { d.remove(); });
+}
+
+/* ------------------------------------------------------------- 렌더 루프 */
+var clock = new T.Clock();
+var fovDirty = true;
+var frameAcc = 0, frameCount = 0;
+
+function resize() {
+  var w = viewportEl.clientWidth || 1, hh = viewportEl.clientHeight || 1;
+  renderer.setSize(w, hh, false);
+  camera.aspect = w / hh;
+  camera.updateProjectionMatrix();
+}
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+function updateCamera(dt) {
+  if (tween) {
+    tween.t += dt;
+    var k = Math.min(1, tween.t / tween.dur);
+    var e = easeInOut(k);
+    var f = tween.from, to = tween.to;
+    cam.pos.set(lerp(f.x, to.x, e), lerp(f.y, to.y, e), lerp(f.z, to.z, e));
+    cam.yaw = lerp(f.yaw, to.yaw, e);
+    cam.pitch = lerp(f.pitch, to.pitch, e);
+    cam.fov = lerp(f.fov, to.fov, e);
+    if (k >= 1) tween = null;
+  }
+  camera.position.copy(cam.pos);
+  camera.rotation.set(cam.pitch, cam.yaw, 0);
+  if (Math.abs(camera.fov - cam.fov) > 0.01) {
+    camera.fov = cam.fov;
+    camera.updateProjectionMatrix();
+  }
+}
+
+function tick() {
+  requestAnimationFrame(tick);
+  var dt = Math.min(0.06, clock.getDelta());
+
+  if (Math.abs(perf - perfTarget) > 0.0005) {
+    perf += (perfTarget - perf) * Math.min(1, dt * 2.6);
+    applyPerf(perf);
+  }
+  if (current && current.baton) {
+    current.baton.rotation.z = -0.7 + Math.sin(performance.now() * 0.0042) * 0.4;
+  }
+  updateCamera(dt);
+  renderer.render(scene, camera);
+
+  /* 저사양 대비 자동 해상도 조정 */
+  frameAcc += dt; frameCount++;
+  if (frameAcc > 2.5) {
+    var fps = frameCount / frameAcc;
+    if (fps < 42 && renderer.getPixelRatio() > 1.0) {
+      renderer.setPixelRatio(1.0);
+      resize();
+    }
+    frameAcc = 0; frameCount = 0;
+  }
+}
+
+/* ---------------------------------------------------------------- 시작 */
+function init() {
+  loadState();
+  resize();
+  renderHalls();
+  renderSeats();
+  buildHall(state.hall, state.seat, true);
+  renderInfo();
+  renderNotes();
+  renderScreen(false);
+  updateHud();
+  setLightUI();
+  perf = perfTarget = state.dark ? 1 : 0;
+  applyPerf(perf, true);
+  bindEvents();
+  setTimeout(function () { bootEl.classList.add('hide'); }, 400);
+  tick();
+}
+
+window.addEventListener('error', function (e) {
+  if (!bootEl) return;
+  bootEl.classList.remove('hide');
+  bootMsg.innerHTML = '3D 장면을 그리는 중 문제가 생겼습니다.<br><span style="color:#c88">'
+    + esc(e.message || '알 수 없는 오류') + '</span><br>새로고침해 주세요.';
+});
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();

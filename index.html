@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가상 클래식 공연장 · 3D Concert Hall</title>
+<meta name="description" content="베를린 필하모니, 빈 무지크페라인 황금홀, 도쿄 산토리홀, 바이로이트 축제극장, 필하모니 드 파리를 3D로 걸어 들어가 좌석에 앉아 공식 영상으로 감상하는 가상 공연장.">
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<style>
+:root{
+  --bg:#07070a;
+  --panel:#0e0e13;
+  --panel2:#13131a;
+  --line:#23232c;
+  --line2:#32323e;
+  --gold:#d9b26a;
+  --gold2:#f4dfb4;
+  --text:#eae7e0;
+  --muted:#948f85;
+  --red:#7d2226;
+  --sans:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --serif:"Nanum Myeongjo","Batang",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+  font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow:hidden;
+}
+h1,h2,h3{margin:0;font-weight:600}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+a{color:var(--gold2);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  height:58px;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:0 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0d0d12,#08080c);
+  position:relative;z-index:30;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand .mark{
+  width:24px;height:24px;border-radius:50%;border:1px solid var(--gold);position:relative;flex:0 0 auto;
+  box-shadow:0 0 16px rgba(217,178,106,.25) inset;
+}
+.brand .mark::after{content:"";position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--gold2),rgba(217,178,106,.15))}
+.brand h1{font-family:var(--serif);font-size:18px;letter-spacing:.01em;white-space:nowrap}
+.brand .en{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.topright{display:flex;align-items:center;gap:8px}
+.btn{
+  cursor:pointer;border:1px solid var(--line2);background:#16161e;color:var(--text);
+  border-radius:9px;padding:8px 13px;font-size:13px;white-space:nowrap;
+  transition:background .15s,border-color .15s,color .15s,transform .1s;
+}
+.btn:hover{background:#1d1d27;border-color:#43434f}
+.btn:active{transform:translateY(1px)}
+.btn-gold{border-color:#6d5628;background:linear-gradient(180deg,#2a2114,#1c160e);color:var(--gold2)}
+.btn-gold:hover{background:linear-gradient(180deg,#352a19,#241c11);border-color:#8a6c33}
+.btn-gold[aria-pressed="true"]{background:linear-gradient(180deg,#f0d9a6,#d9b26a);color:#241a08;border-color:#f2e0b6;box-shadow:0 0 20px rgba(217,178,106,.28)}
+.btn-sm{padding:5px 9px;font-size:12px;border-radius:7px}
+.btn-icon{width:30px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:13px;border-radius:7px}
+.btn:disabled{opacity:.45;cursor:default}
+.hint{font-size:11.5px;color:var(--muted)}
+
+/* ---------- layout ---------- */
+.app{
+  display:grid;grid-template-columns:236px minmax(0,1fr) 378px;
+  height:calc(100vh - 58px);
+}
+.col{padding:12px;overflow:auto;scrollbar-width:thin;scrollbar-color:#2c2c36 transparent;background:#08080b}
+.col::-webkit-scrollbar{width:9px}
+.col::-webkit-scrollbar-thumb{background:#2a2a34;border-radius:5px}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.panel + .panel{margin-top:11px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;border-bottom:1px solid var(--line)}
+.panel-head h2{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* ---------- hall list ---------- */
+.halls{padding:7px;display:flex;flex-direction:column;gap:5px}
+.hall{
+  display:grid;grid-template-columns:44px 1fr;gap:9px;align-items:center;width:100%;text-align:left;cursor:pointer;
+  padding:8px 9px;border-radius:10px;border:1px solid transparent;background:transparent;
+  transition:background .16s,border-color .16s;
+}
+.hall:hover{background:#181820;border-color:#2a2a35}
+.hall[aria-current="true"]{background:linear-gradient(90deg,rgba(217,178,106,.14),rgba(217,178,106,.03));border-color:#5c4a23}
+.hall .thumb{width:44px;height:33px;border-radius:5px;overflow:hidden;border:1px solid #2b2b36;background:#0a0a0f}
+.hall .thumb svg{display:block;width:100%;height:100%}
+.hall .nm{display:block;font-size:13px;font-weight:600;line-height:1.3}
+.hall .ct{display:block;font-size:11px;color:var(--muted);line-height:1.3;margin-top:2px}
+.hall[aria-current="true"] .nm{color:var(--gold2)}
+.hall .kbd{position:absolute;opacity:0}
+.keyhint{margin-top:10px;padding:9px 11px;border:1px dashed #2b2b36;border-radius:9px;font-size:11px;color:#8b857a;line-height:1.75}
+kbd{border:1px solid #3a3a47;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:10.5px;color:#cfc8ba;background:#16161d;font-family:inherit}
+
+/* ---------- stage ---------- */
+.stagecol{padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;background:#07070a}
+.viewport{
+  position:relative;flex:1 1 auto;min-height:320px;border-radius:13px;overflow:hidden;
+  border:1px solid var(--line);background:#04040a;box-shadow:0 18px 50px rgba(0,0,0,.6);
+}
+#gl{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#gl.dragging{cursor:grabbing}
+.hud{position:absolute;inset:0;pointer-events:none;z-index:6;font-size:11.5px}
+.hud-top{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hud-bottom{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.chip{
+  background:rgba(8,8,12,.66);border:1px solid rgba(217,178,106,.22);color:#e8e0d0;
+  border-radius:999px;padding:4px 10px;backdrop-filter:blur(5px);white-space:nowrap;
+}
+.chip.onair{border-color:rgba(217,178,106,.55);color:#fbeccb;box-shadow:0 0 14px rgba(217,178,106,.16)}
+.hud-note{max-width:56%;color:rgba(238,232,218,.6);font-size:11px;line-height:1.5;text-shadow:0 1px 3px #000}
+.live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#d0563c;margin-right:5px;vertical-align:1px}
+body.dark .live-dot{background:#ff7255;box-shadow:0 0 9px rgba(255,114,85,.8)}
+
+.boot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9;background:#06060a;color:#b9b2a5;font-size:13px;text-align:center;padding:20px}
+.boot .ring{width:34px;height:34px;border-radius:50%;border:2px solid #2a2a34;border-top-color:var(--gold);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.boot.hide{opacity:0;pointer-events:none;transition:opacity .6s}
+
+/* stage screen overlay (YouTube) */
+.screen{
+  position:absolute;right:12px;top:46px;z-index:8;width:min(38%,430px);min-width:250px;
+  background:#0a0a10;border:1px solid #3a3222;border-radius:11px;overflow:hidden;
+  box-shadow:0 18px 45px rgba(0,0,0,.7),0 0 0 1px rgba(217,178,106,.08) inset;
+  transition:width .18s ease;
+}
+.screen.collapsed{width:212px}
+.screen.collapsed .body{display:none}
+.screen.big{width:min(58%,660px)}
+.screen .bar{
+  display:flex;align-items:center;gap:7px;padding:6px 8px;cursor:move;
+  background:linear-gradient(180deg,#171410,#100e0a);border-bottom:1px solid #262118;
+}
+.screen .bar .ttl{flex:1;min-width:0;font-size:11px;color:#d8cfbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen .bar .ttl b{color:var(--gold2);font-weight:600;letter-spacing:.08em;font-size:10px;margin-right:6px}
+.screen .body{position:relative;aspect-ratio:16/9;background:#000}
+.screen .body iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.screen .poster{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:10px 12px;cursor:pointer;border:0;text-align:left;width:100%;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(217,178,106,.15),rgba(0,0,0,0) 60%),#08080c;}
+.screen .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;filter:saturate(.9) brightness(.62)}
+.screen .poster::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,9,.1),rgba(6,6,9,.9) 76%)}
+.screen .poster .pt,.screen .poster .pc,.screen .poster .pp{position:relative;z-index:2}
+.screen .poster .pt{font-size:12px;font-weight:600;color:#f2ebdb;line-height:1.35}
+.screen .poster .pc{font-size:10.5px;color:#a49d90}
+.screen .poster .pp{
+  position:absolute;right:10px;top:10px;z-index:3;width:36px;height:36px;border-radius:50%;
+  border:1px solid rgba(217,178,106,.7);background:rgba(22,17,10,.75);color:var(--gold2);
+  display:flex;align-items:center;justify-content:center;font-size:13px;
+}
+.screen .poster:hover .pp{transform:scale(1.06)}
+.screen .foot{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:5px 8px;background:#0d0b09;border-top:1px solid #221d15;font-size:10.5px;color:#8f887b}
+
+/* seat tabs */
+.seatbar{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.stab{
+  cursor:pointer;text-align:left;border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,#13131a,#0e0e13);
+  padding:7px 10px;transition:border-color .16s,background .16s;
+}
+.stab:hover{border-color:#3a3a47;background:#181820}
+.stab[aria-pressed="true"]{border-color:#7a6330;background:linear-gradient(180deg,#251e12,#161108)}
+.stab .t{display:block;font-size:12.5px;font-weight:600;color:#e6e0d4}
+.stab[aria-pressed="true"] .t{color:var(--gold2)}
+.stab .d{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- info panel ---------- */
+.info-head{padding:13px 15px 11px;border-bottom:1px solid var(--line)}
+.info-head .city{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.info-head h2{font-family:var(--serif);font-size:20px;line-height:1.25;margin-top:3px}
+.info-head .en{font-size:11.5px;color:var(--muted);margin-top:2px}
+.meta{display:grid;grid-template-columns:66px 1fr;gap:5px 9px;padding:11px 15px;border-bottom:1px solid var(--line);font-size:12.4px}
+.meta dt{color:var(--muted)}
+.meta dd{margin:0;color:#e2dccf}
+.sec{padding:11px 15px;border-bottom:1px solid var(--line)}
+.sec h3{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.sec p{font-size:12.6px;color:#d7d1c4}
+.sec .who{color:var(--gold2);font-weight:600;font-size:13px}
+.sec .sub{color:#b6afa1;font-size:12.2px}
+.points li{position:relative;padding-left:12px;font-size:12.4px;color:#d2ccc0;margin-bottom:6px}
+.points li::before{content:"";position:absolute;left:0;top:7px;width:4px;height:4px;border-radius:50%;background:var(--gold);opacity:.8}
+
+.vlist{padding:6px}
+.vitem{
+  display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:7px;border-radius:8px;
+  cursor:pointer;border:1px solid transparent;background:transparent;width:100%;text-align:left;
+}
+.vitem:hover{background:#181820;border-color:#292934}
+.vitem[aria-current="true"]{background:rgba(217,178,106,.1);border-color:#4d3f1e}
+.vitem .no{width:27px;height:27px;border-radius:7px;border:1px solid #33333f;display:flex;align-items:center;justify-content:center;font-size:10.5px;color:var(--muted)}
+.vitem[aria-current="true"] .no{border-color:#7a6330;color:var(--gold2)}
+.vitem .vt{display:block;font-size:12.2px;color:#e4ded1;line-height:1.35}
+.vitem .vc{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.vitem .go{font-size:11.5px;color:var(--muted);padding:2px}
+.vitem .go:hover{color:var(--gold2)}
+.linkrow{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px;border-top:1px solid var(--line)}
+.pill{font-size:11px;border:1px solid var(--line2);border-radius:999px;padding:4px 9px;color:#ded7c8;background:#141419;display:inline-flex;gap:4px;align-items:center}
+.pill:hover{border-color:var(--gold);color:var(--gold2);text-decoration:none}
+
+/* notes */
+.note-form{padding:11px 13px}
+textarea{
+  width:100%;resize:vertical;min-height:64px;border-radius:9px;border:1px solid var(--line2);background:#0c0c11;
+  color:var(--text);padding:9px 11px;font-family:inherit;font-size:12.8px;line-height:1.5;
+}
+textarea::placeholder{color:#6b675f}
+textarea:focus{outline:none;border-color:#6d5628;box-shadow:0 0 0 3px rgba(217,178,106,.1)}
+.note-actions{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}
+.note-list{padding:4px 6px;max-height:220px;overflow:auto}
+.note-empty{padding:18px 12px;text-align:center;color:var(--muted);font-size:12px}
+.note-item{padding:8px 7px;border-bottom:1px solid #1c1c24;display:grid;grid-template-columns:1fr auto;gap:6px}
+.note-item:last-child{border-bottom:0}
+.note-item .tx{font-size:12.8px;color:#e2dccf;white-space:pre-wrap;word-break:break-word}
+.note-item .mt{font-size:10.5px;color:var(--muted);margin-top:3px}
+.note-item .del{cursor:pointer;background:transparent;border:0;color:#7c776e;font-size:11px;padding:2px 4px}
+.note-item .del:hover{color:#e08a72}
+.note-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 13px;border-top:1px solid var(--line)}
+.foot-note{padding:10px 13px;font-size:10.8px;color:#7f7a71;line-height:1.6;border-top:1px solid var(--line)}
+
+/* mobile */
+@media (max-width:1180px){
+  body{overflow:auto}
+  .app{grid-template-columns:1fr;height:auto}
+  .stagecol{order:1}
+  .col.left{order:2}
+  .col.right{order:3}
+  .viewport{height:58vh}
+  .halls{flex-direction:row;overflow-x:auto}
+  .hall{min-width:200px}
+  .screen{width:44%;min-width:200px;top:auto;bottom:46px;right:8px}
+}
+@media (max-width:640px){
+  .brand .en{display:none}
+  .seatbar{grid-template-columns:1fr 1fr}
+  .hud-note{display:none}
+  .screen{width:62%}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <h1>가상 클래식 공연장</h1>
+    <span class="en">3D Concert Hall</span>
+  </div>
+  <div class="topright">
+    <button class="btn btn-icon" id="helpBtn" type="button" title="이용 안내" aria-label="이용 안내">?</button>
+    <button class="btn btn-gold" id="lightBtn" type="button" aria-pressed="false"><span id="lightLabel">공연 시작</span></button>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="col left">
+    <nav class="panel halls" id="hallList" aria-label="공연장 목록"></nav>
+    <div class="keyhint">
+      <kbd>1</kbd>–<kbd>5</kbd> 공연장 · <kbd>←</kbd><kbd>→</kbd> 좌석<br>
+      <kbd>L</kbd> 조명 · <kbd>N</kbd> 메모 · <kbd>마우스</kbd> 둘러보기
+    </div>
+  </aside>
+
+  <main class="stagecol">
+    <div class="viewport" id="viewport">
+      <canvas id="gl" aria-label="3D 공연장 화면"></canvas>
+
+      <div class="hud">
+        <div class="hud-top">
+          <span class="chip" id="chipHall">베를린 필하모니</span>
+          <span class="chip" id="chipState">객석 조명 켜짐</span>
+        </div>
+        <div class="hud-bottom">
+          <span class="hud-note" id="hudNote"></span>
+          <span class="chip" id="chipSeat">1층 중앙 R석</span>
+        </div>
+      </div>
+
+      <div class="screen" id="screen">
+        <div class="bar" id="screenBar">
+          <span class="ttl"><b>STAGE</b><span id="screenTitle">무대 영상</span></span>
+          <button class="btn btn-icon" id="screenSize" type="button" title="크기" aria-label="영상 크기">⤢</button>
+          <button class="btn btn-icon" id="screenMin" type="button" title="접기" aria-label="영상 접기">–</button>
+          <button class="btn btn-icon" id="screenClose" type="button" title="닫기" aria-label="영상 닫기">×</button>
+        </div>
+        <div class="body" id="screenBody"></div>
+        <div class="foot"><span id="screenFoot">무대 위 연주를 켜면 3D 공간을 돌아다니며 들을 수 있습니다.</span></div>
+      </div>
+
+      <div class="boot" id="boot"><div class="ring"></div><div id="bootMsg">3D 공연장을 짓는 중…</div></div>
+    </div>
+
+    <div class="seatbar" id="seatBar" role="group" aria-label="좌석 시점 선택"></div>
+  </main>
+
+  <aside class="col right">
+    <section class="panel info" id="info" aria-label="공연장 정보"></section>
+    <section class="panel" aria-label="감상 메모">
+      <div class="panel-head"><h2>감상 메모</h2><span class="hint" id="noteHall">베를린 필하모니</span></div>
+      <div class="note-form">
+        <textarea id="noteInput" rows="2" maxlength="1000" aria-label="감상 메모" placeholder="한 줄 감상 — 예: 3악장에서 금관이 터질 때 천장이 열리는 느낌."></textarea>
+        <div class="note-actions">
+          <button class="btn btn-gold btn-sm" id="saveNote" type="button">메모 저장</button>
+          <span class="hint" id="noteHint">이 브라우저에만 저장됩니다</span>
+        </div>
+      </div>
+      <ul class="note-list" id="noteList"></ul>
+      <div class="note-foot"><span class="hint" id="noteCount">0개</span>
+        <button class="btn btn-sm ghost" id="exportNotes" type="button">텍스트로 내보내기</button>
+      </div>
+    </section>
+    <div class="panel foot-note">
+      공식 유튜브 채널 영상만 사용합니다. 유튜브가 임베드를 막는 영상은 목록의 ↗로 유튜브에서 열립니다.
+      좌석 시점은 각 홀의 실제 구조를 바탕으로 재구성한 가상 위치입니다.
+    </div>
+  </aside>
+</div>
+
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body>
+</html>
