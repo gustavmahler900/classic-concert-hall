@@ -538,7 +538,7 @@ function hallMats(h) {
     stage: std({ map: t.stage.map, roughnessMap: t.stage.rough, roughness: 0.92, metalness: 0.12, envMapIntensity: 0.9 }),
     velvet: std({ map: t.velvet, bumpMap: t.velvet, bumpScale: 0.02, roughness: 0.97, metalness: 0 }),
     chairWood: std({ map: t.woodDark, color: 0xb9a68f, roughness: 0.46, metalness: 0.16, envMapIntensity: 1.0 }),
-    varnish: std({ color: 0x8f4318, roughness: 0.26, metalness: 0.09, envMapIntensity: 1.25 }),
+    varnish: std({ color: 0x6b2f13, roughness: 0.34, metalness: 0.07, envMapIntensity: 1.15 }),
     ebony: std({ color: 0x110d0a, roughness: 0.36, metalness: 0.1 }),
     strung: std({ color: 0xd9d3c3, roughness: 0.28, metalness: 0.8, envMapIntensity: 1.3 }),
     copper: std({ color: 0xbe7233, roughness: 0.24, metalness: 0.95, envMapIntensity: 1.35 }),
@@ -546,7 +546,8 @@ function hallMats(h) {
     piano: std({ color: 0x0c0c10, roughness: 0.12, metalness: 0.45, envMapIntensity: 1.6 }),
     keys: std({ color: 0xffffff, map: keysTex(), roughness: 0.3, metalness: 0.02 }),
     felt: std({ color: 0x2b2723, roughness: 0.95, metalness: 0 }),
-    sheet: std({ color: 0xe8e2d1, roughness: 0.86, metalness: 0 }),
+    sheet: std({ color: 0xd8d2c1, roughness: 0.88, metalness: 0 }),
+    sheetDim: std({ color: 0xb9b2a0, roughness: 0.92, metalness: 0 }),
     safety: std({ color: 0xffcf9a, emissive: 0xff9a4a, emissiveIntensity: 1.2, roughness: 0.5 }),
     curtain: std({ color: 0x5d1a1d, roughness: 1, metalness: 0, side: T.DoubleSide }),
     black: std({ color: 0x0a0a0f, roughness: 0.94, metalness: 0.02 }),
@@ -747,11 +748,9 @@ function vlnSet() {
     { geo: new T.BoxGeometry(0.046, 0.09, 0.02), m: M(0, -0.2, 0.018) }
   ];
   var str = [
-    { geo: new T.BoxGeometry(0.028, 0.42, 0.004), m: M(0, 0.28, 0.05) },
-    { geo: new T.BoxGeometry(0.008, 0.4, 0.003), m: M(-0.011, 0.28, 0.055) },
-    { geo: new T.BoxGeometry(0.008, 0.4, 0.003), m: M(0.011, 0.28, 0.055) },
-    { geo: new T.CylinderGeometry(0.005, 0.006, 0.68, 5), m: M(0.04, 0.2, 0.12, 0.12, 0, 1.42) },
-    { geo: new T.BoxGeometry(0.012, 0.54, 0.006), m: M(0.055, 0.28, 0.132, 0.12, 0, 1.42) }
+    { geo: new T.BoxGeometry(0.03, 0.42, 0.004), m: M(0, 0.28, 0.05) },
+    { geo: new T.BoxGeometry(0.007, 0.4, 0.003), m: M(-0.011, 0.28, 0.056) },
+    { geo: new T.BoxGeometry(0.007, 0.4, 0.003), m: M(0.011, 0.28, 0.056) }
   ];
   GEO.vlnSet = setOf({ varnish: wood, ebony: dark, strung: str });
   return GEO.vlnSet;
@@ -760,7 +759,7 @@ function vlnSet() {
 /* 첼로 · 더블베이스 (몸통 확대 + 엔드핀 + 활) */
 function celloSet() {
   if (GEO.celloSet) return GEO.celloSet;
-  var wood = [{ geo: violinBody(), m: M(0, 0, 0, 0, 0, 0, 2.08, 2.12, 2.0) }];
+  var wood = [{ geo: violinBody(), m: M(0, 0, 0, 0, 0, 0, 2.02, 2.12, 1.35) }];
   var dark = [
     { geo: new T.BoxGeometry(0.075, 0.52, 0.06), m: M(0, 0.66, 0.008) },
     { geo: new T.BoxGeometry(0.085, 0.52, 0.016), m: M(0, 0.65, 0.062) },
@@ -771,11 +770,26 @@ function celloSet() {
   ];
   var str = [
     { geo: new T.BoxGeometry(0.05, 0.86, 0.005), m: M(0, 0.5, 0.072) },
-    { geo: new T.CylinderGeometry(0.006, 0.007, 0.72, 5), m: M(0.08, 0.22, 0.19, 0.1, 0, 1.45) },
-    { geo: new T.BoxGeometry(0.014, 0.58, 0.007), m: M(0.1, 0.3, 0.205, 0.1, 0, 1.45) }
+    { geo: new T.BoxGeometry(0.012, 0.8, 0.004), m: M(-0.016, 0.5, 0.078) },
+    { geo: new T.BoxGeometry(0.012, 0.8, 0.004), m: M(0.016, 0.5, 0.078) }
   ];
   GEO.celloSet = setOf({ varnish: wood, ebony: dark, strung: str });
   return GEO.celloSet;
+}
+
+/* 활 — 연주자마다 가로로 든 모습 */
+function bowSet() {
+  if (GEO.bowSet) return GEO.bowSet;
+  var stick = [
+    { geo: new T.CylinderGeometry(0.004, 0.005, 0.7, 5), m: M(0, 0, 0, 0, 0, Math.PI / 2) },
+    { geo: new T.BoxGeometry(0.02, 0.06, 0.02), m: M(-0.35, 0, 0) },
+    { geo: new T.BoxGeometry(0.02, 0.06, 0.02), m: M(0.35, 0, 0) }
+  ];
+  var hair = [
+    { geo: new T.BoxGeometry(0.66, 0.012, 0.012), m: M(0, -0.03, 0.01) }
+  ];
+  GEO.bowSet = setOf({ ebony: stick, sheet: hair });
+  return GEO.bowSet;
 }
 
 /* 하프 (삼각 프레임 + 현) */
@@ -1049,7 +1063,7 @@ function orchestra(ctx, o) {
   var gap = o.rowGap || 1.05;
   var zc = z + (o.depth === undefined ? 2.4 : o.depth);
   var bodies = [], heads = [], stands = [], sheets = [], lamps = [];
-  var B = { vln: [], cello: [], harp: [], piano: [], timp: [], brass: [], horn: [], flute: [], oboe: [], clarinet: [], bassoon: [], drum: [] };
+  var B = { vln: [], cello: [], bow: [], harp: [], piano: [], timp: [], brass: [], horn: [], flute: [], oboe: [], clarinet: [], bassoon: [], drum: [] };
   if (!ctx.chairs) ctx.chairs = [];
 
   function musician(x, zz, chair) {
@@ -1058,8 +1072,8 @@ function orchestra(ctx, o) {
     if (chair !== false) ctx.chairs.push({ x: x, y: y, z: zz, ry: 0 });
     var sz = zz + 0.45;
     stands.push({ p: [x, y + 0.68, sz], r: [0.27, 0, 0] });
-    sheets.push({ p: [x, y + 0.672, sz + 0.016], r: [0.27, 0, 0] });
-    lamps.push({ p: [x, y + 0.8, sz + 0.03] });
+    sheets.push({ p: [x, y + 0.675, sz - 0.022], r: [0.27, 0, 0] });
+    lamps.push({ p: [x, y + 0.87, sz + 0.02] });
   }
   function add(kind, x, zz, opt) {
     opt = opt || {};
@@ -1077,21 +1091,23 @@ function orchestra(ctx, o) {
       var zz = zc - (1.3 + row * gap);
       musician(x, zz, chair);
       if (kind) add(kind, x, zz, opt);
+      if (kind === 'vln') B.bow.push({ p: [x + 0.16, y + 0.8, zz + 0.26], r: [0.08, 0.05, 0.3], s: [1, 1, 1] });
+      else if (kind === 'cello') B.bow.push({ p: [x + 0.2, y + 0.78, zz + 0.24], r: [0.05, 0.1, 0.16], s: [1.15, 1.15, 1.15] });
     }
   }
 
   var cols = Math.max(7, Math.round(half * 1.0));
-  var V = { y: 0.75, dz: 0.12, r: [-0.15, 0.42, -1.18] };
-  var CE = { y: 0.84, dz: 0.1, r: [0.1, 0.3, 0.06], s: 0.87 };
+  var V = { y: 0.76, dz: 0.14, r: [-0.12, 0.92, -1.05], s: 1.25 };
+  var CE = { y: 0.88, dz: 0.12, r: [0.08, 0.32, 0.04], s: 1.0 };
   /* 현악 — 1바이올린 · 첼로가 앞줄, 2바이올린 · 비올라가 다음 줄 */
   line('vln', -0.97, -0.15, cols, 0, V);
   line('cello', 0.16, 0.95, cols - 1, 0, CE);
   line('vln', -0.95, -0.15, cols, 1, V);
   line('cello', 0.18, 0.92, cols - 2, 1, CE);
   line('vln', -0.92, -0.18, cols, 2, V);
-  line('vln', 0.2, 0.92, cols - 2, 2, { y: 0.76, dz: 0.12, r: [-0.15, 0.4, -1.16], s: 1.12 });
+  line('vln', 0.2, 0.92, cols - 2, 2, { y: 0.77, dz: 0.14, r: [-0.12, 0.9, -1.03], s: 1.42 });
   /* 더블베이스 — 오른쪽 뒤, 서서 연주 */
-  line('cello', 0.55, 0.95, 4, 3, { y: 0.98, dz: 0.1, r: [0.08, 0.26, 0.02], s: 1.22 }, false);
+  line('cello', 0.55, 0.95, 4, 3, { y: 1.0, dz: 0.1, r: [0.06, 0.28, 0.02], s: 1.42 }, false);
 
   /* 목관 — 중앙 뒤 */
   var winds = ['flute', 'oboe', 'clarinet', 'bassoon', 'flute', 'clarinet'];
@@ -1137,12 +1153,13 @@ function orchestra(ctx, o) {
       map: gradTex('rgba(255,232,190,0.95)', 'rgba(255,176,96,0.25)'),
       transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0.55
     });
-    ctx.root.add(inst(new T.PlaneGeometry(0.46, 0.46), lampMat, lamps));
+    ctx.root.add(inst(new T.PlaneGeometry(0.26, 0.26), lampMat, lamps));
     ctx.standLamp = lampMat;
   }
 
   addInstSet(ctx, vlnSet(), B.vln);
   addInstSet(ctx, celloSet(), B.cello);
+  addInstSet(ctx, bowSet(), B.bow);
   addInstSet(ctx, harpSet(), B.harp);
   addInstSet(ctx, pianoSet(), B.piano);
   addInstSet(ctx, timpSet(), B.timp);
@@ -1191,18 +1208,18 @@ function dais(ctx, y, zc) {
   sCyl(ctx, 0.016, 0.016, 0.66, 5, m.brass, 1.13, y + 0.72, zc + 0.9);
 
   /* 악보대 + 개별 조명 */
-  var desk = new T.Mesh(new T.BoxGeometry(0.72, 0.48, 0.03), m.standBoard);
-  desk.position.set(0.1, y + 1.22, zc - 0.62); desk.rotation.x = -0.35; ctx.root.add(desk);
-  var paper = new T.Mesh(new T.BoxGeometry(0.6, 0.38, 0.008), m.sheet);
-  paper.position.set(0.1, y + 1.235, zc - 0.6); paper.rotation.x = -0.35; ctx.root.add(paper);
+  var desk = new T.Mesh(new T.BoxGeometry(0.62, 0.42, 0.03), m.standBoard);
+  desk.position.set(0.1, y + 1.2, zc - 0.62); desk.rotation.x = -0.35; ctx.root.add(desk);
+  var paper = new T.Mesh(new T.BoxGeometry(0.44, 0.3, 0.008), m.sheetDim);
+  paper.position.set(0.1, y + 1.205, zc - 0.6); paper.rotation.x = -0.35; ctx.root.add(paper);
   var pole = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 0.85, 6), m.brass);
   pole.position.set(0.1, y + 0.82, zc - 0.6); ctx.root.add(pole);
   var lampMat = new T.MeshBasicMaterial({
     map: gradTex('rgba(255,238,205,0.95)', 'rgba(255,190,120,0.2)'),
     transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0.75
   });
-  var lamp = new T.Mesh(new T.PlaneGeometry(0.55, 0.55), lampMat);
-  lamp.position.set(0.1, y + 1.3, zc - 0.48); ctx.root.add(lamp);
+  var lamp = new T.Mesh(new T.PlaneGeometry(0.34, 0.34), lampMat);
+  lamp.position.set(0.1, y + 1.34, zc - 0.5); ctx.root.add(lamp);
   ctx.daisLamp = lampMat;
 
   /* 지휘자 실루엣 */
@@ -2026,8 +2043,10 @@ function disposeRoot(ctx) {
   });
 }
 
+var lastBuildMs = 0, lastFps = 0;
 function buildHall(id, seatId, instant) {
   var h = findHall(id) || HALLS[0];
+  var tBuild = performance.now();
   disposeRoot(current);
   current = BUILDERS[h.id]();
   /* 좌석·장식을 재질별 인스턴스/병합으로 한 번에 */
@@ -2040,6 +2059,7 @@ function buildHall(id, seatId, instant) {
   scene.background = new T.Color(0x04040a);
   applyPerf(perf, true);
   if (seatId) moveToSeat(h, seatId, instant);
+  lastBuildMs = performance.now() - tBuild;
   return h;
 }
 
@@ -2511,6 +2531,7 @@ function tick() {
   frameAcc += dt; frameCount++;
   if (frameAcc > 2.5) {
     var fps = frameCount / frameAcc;
+    lastFps = fps;
     if (fps < 42 && renderer.getPixelRatio() > 1.0) {
       renderer.setPixelRatio(1.0);
       resize();
@@ -2546,7 +2567,9 @@ window.__hall = {
       halls: HALLS.length, hall: state.hall, seat: state.seat, dark: state.dark,
       children: scene.children.length, calls: renderer.info.render.calls,
       triangles: renderer.info.render.triangles, fov: Math.round(cam.fov),
-      pos: [Math.round(cam.pos.x), Math.round(cam.pos.y), Math.round(cam.pos.z)]
+      pos: [Math.round(cam.pos.x), Math.round(cam.pos.y), Math.round(cam.pos.z)],
+      buildMs: Math.round(lastBuildMs), fps: Math.round(lastFps),
+      seats: current && current.chairs ? current.chairs.length : 0
     };
   }
 };
