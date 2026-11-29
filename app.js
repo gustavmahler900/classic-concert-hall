@@ -2180,6 +2180,7 @@ function buildSalzburg() {
   /* 무대 — 세계에서 가장 넓은 축에 드는 30m 폭 */
   bx(ctx, 30, 0.9, 14, m.stage, 0, 0.45, -12.6);
   bx(ctx, 30.05, 0.62, 8.6, m.stage, 0, 1.0, -15.6);
+  bx(ctx, 30.3, 1.34, 0.28, m.woodDark, 0, 0.67, -5.62);
   bx(ctx, 30.2, 0.16, 0.18, m.woodDark, 0, 1.34, -5.52);
   bx(ctx, 30.4, 0.1, 0.3, m.brass, 0, 1.3, -5.44);
   /* 프로시니엄 — 석조 기둥과 황금 테두리 */
@@ -2193,17 +2194,17 @@ function buildSalzburg() {
   bx(ctx, 36.6, 0.16, 0.2, m.brass, 0, 10.4, -5.2);
 
   /* 무대 뒤 목재 반사판 (오케스트라 셸) */
-  bx(ctx, 30, 13.5, 0.8, m.woodDark, 0, 7.4, -19.9);
-  for (var rz = -14.2; rz <= -8; rz += 1.55) {
-    bx(ctx, 29.4, 0.4, 0.3, m.wood, 0, 12.4, rz);
-  }
+  bx(ctx, 30, 13.5, 0.8, m.wood, 0, 7.4, -19.9);
   sBox(ctx, 30.4, 0.4, 1.2, m.gold, 0, 14.2, -19.7);
-  for (var rx = -14.4; rx <= 14.4; rx += 2.4) {
-    sBox(ctx, 0.34, 12, 0.5, m.wood, rx, 6.2, -19.4);
+  for (var rx = -14.4; rx <= 14.4; rx += 1.8) {
+    sBox(ctx, 0.5, 12.6, 0.7, m.woodDark, rx, 6.8, -19.3);
+  }
+  for (var rz2 = 0.4; rz2 <= 12.8; rz2 += 1.6) {
+    sBox(ctx, 29.2, 0.26, 0.5, m.woodDark, 0, rz2, -19.25);
   }
 
   /* 오케스트라 */
-  orchestra(ctx, { z: -12.4, y: 1.3, half: 12.4, depth: 2.6, rowGap: 1.12 });
+  orchestra(ctx, { z: -10.6, y: 1.3, half: 12.4, depth: 2.4, rowGap: 1.12 });
 
   /* 부채꼴 계단식 객석 */
   var pts = [];
