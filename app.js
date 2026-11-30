@@ -2570,19 +2570,6 @@ function avatarToPreset(h, seatId) {
   var gy = groundAt(s.pos[0], s.pos[2]);
   var floorY = gy === null ? Math.max(0, s.pos[1] - 1.62) : gy;
   var px = s.pos[0], pz = s.pos[2];
-  /* 프리셋이 발코니처럼 바닥에서 높이 떠 있으면 그 높이대의 가까운 의자 위에 세운다 */
-  var wantY = s.pos[1] - 1.6;
-  if (gy === null || Math.abs(gy - wantY) > 1.8) {
-    var best = null, bd = 1e9, i, c, dx, dz, d2;
-    for (i = 0; i < (current ? current.chairs.length : 0); i++) {
-      c = current.chairs[i];
-      if (c.player || Math.abs(c.y - wantY) > 1.3) continue;
-      dx = c.x - s.pos[0]; dz = c.z - s.pos[2];
-      d2 = dx * dx + dz * dz;
-      if (d2 < bd) { bd = d2; best = c; }
-    }
-    if (best) { px = best.x; pz = best.z; floorY = best.y; }
-  }
   if (AV.hidAud) hideAudience(AV.chair, false);
   AV.stage = 'free'; AV.seated = false; AV.sitT = 0;
   AV.chair = null; AV.target = null;
@@ -2601,25 +2588,6 @@ function avatarToPreset(h, seatId) {
   VIEW.distWant = VIEW.dist = 4.4;
   VIEW.snap = true;
   showStand(false);
-}
-
-/* 카메라 높이에 맞는 바닥/의자 위 자리 (발코니에서 1인칭→3인칭 전환 대비) */
-function standSpotAt(x, z, eyeY, maxDist) {
-  var wantY = eyeY - 1.63;
-  var lim = maxDist || 1e9;
-  var bd = lim * lim, best = null, i, c, dx, dz, d2;
-  var list = current ? current.chairs : null;
-  if (list) {
-    for (i = 0; i < list.length; i++) {
-      c = list[i];
-      if (c.player || Math.abs(c.y - wantY) > 1.3) continue;
-      dx = c.x - x; dz = c.z - z; d2 = dx * dx + dz * dz;
-      if (d2 < bd) { bd = d2; best = c; }
-    }
-  }
-  if (best) return { x: best.x, y: best.y, z: best.z };
-  var gy = groundAt(x, z);
-  return { x: x, y: gy === null ? Math.max(0, eyeY - 1.63) : gy, z: z };
 }
 
 function clampAvatarPos() {
@@ -2920,8 +2888,8 @@ function setView(mode, quiet) {
 
   if (mode === 'tp') {
     if (prev === 'fp') {
-      var spot = standSpotAt(cam.pos.x, cam.pos.z, cam.pos.y, 6);
-      AV.pos.set(spot.x, spot.y, spot.z);
+      var gy3 = groundAt(cam.pos.x, cam.pos.z);
+      AV.pos.set(cam.pos.x, gy3 === null ? Math.max(0, cam.pos.y - 1.63) : gy3, cam.pos.z);
       AV.heading = cam.yaw + Math.PI;
       AV.seated = false; AV.sitT = 0; AV.stage = 'free';
       AV.chair = null; AV.target = null;
