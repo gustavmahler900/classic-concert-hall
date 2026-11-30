@@ -2839,10 +2839,14 @@ function updateTpCamera(dt) {
   camera.rotation.set(cam.pitch, cam.yaw, 0);
   var cp = Math.cos(cam.pitch);
   var dx = -Math.sin(cam.yaw) * cp, dy = Math.sin(cam.pitch), dz = -Math.cos(cam.yaw) * cp;
-  var fy = AV.pos.y + (AV.seated ? 1.02 : 1.16);
+  var fy = AV.pos.y + (AV.seated ? 1.06 : 1.16);
   var wx = AV.pos.x - dx * VIEW.dist;
   var wy = fy - dy * VIEW.dist;
   var wz = AV.pos.z - dz * VIEW.dist;
+  /* 어깨 너머 구도 — 아바타를 화면 가장자리로 밀어 무대를 가리지 않게 */
+  var side = AV.seated ? 0.95 : 0.38;
+  wx += Math.cos(cam.yaw) * side;
+  wz += -Math.sin(cam.yaw) * side;
   var gy = groundAt(wx, wz);
   if (gy !== null && wy < gy + 0.45) wy = gy + 0.45;
   if (VIEW.snap) {
