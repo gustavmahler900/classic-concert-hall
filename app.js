@@ -2851,7 +2851,19 @@ function updateTpCamera(dt) {
     }
   }
   /* 의자 등받이(약 0.95m) 위로 — 좌석 사이에 카메라가 갇히지 않도록 */
-  if (gy !== null && wy < gy + 1.05) wy = gy + 1.05;
+  if (gy !== null) {
+    var crowded = false, list = current ? current.chairs : null;
+    if (list) {
+      for (var ci = 0; ci < list.length; ci++) {
+        var cc = list[ci];
+        if (cc.player) continue;
+        var ddx = cc.x - wx, ddz = cc.z - wz;
+        if (ddx * ddx + ddz * ddz < 2.0) { crowded = true; break; }
+      }
+    }
+    var clearH = crowded ? 1.5 : 1.05;
+    if (wy < gy + clearH) wy = gy + clearH;
+  }
   if (VIEW.snap) {
     camera.position.set(wx, wy, wz);
     VIEW.snap = false;
