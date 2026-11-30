@@ -2427,7 +2427,7 @@ var AV = {
   sitFrom: null, standFrom: null, standTo: null, standT: 0,
   hidAud: null
 };
-var VIEW = { mode: 'tp', dist: 3.9, distWant: 3.9, snap: true };
+var VIEW = { mode: 'tp', dist: 4.4, distWant: 4.4, snap: true };
 var groundGrid = null;
 var avLight = null;
 var pickedSeat = false;
@@ -2598,7 +2598,7 @@ function avatarToPreset(h, seatId) {
   cam.pitch = clamp(a.pitch, -0.9, 0.7);
   cam.fov = s.fov || 58;
   cam.pos.set(s.pos[0], floorY + 1.16, s.pos[2]);
-  VIEW.distWant = VIEW.dist = 3.9;
+  VIEW.distWant = VIEW.dist = 4.4;
   VIEW.snap = true;
   showStand(false);
 }
@@ -2664,7 +2664,7 @@ function beginSit() {
   AV.sitT = 0;
   AV.target = null;
   AV.moving = false; AV.speed = 0;
-  VIEW.distWant = 2.75;
+  VIEW.distWant = 2.9;
   updateHud();
 }
 
@@ -2694,7 +2694,7 @@ function standUp() {
   AV.standT = 0;
   AV.standFrom = { x: AV.pos.x, z: AV.pos.z };
   AV.standTo = ch ? { x: ch.x + Math.sin(ch.ry) * 0.85, z: ch.z + Math.cos(ch.ry) * 0.85 } : { x: AV.pos.x, z: AV.pos.z };
-  VIEW.distWant = 3.9;
+  VIEW.distWant = 4.4;
   showStand(false);
   updateHud();
 }
@@ -2844,11 +2844,11 @@ function updateTpCamera(dt) {
   var wy = fy - dy * VIEW.dist;
   var wz = AV.pos.z - dz * VIEW.dist;
   /* 어깨 너머 구도 — 아바타를 화면 가장자리로 밀어 무대를 가리지 않게 */
-  var side = AV.seated ? 0.95 : 0.38;
+  var side = AV.seated ? 1.05 : 0.55;
   wx += Math.cos(cam.yaw) * side;
   wz += -Math.sin(cam.yaw) * side;
   var gy = groundAt(wx, wz);
-  if (gy !== null && wy < gy + 0.45) wy = gy + 0.45;
+  if (gy !== null && wy < gy + 0.32) wy = gy + 0.32;
   if (VIEW.snap) {
     camera.position.set(wx, wy, wz);
     VIEW.snap = false;
