@@ -39,13 +39,13 @@
 
 | 확인 항목 | 결과 |
 | --- | --- |
-| 3인칭 아바타 표시 | ✅ 기본 시점으로 정장 아바타가 홀 안에 서 있음 ([11](verify/12-avatar-stand-berlin.png) · [09](verify/09-avatar-stand-salzburg.png)) |
-| W/A/S/D 보행 | ✅ 진행 방향으로 회전하며 팔다리 스윙, 계단식 테라스 단차 추종 ([13](verify/13-avatar-walk-lightsdown.png)) |
-| 의자 클릭 착석 | ✅ 걸어가 무대를 바라보고 앉음, 카메라 어깨 너머 ([10](verify/10-avatar-seated.png) · [11](verify/11-avatar-seated-side.png)) |
+| 3인칭 아바타 표시 | ✅ 기본 시점으로 정장 아바타가 홀 안에 서 있음 ([14](verify/14-avatar-stand-berlin.png) · [18](verify/18-avatar-stand-salzburg-balcony.png)) |
+| W/A/S/D 보행 | ✅ 진행 방향으로 회전하며 팔다리 스윙, 테라스 단차 추종 ([15](verify/15-avatar-walk-berlin.png)) |
+| 의자 클릭 착석 | ✅ 걸어가 무대를 바라보고 앉음 — 무릎 굽힘·발 바닥 착지 ([16](verify/16-avatar-seated-salzburg.png) · [19](verify/19-avatar-seated-side-berlin.png) · [17](verify/17-avatar-seated-closeup.png)) |
 | 일어서기 | ✅ 버튼·Space·W/A/S/D → 서서 걷기로 복귀 |
 | 시점 전환 | ✅ `3인칭 아바타`/`1인칭` 버튼·V키, 1인칭은 아바타 눈높이 |
-| 홀 전환 · 좌석 프리셋 | ✅ 6개 홀 모두 아바타·바닥 높이 정상, 프리셋은 같은 높이대 의자로 이동 |
-| 기존 기능 | ✅ 영상 패널·조명·메모·STAGE+ 링크 유지, JS 오류 0건 (드로우콜 베를린 127 · 잘츠부르크 155) |
+| 홀 전환 · 좌석 프리셋 | ✅ 6개 홀 모두 아바타·바닥 높이 정상 |
+| 기존 기능 | ✅ 영상 패널·조명·메모·STAGE+ 링크 유지, JS 오류 0건 (드로우콜 베를린 127 · 잘츠부르크 150~163) |
 
 ## 검증 (2026-11-29, 실제 Chrome · GitHub Pages 배포본)
 
