@@ -2603,6 +2603,25 @@ function avatarToPreset(h, seatId) {
   showStand(false);
 }
 
+/* 카메라 높이에 맞는 바닥/의자 위 자리 (발코니에서 1인칭→3인칭 전환 대비) */
+function standSpotAt(x, z, eyeY, maxDist) {
+  var wantY = eyeY - 1.63;
+  var lim = maxDist || 1e9;
+  var bd = lim * lim, best = null, i, c, dx, dz, d2;
+  var list = current ? current.chairs : null;
+  if (list) {
+    for (i = 0; i < list.length; i++) {
+      c = list[i];
+      if (c.player || Math.abs(c.y - wantY) > 1.3) continue;
+      dx = c.x - x; dz = c.z - z; d2 = dx * dx + dz * dz;
+      if (d2 < bd) { bd = d2; best = c; }
+    }
+  }
+  if (best) return { x: best.x, y: best.y, z: best.z };
+  var gy = groundAt(x, z);
+  return { x: x, y: gy === null ? Math.max(0, eyeY - 1.63) : gy, z: z };
+}
+
 function clampAvatarPos() {
   var b = hall().bounds || { x: 20, z: 20 };
   if (b.r) {
@@ -2901,8 +2920,8 @@ function setView(mode, quiet) {
 
   if (mode === 'tp') {
     if (prev === 'fp') {
-      var gy = groundAt(cam.pos.x, cam.pos.z);
-      AV.pos.set(cam.pos.x, gy === null ? Math.max(0, cam.pos.y - 1.62) : gy, cam.pos.z);
+      var spot = standSpotAt(cam.pos.x, cam.pos.z, cam.pos.y, 6);
+      AV.pos.set(spot.x, spot.y, spot.z);
       AV.heading = cam.yaw + Math.PI;
       AV.seated = false; AV.sitT = 0; AV.stage = 'free';
       AV.chair = null; AV.target = null;
