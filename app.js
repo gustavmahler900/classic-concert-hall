@@ -2461,8 +2461,13 @@ function buildAvatar() {
   hip.add(avMesh(new T.BoxGeometry(0.33, 0.2, 0.21), trouser, 0, -0.07, 0));
 
   var torso = new T.Group(); hip.add(torso);
-  torso.add(avMesh(new T.BoxGeometry(0.41, 0.5, 0.245), suit, 0, 0.27, 0));
-  torso.add(avMesh(new T.BoxGeometry(0.445, 0.1, 0.235), suit, 0, 0.46, 0));
+  torso.add(avMesh(new T.BoxGeometry(0.415, 0.5, 0.245), suit, 0, 0.27, 0));
+  /* 어깨 — 둥글게 덮는 캡 */
+  [-1, 1].forEach(function (sgn) {
+    var cap2 = avMesh(new T.SphereGeometry(0.085, 12, 10), suit, sgn * 0.185, 0.475, 0);
+    cap2.scale.set(1.1, 0.8, 1.25);
+    torso.add(cap2);
+  });
   torso.add(avMesh(new T.BoxGeometry(0.14, 0.42, 0.02), shirt, 0, 0.33, 0.122));
   torso.add(avMesh(new T.BoxGeometry(0.25, 0.1, 0.022), shirt, 0, 0.49, 0.121));
   var lapL = avMesh(new T.BoxGeometry(0.095, 0.34, 0.022), suit, -0.088, 0.35, 0.127); lapL.rotation.z = 0.17; torso.add(lapL);
@@ -2470,31 +2475,34 @@ function buildAvatar() {
   torso.add(avMesh(new T.BoxGeometry(0.115, 0.05, 0.036), hairM, 0, 0.545, 0.126));
   torso.add(avMesh(new T.BoxGeometry(0.022, 0.022, 0.014), goldM, 0, 0.19, 0.126));
 
-  torso.add(avMesh(new T.CylinderGeometry(0.05, 0.06, 0.1, 10), skin, 0, 0.545, 0));
-  var headG = new T.Group(); headG.position.set(0, 0.655, 0); torso.add(headG);
-  var headMesh = avMesh(new T.SphereGeometry(0.112, 16, 14), skin, 0, 0, 0);
-  headMesh.scale.set(1, 1.14, 1.02); headG.add(headMesh);
-  var cap = avMesh(new T.SphereGeometry(0.118, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.45), hairM, 0, 0.006, 0);
-  cap.scale.set(1.02, 1.14, 1.03); headG.add(cap);
-  headG.add(avMesh(new T.SphereGeometry(0.013, 6, 6), hairM, -0.04, 0.012, 0.102));
-  headG.add(avMesh(new T.SphereGeometry(0.013, 6, 6), hairM, 0.04, 0.012, 0.102));
+  torso.add(avMesh(new T.CylinderGeometry(0.044, 0.052, 0.08, 10), skin, 0, 0.535, 0));
+  var headG = new T.Group(); headG.position.set(0, 0.65, 0); torso.add(headG);
+  var headMesh = avMesh(new T.SphereGeometry(0.117, 16, 14), skin, 0, 0, 0);
+  headMesh.scale.set(1, 1.12, 1.02); headG.add(headMesh);
+  var cap = avMesh(new T.SphereGeometry(0.122, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.31), hairM, 0, 0.004, 0);
+  cap.scale.set(1.02, 1.08, 1.03); headG.add(cap);
+  /* 뒷머리 — 뒤쪽 반구 */
+  var back = avMesh(new T.SphereGeometry(0.122, 16, 12, Math.PI, Math.PI, 0, Math.PI * 0.72), hairM, 0, 0.004, 0);
+  back.scale.set(1.02, 1.06, 1.03); headG.add(back);
+  headG.add(avMesh(new T.SphereGeometry(0.011, 6, 6), hairM, -0.036, 0.012, 0.109));
+  headG.add(avMesh(new T.SphereGeometry(0.011, 6, 6), hairM, 0.036, 0.012, 0.109));
 
   function makeArm(sgn) {
-    var sh = new T.Group(); sh.position.set(sgn * 0.253, 0.455, 0); torso.add(sh);
-    sh.add(avMesh(new T.CylinderGeometry(0.062, 0.05, 0.3, 10), suit, 0, -0.15, 0));
+    var sh = new T.Group(); sh.position.set(sgn * 0.245, 0.455, 0); torso.add(sh);
+    sh.add(avMesh(new T.CylinderGeometry(0.064, 0.052, 0.3, 10), suit, 0, -0.15, 0));
     var el = new T.Group(); el.position.y = -0.3; sh.add(el);
-    el.add(avMesh(new T.CylinderGeometry(0.048, 0.042, 0.26, 10), suit, 0, -0.13, 0));
-    el.add(avMesh(new T.CylinderGeometry(0.05, 0.05, 0.028, 10), shirt, 0, -0.255, 0));
-    var hand = avMesh(new T.SphereGeometry(0.05, 10, 8), skin, 0, -0.3, 0.008);
+    el.add(avMesh(new T.CylinderGeometry(0.05, 0.044, 0.26, 10), suit, 0, -0.13, 0));
+    el.add(avMesh(new T.CylinderGeometry(0.052, 0.052, 0.028, 10), shirt, 0, -0.255, 0));
+    var hand = avMesh(new T.SphereGeometry(0.046, 10, 8), skin, 0, -0.3, 0.008);
     hand.scale.set(0.85, 1.1, 0.7); el.add(hand);
     return { sh: sh, el: el };
   }
   function makeLeg(sgn) {
     var hp = new T.Group(); hp.position.set(sgn * 0.105, 0, 0); hip.add(hp);
-    hp.add(avMesh(new T.CylinderGeometry(0.083, 0.066, 0.46, 10), trouser, 0, -0.23, 0));
+    hp.add(avMesh(new T.CylinderGeometry(0.094, 0.076, 0.46, 10), trouser, 0, -0.23, 0));
     var kn = new T.Group(); kn.position.y = -0.46; hp.add(kn);
-    kn.add(avMesh(new T.CylinderGeometry(0.062, 0.05, 0.42, 10), trouser, 0, -0.21, 0));
-    var foot = avMesh(new T.BoxGeometry(0.105, 0.075, 0.25), shoe, 0, -0.42, 0.055);
+    kn.add(avMesh(new T.CylinderGeometry(0.072, 0.056, 0.42, 10), trouser, 0, -0.21, 0));
+    var foot = avMesh(new T.BoxGeometry(0.11, 0.075, 0.25), shoe, 0, -0.42, 0.055);
     kn.add(foot);
     return { hip: hp, knee: kn, foot: foot };
   }
@@ -2505,7 +2513,7 @@ function buildAvatar() {
   AV.root = root;
   scene.add(root);
 
-  avLight = new T.PointLight(0xffe2c0, 1.15, 7, 1.4);
+  avLight = new T.PointLight(0xffe2c0, 2.0, 8, 1.5);
   avLight.position.set(0, 2.6, 0);
   scene.add(avLight);
 
