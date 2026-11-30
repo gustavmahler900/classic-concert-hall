@@ -65,6 +65,18 @@ button{font-family:inherit;color:inherit}
 .btn:disabled{opacity:.45;cursor:default}
 .hint{font-size:11.5px;color:var(--muted)}
 
+/* view segmented control */
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden;background:#101016}
+.seg button{cursor:pointer;border:0;background:transparent;color:#c3bcae;font-size:12.5px;padding:7px 10px;white-space:nowrap;transition:background .15s,color .15s}
+.seg button + button{border-left:1px solid var(--line2)}
+.seg button:hover{background:#1b1b24;color:#ece5d6}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,#f0d9a6,#d9b26a);color:#241a08;font-weight:600}
+.standbtn{
+  position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:9;
+  box-shadow:0 8px 26px rgba(0,0,0,.55);padding:9px 16px;font-size:13px;
+}
+.standbtn .kk{font-size:10.5px;opacity:.72;margin-left:6px}
+
 /* ---------- layout ---------- */
 .app{
   display:grid;grid-template-columns:236px minmax(0,1fr) 378px;
@@ -237,9 +249,11 @@ textarea:focus{outline:none;border-color:#6d5628;box-shadow:0 0 0 3px rgba(217,1
 }
 @media (max-width:640px){
   .brand .en{display:none}
+  .seg button{padding:6px 7px;font-size:11px}
   .seatbar{grid-template-columns:1fr 1fr}
   .hud-note{display:none}
   .screen{width:62%}
+  .standbtn{bottom:40px;padding:8px 12px;font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
 </style>
@@ -253,6 +267,10 @@ textarea:focus{outline:none;border-color:#6d5628;box-shadow:0 0 0 3px rgba(217,1
     <span class="en">3D Concert Hall</span>
   </div>
   <div class="topright">
+    <div class="seg" role="group" aria-label="시점 선택">
+      <button id="viewTp" type="button" aria-pressed="true" title="3인칭 아바타 시점 (V)">3인칭 아바타</button>
+      <button id="viewFp" type="button" aria-pressed="false" title="1인칭 시점 (V)">1인칭</button>
+    </div>
     <button class="btn btn-icon" id="helpBtn" type="button" title="이용 안내" aria-label="이용 안내">?</button>
     <button class="btn btn-gold" id="lightBtn" type="button" aria-pressed="false"><span id="lightLabel">공연 시작</span></button>
   </div>
@@ -263,7 +281,8 @@ textarea:focus{outline:none;border-color:#6d5628;box-shadow:0 0 0 3px rgba(217,1
     <nav class="panel halls" id="hallList" aria-label="공연장 목록"></nav>
     <div class="keyhint">
       <kbd>1</kbd>–<kbd>6</kbd> 공연장 · <kbd>←</kbd><kbd>→</kbd> 좌석<br>
-      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 걷기 · <b>좌석 클릭 앉기</b><br>
+      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 걷기 · <b>의자 클릭해 앉기</b><br>
+      <kbd>V</kbd> 1인칭/3인칭 · <kbd>Space</kbd> 일어서기<br>
       <kbd>L</kbd> 조명 · <kbd>N</kbd> 메모 · <kbd>마우스</kbd> 둘러보기
     </div>
   </aside>
@@ -282,6 +301,8 @@ textarea:focus{outline:none;border-color:#6d5628;box-shadow:0 0 0 3px rgba(217,1
           <span class="chip" id="chipSeat">1층 중앙 R석</span>
         </div>
       </div>
+
+      <button class="btn btn-gold standbtn" id="standBtn" type="button" style="display:none">일어서기<span class="kk">Space</span></button>
 
       <div class="screen" id="screen">
         <div class="bar" id="screenBar">
@@ -324,6 +345,6 @@ textarea:focus{outline:none;border-color:#6d5628;box-shadow:0 0 0 3px rgba(217,1
 </div>
 
 <script src="https://unpkg.com/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>

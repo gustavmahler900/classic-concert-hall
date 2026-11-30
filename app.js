@@ -301,7 +301,7 @@ for (var fi0 = 0; fi0 < HALLS.length; fi0++) HALLS[fi0].fogD = FOG_D[HALLS[fi0].
 
 /* ------------------------------------------------------- 저장 (localStorage) */
 var STORE_KEY = 'virtualConcertHall3d.v1';
-var state = { hall: 'berlin', seat: 'r', dark: false, video: {}, notes: {} };
+var state = { hall: 'berlin', seat: 'r', dark: false, video: {}, notes: {}, view: 'tp' };
 
 function loadState() {
   try {
@@ -313,12 +313,13 @@ function loadState() {
     if (d.seat && SEAT_ORDER.indexOf(d.seat) >= 0) state.seat = d.seat;
     if (d.notes && typeof d.notes === 'object') state.notes = d.notes;
     if (d.video && typeof d.video === 'object') state.video = d.video;
+    if (d.view === 'fp' || d.view === 'tp') state.view = d.view;
   } catch (e) { /* 저장소를 못 쓰면 기본값 */ }
 }
 function saveState() {
   try {
     window.localStorage.setItem(STORE_KEY, JSON.stringify({
-      hall: state.hall, seat: state.seat, video: state.video, notes: state.notes
+      hall: state.hall, seat: state.seat, video: state.video, notes: state.notes, view: state.view
     }));
   } catch (e) { /* 무시 */ }
 }
@@ -1158,8 +1159,11 @@ function flushSeats(ctx) {
     ctx.seatMesh = seatMesh;
   }
   if (ctx.audHeads && ctx.audHeads.length) {
-    ctx.root.add(inst(new T.SphereGeometry(0.105, 6, 5), m.heads, ctx.audHeads));
-    ctx.root.add(inst(new T.BoxGeometry(0.42, 0.28, 0.24), m.heads, ctx.audBodies));
+    ctx.audMeshes = [];
+    var hm = inst(new T.SphereGeometry(0.105, 6, 5), m.heads, ctx.audHeads);
+    var bm = inst(new T.BoxGeometry(0.42, 0.28, 0.24), m.heads, ctx.audBodies);
+    ctx.root.add(hm); ctx.root.add(bm);
+    ctx.audMeshes.push(hm, bm);
   }
 }
 
@@ -2309,7 +2313,12 @@ function buildHall(id, seatId, instant) {
   scene.fog = new T.FogExp2(fogCol.getHex(), h.fogD || 0.0072);
   scene.background = new T.Color(0x04040a);
   applyPerf(perf, true);
-  if (seatId) moveToSeat(h, seatId, instant);
+  if (AV.hidAud) AV.hidAud = null;
+  buildGroundGrid();
+  if (seatId) {
+    if (VIEW.mode === 'tp') avatarToPreset(h, seatId);
+    else moveToSeat(h, seatId, instant);
+  }
   lastBuildMs = performance.now() - tBuild;
   return h;
 }
@@ -2358,6 +2367,8 @@ function pickSeat(clientX, clientY) {
 }
 
 function sitAtSeat(ch) {
+  pickedSeat = true;
+  if (VIEW.mode === 'tp') { sitAtSeatTp(ch); return; }
   var h = hall(), look = seatInfo(h, 'r').look;
   var pos = [ch.x, ch.y + 1.2, ch.z];
   var a = aimAngles(pos, look);
@@ -2389,6 +2400,7 @@ function clampWalk() {
 }
 
 function walkStep(dt) {
+  if (VIEW.mode !== 'fp') return false;
   var f = (keysDown.w ? 1 : 0) - (keysDown.s ? 1 : 0);
   var s = (keysDown.d ? 1 : 0) - (keysDown.a ? 1 : 0);
   if ((!f && !s) || tween) return false;
@@ -2399,6 +2411,492 @@ function walkStep(dt) {
   cam.pos.z += (fz * f + rz * s) * sp;
   clampWalk();
   return true;
+}
+
+/* =======================================================================
+   3D 관객 아바타 — 정장 차림, 보행 애니메이션, 빈 의자 착석 · 3인칭 시점
+   ======================================================================= */
+var AV = {
+  root: null, parts: null,
+  pos: new T.Vector3(0, 0, 15),
+  heading: Math.PI,
+  phase: 0, moving: false, speed: 0,
+  sitT: 0, seated: false,
+  stage: 'free',            /* free · toSeat · sit · seated · stand */
+  chair: null, target: null,
+  sitFrom: null, standFrom: null, standTo: null, standT: 0,
+  hidAud: null
+};
+var VIEW = { mode: 'tp', dist: 3.9, distWant: 3.9, snap: true };
+var groundGrid = null;
+var avLight = null;
+var pickedSeat = false;
+
+function angLerp(a, b, t) {
+  var d = b - a;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return a + d * t;
+}
+
+function avMesh(geo, mat, x, y, z) {
+  var o = new T.Mesh(geo, mat);
+  o.position.set(x || 0, y || 0, z || 0);
+  return o;
+}
+
+/* 머리 · 몸통 · 팔(위팔/아래팔/손) · 다리(허벅지/정강이/발)가 관절로 나뉜 아바타 */
+function buildAvatar() {
+  if (AV.root) return;
+  var suit = new T.MeshStandardMaterial({ color: 0x181b28, roughness: 0.64, metalness: 0.08, envMapIntensity: 0.9 });
+  var trouser = new T.MeshStandardMaterial({ color: 0x12141f, roughness: 0.8, metalness: 0.04 });
+  var shirt = new T.MeshStandardMaterial({ color: 0xf4f0e6, roughness: 0.7, metalness: 0, emissive: 0x2a241c, emissiveIntensity: 0.3 });
+  var skin = new T.MeshStandardMaterial({ color: 0xd8ab88, roughness: 0.74, metalness: 0, emissive: 0x1c140e, emissiveIntensity: 0.22 });
+  var hairM = new T.MeshStandardMaterial({ color: 0x1c1510, roughness: 0.58, metalness: 0.08 });
+  var shoe = new T.MeshStandardMaterial({ color: 0x0b0b10, roughness: 0.38, metalness: 0.22, envMapIntensity: 1.2 });
+  var goldM = new T.MeshStandardMaterial({ color: 0xc9a45a, roughness: 0.3, metalness: 0.85 });
+
+  var root = new T.Group();
+  var hip = new T.Group(); hip.position.y = 0.92; root.add(hip);
+  hip.add(avMesh(new T.BoxGeometry(0.33, 0.2, 0.21), trouser, 0, -0.07, 0));
+
+  var torso = new T.Group(); hip.add(torso);
+  torso.add(avMesh(new T.BoxGeometry(0.41, 0.5, 0.245), suit, 0, 0.27, 0));
+  torso.add(avMesh(new T.BoxGeometry(0.445, 0.1, 0.235), suit, 0, 0.46, 0));
+  torso.add(avMesh(new T.BoxGeometry(0.14, 0.42, 0.02), shirt, 0, 0.33, 0.122));
+  torso.add(avMesh(new T.BoxGeometry(0.25, 0.1, 0.022), shirt, 0, 0.49, 0.121));
+  var lapL = avMesh(new T.BoxGeometry(0.095, 0.34, 0.022), suit, -0.088, 0.35, 0.127); lapL.rotation.z = 0.17; torso.add(lapL);
+  var lapR = avMesh(new T.BoxGeometry(0.095, 0.34, 0.022), suit, 0.088, 0.35, 0.127); lapR.rotation.z = -0.17; torso.add(lapR);
+  torso.add(avMesh(new T.BoxGeometry(0.115, 0.05, 0.036), hairM, 0, 0.545, 0.126));
+  torso.add(avMesh(new T.BoxGeometry(0.022, 0.022, 0.014), goldM, 0, 0.19, 0.126));
+
+  torso.add(avMesh(new T.CylinderGeometry(0.05, 0.06, 0.1, 10), skin, 0, 0.545, 0));
+  var headG = new T.Group(); headG.position.set(0, 0.655, 0); torso.add(headG);
+  var headMesh = avMesh(new T.SphereGeometry(0.112, 16, 14), skin, 0, 0, 0);
+  headMesh.scale.set(1, 1.14, 1.02); headG.add(headMesh);
+  var cap = avMesh(new T.SphereGeometry(0.118, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.45), hairM, 0, 0.006, 0);
+  cap.scale.set(1.02, 1.14, 1.03); headG.add(cap);
+  headG.add(avMesh(new T.SphereGeometry(0.013, 6, 6), hairM, -0.04, 0.012, 0.102));
+  headG.add(avMesh(new T.SphereGeometry(0.013, 6, 6), hairM, 0.04, 0.012, 0.102));
+
+  function makeArm(sgn) {
+    var sh = new T.Group(); sh.position.set(sgn * 0.253, 0.455, 0); torso.add(sh);
+    sh.add(avMesh(new T.CylinderGeometry(0.062, 0.05, 0.3, 10), suit, 0, -0.15, 0));
+    var el = new T.Group(); el.position.y = -0.3; sh.add(el);
+    el.add(avMesh(new T.CylinderGeometry(0.048, 0.042, 0.26, 10), suit, 0, -0.13, 0));
+    el.add(avMesh(new T.CylinderGeometry(0.05, 0.05, 0.028, 10), shirt, 0, -0.255, 0));
+    var hand = avMesh(new T.SphereGeometry(0.05, 10, 8), skin, 0, -0.3, 0.008);
+    hand.scale.set(0.85, 1.1, 0.7); el.add(hand);
+    return { sh: sh, el: el };
+  }
+  function makeLeg(sgn) {
+    var hp = new T.Group(); hp.position.set(sgn * 0.105, 0, 0); hip.add(hp);
+    hp.add(avMesh(new T.CylinderGeometry(0.083, 0.066, 0.46, 10), trouser, 0, -0.23, 0));
+    var kn = new T.Group(); kn.position.y = -0.46; hp.add(kn);
+    kn.add(avMesh(new T.CylinderGeometry(0.062, 0.05, 0.42, 10), trouser, 0, -0.21, 0));
+    var foot = avMesh(new T.BoxGeometry(0.105, 0.075, 0.25), shoe, 0, -0.42, 0.055);
+    kn.add(foot);
+    return { hip: hp, knee: kn, foot: foot };
+  }
+
+  AV.parts = { hip: hip, torso: torso, head: headG, armL: makeArm(-1), armR: makeArm(1), legL: makeLeg(-1), legR: makeLeg(1) };
+  srgbify(root);
+  root.visible = false;
+  AV.root = root;
+  scene.add(root);
+
+  avLight = new T.PointLight(0xffe2c0, 1.15, 7, 1.4);
+  avLight.position.set(0, 2.6, 0);
+  scene.add(avLight);
+
+  /* 바닥 접지 그림자 */
+  var shMat = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false });
+  AV.shadow = new T.Mesh(new T.CircleGeometry(0.4, 20), shMat);
+  AV.shadow.rotation.x = -Math.PI / 2;
+  AV.shadow.visible = false;
+  scene.add(AV.shadow);
+}
+
+/* 바닥 높이 격자 — 의자 좌표에서 단차를 읽어 아바타가 계단을 오르내리게 */
+function buildGroundGrid() {
+  groundGrid = {};
+  if (!current || !current.chairs) return;
+  for (var i = 0; i < current.chairs.length; i++) {
+    var c = current.chairs[i];
+    if (c.player) continue;
+    var k = Math.round(c.x / 1.2) + ',' + Math.round(c.z / 1.2);
+    var e = groundGrid[k];
+    if (!e) groundGrid[k] = e = { y: 0, n: 0 };
+    e.y += c.y; e.n++;
+  }
+}
+function groundAt(x, z) {
+  if (!groundGrid) return null;
+  var ix = Math.round(x / 1.2), iz = Math.round(z / 1.2);
+  var best = null, bestD = 1e9, dx, dz, e, d;
+  for (dx = -2; dx <= 2; dx++) {
+    for (dz = -2; dz <= 2; dz++) {
+      e = groundGrid[(ix + dx) + ',' + (iz + dz)];
+      if (!e) continue;
+      d = dx * dx + dz * dz;
+      if (d < bestD) { bestD = d; best = e; }
+    }
+  }
+  if (!best) {
+    for (dx = -6; dx <= 6; dx += 2) {
+      for (dz = -6; dz <= 6; dz += 2) {
+        e = groundGrid[(ix + dx) + ',' + (iz + dz)];
+        if (!e) continue;
+        d = dx * dx + dz * dz;
+        if (d < bestD) { bestD = d; best = e; }
+      }
+    }
+  }
+  return best ? best.y / best.n : null;
+}
+
+/* 좌석 프리셋 자리로 아바타 이동 */
+function avatarToPreset(h, seatId) {
+  var s = seatInfo(h, seatId);
+  var a = aimAngles(s.pos, s.look);
+  var gy = groundAt(s.pos[0], s.pos[2]);
+  var floorY = gy === null ? Math.max(0, s.pos[1] - 1.62) : gy;
+  var px = s.pos[0], pz = s.pos[2];
+  /* 프리셋이 발코니처럼 바닥에서 높이 떠 있으면 그 높이대의 가까운 의자 위에 세운다 */
+  var wantY = s.pos[1] - 1.6;
+  if (gy === null || Math.abs(gy - wantY) > 1.8) {
+    var best = null, bd = 1e9, i, c, dx, dz, d2;
+    for (i = 0; i < (current ? current.chairs.length : 0); i++) {
+      c = current.chairs[i];
+      if (c.player || Math.abs(c.y - wantY) > 1.3) continue;
+      dx = c.x - s.pos[0]; dz = c.z - s.pos[2];
+      d2 = dx * dx + dz * dz;
+      if (d2 < bd) { bd = d2; best = c; }
+    }
+    if (best) { px = best.x; pz = best.z; floorY = best.y; }
+  }
+  if (AV.hidAud) hideAudience(AV.chair, false);
+  AV.stage = 'free'; AV.seated = false; AV.sitT = 0;
+  AV.chair = null; AV.target = null;
+  AV.moving = false; AV.speed = 0; AV.phase = 0;
+  AV.pos.set(px, floorY, pz);
+  AV.heading = a.yaw + Math.PI;
+  if (AV.root) {
+    AV.root.position.copy(AV.pos);
+    AV.root.rotation.y = AV.heading;
+    AV.root.visible = VIEW.mode === 'tp';
+  }
+  cam.yaw = a.yaw;
+  cam.pitch = clamp(a.pitch, -0.9, 0.7);
+  cam.fov = s.fov || 58;
+  cam.pos.set(s.pos[0], floorY + 1.16, s.pos[2]);
+  VIEW.distWant = VIEW.dist = 3.9;
+  VIEW.snap = true;
+  showStand(false);
+}
+
+function clampAvatarPos() {
+  var b = hall().bounds || { x: 20, z: 20 };
+  if (b.r) {
+    var d = Math.sqrt(AV.pos.x * AV.pos.x + AV.pos.z * AV.pos.z);
+    if (d > b.r) { AV.pos.x *= b.r / d; AV.pos.z *= b.r / d; }
+    return;
+  }
+  var cz = AV.pos.z - (b.z0 || 0);
+  if (AV.pos.x > b.x) AV.pos.x = b.x;
+  if (AV.pos.x < -b.x) AV.pos.x = -b.x;
+  if (cz > b.z) AV.pos.z = b.z0 + b.z;
+  if (cz < -b.z) AV.pos.z = b.z0 - b.z;
+}
+
+function walkInput() {
+  return (keysDown.w ? 1 : 0) + (keysDown.a ? 1 : 0) + (keysDown.s ? 1 : 0) + (keysDown.d ? 1 : 0);
+}
+
+function freeWalk(dt) {
+  var f = (keysDown.w ? 1 : 0) - (keysDown.s ? 1 : 0);
+  var s = (keysDown.d ? 1 : 0) - (keysDown.a ? 1 : 0);
+  if (!f && !s) { AV.moving = false; AV.speed = 0; return; }
+  var len = Math.sqrt(f * f + s * s);
+  var fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
+  var rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+  var dx = (fx * f + rx * s) / len, dz = (fz * f + rz * s) / len;
+  AV.pos.x += dx * 3.0 * dt;
+  AV.pos.z += dz * 3.0 * dt;
+  clampAvatarPos();
+  AV.heading = angLerp(AV.heading, Math.atan2(dx, dz), 1 - Math.pow(0.00003, dt));
+  AV.moving = true; AV.speed = 3.0;
+  AV.phase += dt * 11;
+  /* 앞으로 걸을 때만 카메라가 살짝 뒤를 따라간다 */
+  if (!dragging && f > 0 && !s) cam.yaw = angLerp(cam.yaw, AV.heading + Math.PI, 1 - Math.pow(0.5, dt));
+}
+
+function stepToSeat(dt) {
+  if (AV.sitT > 0) AV.sitT = Math.max(0, AV.sitT - dt * 2.6);
+  var tg = AV.target;
+  if (!tg || !AV.chair) { AV.stage = 'free'; return; }
+  var dx = tg.x - AV.pos.x, dz = tg.z - AV.pos.z;
+  var d = Math.sqrt(dx * dx + dz * dz);
+  if (d < 0.16) { beginSit(); return; }
+  var sp = Math.min(d, 3.0 * dt);
+  AV.pos.x += dx / d * sp;
+  AV.pos.z += dz / d * sp;
+  AV.heading = angLerp(AV.heading, Math.atan2(dx, dz), 1 - Math.pow(0.00005, dt));
+  AV.moving = true; AV.speed = 3.0;
+  AV.phase += dt * 11;
+  cam.yaw = angLerp(cam.yaw, AV.heading + Math.PI, 1 - Math.pow(0.55, dt));
+}
+
+function beginSit() {
+  var ch = AV.chair;
+  if (!ch) { AV.stage = 'free'; return; }
+  hideAudience(ch, true);
+  AV.sitFrom = { x: AV.pos.x, z: AV.pos.z };
+  AV.stage = 'sit';
+  AV.sitT = 0;
+  AV.target = null;
+  AV.moving = false; AV.speed = 0;
+  VIEW.distWant = 2.75;
+  updateHud();
+}
+
+function stepSit(dt) {
+  var ch = AV.chair;
+  AV.sitT = Math.min(1, AV.sitT + dt / 0.8);
+  var e = easeInOut(AV.sitT);
+  AV.pos.x = lerp(AV.sitFrom.x, ch.x, e);
+  AV.pos.z = lerp(AV.sitFrom.z, ch.z, e);
+  AV.pos.y = ch.y;
+  AV.heading = angLerp(AV.heading, ch.ry, 1 - Math.pow(0.02, dt));
+  cam.yaw = angLerp(cam.yaw, ch.ry + Math.PI, 1 - Math.pow(0.02, dt));
+  cam.pitch += (-0.3 - cam.pitch) * Math.min(1, dt * 2.0);
+  if (AV.sitT >= 1) {
+    AV.stage = 'seated';
+    AV.seated = true;
+    AV.heading = ch.ry;
+    showStand(true);
+    updateHud();
+  }
+}
+
+function standUp() {
+  if (AV.stage !== 'seated') return;
+  var ch = AV.chair;
+  AV.stage = 'stand';
+  AV.standT = 0;
+  AV.standFrom = { x: AV.pos.x, z: AV.pos.z };
+  AV.standTo = ch ? { x: ch.x + Math.sin(ch.ry) * 0.85, z: ch.z + Math.cos(ch.ry) * 0.85 } : { x: AV.pos.x, z: AV.pos.z };
+  VIEW.distWant = 3.9;
+  showStand(false);
+  updateHud();
+}
+
+function stepStand(dt) {
+  AV.standT = Math.min(1, AV.standT + dt / 0.7);
+  var e = easeInOut(AV.standT);
+  AV.sitT = 1 - e;
+  AV.pos.x = lerp(AV.standFrom.x, AV.standTo.x, e * 0.6);
+  AV.pos.z = lerp(AV.standFrom.z, AV.standTo.z, e * 0.6);
+  if (AV.standT >= 1) {
+    AV.sitT = 0;
+    AV.seated = false;
+    AV.stage = 'free';
+    hideAudience(AV.chair, false);
+    AV.moving = false; AV.speed = 0;
+    updateHud();
+  }
+}
+
+/* 앉은 자리의 관객 머리·몸통 인스턴스를 잠시 숨긴다 */
+function hideAudience(ch, hide) {
+  if (!ch || !current || !current.audMeshes) return;
+  if (hide) {
+    if (AV.hidAud) return;
+    var idx = -1, best = 0.12, i, p, dx, dz, d2;
+    var list = current.audHeads || [];
+    for (i = 0; i < list.length; i++) {
+      p = list[i].p;
+      dx = p[0] - ch.x; dz = p[2] - ch.z;
+      d2 = dx * dx + dz * dz;
+      if (d2 < best) { best = d2; idx = i; }
+    }
+    if (idx < 0) return;
+    var saved = [], pos = new T.Vector3(), quat = new T.Quaternion(), scl = new T.Vector3(), zero = new T.Vector3(0.00001, 0.00001, 0.00001), m4 = new T.Matrix4();
+    current.audMeshes.forEach(function (mesh) {
+      var cur = new T.Matrix4();
+      mesh.getMatrixAt(idx, cur);
+      saved.push(cur);
+      cur.decompose(pos, quat, scl);
+      m4.compose(pos, quat, zero);
+      mesh.setMatrixAt(idx, m4);
+      mesh.instanceMatrix.needsUpdate = true;
+    });
+    AV.hidAud = { idx: idx, saved: saved, meshes: current.audMeshes.slice() };
+  } else if (AV.hidAud) {
+    var hd = AV.hidAud;
+    AV.hidAud = null;
+    if (hd.meshes[0] !== (current.audMeshes || [])[0]) return; /* 홀이 바뀌었으면 그대로 */
+    hd.meshes.forEach(function (mesh, mi) {
+      if (!hd.saved[mi]) return;
+      mesh.setMatrixAt(hd.idx, hd.saved[mi]);
+      mesh.instanceMatrix.needsUpdate = true;
+    });
+  }
+}
+
+function sitAtSeatTp(ch) {
+  pickedSeat = true;
+  if (AV.hidAud && AV.chair && (AV.chair.x !== ch.x || AV.chair.z !== ch.z)) hideAudience(AV.chair, false);
+  var fwdX = Math.sin(ch.ry), fwdZ = Math.cos(ch.ry);
+  AV.chair = ch;
+  AV.target = { x: ch.x + fwdX * 0.85, z: ch.z + fwdZ * 0.85 };
+  AV.stage = 'toSeat';
+  showStand(false);
+  $('hudNote').innerHTML = '선택한 좌석으로 걸어갑니다…';
+  canvasEl.style.cursor = 'grab';
+  hoverSeat = null;
+}
+
+function poseAvatar(dt, t) {
+  var P = AV.parts;
+  if (!P) return;
+  var s = AV.sitT;
+  var amp = AV.moving ? Math.min(1, AV.speed / 3.0) : 0;
+  var ph = AV.phase;
+  var sw = Math.sin(ph);
+  var legSwing = 0.52 * sw * amp;
+  var kneeL = Math.max(0, -sw) * 0.95 * amp;
+  var kneeR = Math.max(0, sw) * 0.95 * amp;
+  var armSwing = 0.4 * sw * amp;
+
+  var hipY = lerp(0.92, 0.5, s);
+  hipY += amp * 0.018 * (1 - Math.cos(ph * 2)) * 0.5;
+  hipY += (1 - s) * (1 - amp) * Math.sin(t * 1.5) * 0.006;
+
+  P.hip.position.y = hipY;
+  P.legL.hip.rotation.x = lerp(-legSwing, -1.5, s);
+  P.legR.hip.rotation.x = lerp(legSwing, -1.5, s);
+  P.legL.knee.rotation.x = lerp(kneeL + 0.04, 1.55, s);
+  P.legR.knee.rotation.x = lerp(kneeR + 0.04, 1.55, s);
+  P.legL.foot.rotation.x = lerp(0, -0.08, s);
+  P.legR.foot.rotation.x = lerp(0, -0.08, s);
+  P.armL.sh.rotation.x = lerp(armSwing - 0.03, -0.58, s);
+  P.armR.sh.rotation.x = lerp(-armSwing - 0.03, -0.58, s);
+  P.armL.sh.rotation.z = lerp(-0.07, -0.03, s);
+  P.armR.sh.rotation.z = lerp(0.07, 0.03, s);
+  P.armL.el.rotation.x = lerp(-0.18 - 0.16 * amp, -1.02, s);
+  P.armR.el.rotation.x = lerp(-0.18 - 0.16 * amp, -1.02, s);
+  P.torso.rotation.x = lerp(0.02 + 0.05 * amp, 0.05, s);
+  P.torso.rotation.y = lerp(-0.06 * sw * amp, 0, s);
+  P.head.rotation.x = lerp(-0.04 * amp, -0.03, s);
+}
+
+function updateAvatar(dt) {
+  if (!AV.root) return;
+  if (VIEW.mode !== 'tp' || !current) {
+    AV.root.visible = false;
+    if (AV.shadow) AV.shadow.visible = false;
+    if (avLight) avLight.visible = false;
+    return;
+  }
+  AV.root.visible = true;
+  if (avLight) avLight.visible = true;
+
+  var t = performance.now() * 0.001;
+  if (AV.stage === 'toSeat') stepToSeat(dt);
+  else if (AV.stage === 'sit') stepSit(dt);
+  else if (AV.stage === 'stand') stepStand(dt);
+  else if (AV.stage === 'seated') {
+    AV.moving = false; AV.speed = 0;
+    if (walkInput()) standUp();
+  } else freeWalk(dt);
+
+  if (AV.stage !== 'sit' && AV.stage !== 'seated' && AV.stage !== 'stand') {
+    var gy = groundAt(AV.pos.x, AV.pos.z);
+    if (gy !== null) AV.pos.y += (gy - AV.pos.y) * Math.min(1, dt * 12);
+  }
+
+  poseAvatar(dt, t);
+  AV.root.position.copy(AV.pos);
+  AV.root.rotation.y = AV.heading;
+  if (AV.shadow) {
+    AV.shadow.visible = true;
+    AV.shadow.position.set(AV.pos.x, AV.pos.y + 0.02, AV.pos.z);
+  }
+  if (avLight) avLight.position.set(AV.pos.x + Math.sin(cam.yaw) * 1.1, AV.pos.y + 2.5, AV.pos.z + Math.cos(cam.yaw) * 1.1);
+}
+
+function updateTpCamera(dt) {
+  VIEW.dist += (VIEW.distWant - VIEW.dist) * Math.min(1, dt * 5);
+  camera.rotation.set(cam.pitch, cam.yaw, 0);
+  var cp = Math.cos(cam.pitch);
+  var dx = -Math.sin(cam.yaw) * cp, dy = Math.sin(cam.pitch), dz = -Math.cos(cam.yaw) * cp;
+  var fy = AV.pos.y + (AV.seated ? 1.02 : 1.16);
+  var wx = AV.pos.x - dx * VIEW.dist;
+  var wy = fy - dy * VIEW.dist;
+  var wz = AV.pos.z - dz * VIEW.dist;
+  var gy = groundAt(wx, wz);
+  if (gy !== null && wy < gy + 0.45) wy = gy + 0.45;
+  if (VIEW.snap) {
+    camera.position.set(wx, wy, wz);
+    VIEW.snap = false;
+  } else {
+    var k = 1 - Math.pow(0.0008, dt);
+    camera.position.x += (wx - camera.position.x) * k;
+    camera.position.y += (wy - camera.position.y) * k;
+    camera.position.z += (wz - camera.position.z) * k;
+  }
+  cam.pos.copy(camera.position);
+  if (Math.abs(camera.fov - cam.fov) > 0.01) { camera.fov = cam.fov; camera.updateProjectionMatrix(); }
+}
+
+function viewUI() {
+  var fp = $('viewFp'), tp = $('viewTp');
+  if (!fp || !tp) return;
+  fp.setAttribute('aria-pressed', VIEW.mode === 'fp' ? 'true' : 'false');
+  tp.setAttribute('aria-pressed', VIEW.mode === 'tp' ? 'true' : 'false');
+}
+
+function showStand(on) {
+  var b = $('standBtn');
+  if (b) b.style.display = on ? '' : 'none';
+}
+
+function setView(mode, quiet) {
+  if (mode !== 'fp' && mode !== 'tp') return;
+  if (mode === VIEW.mode && !quiet && mode !== 'tp') return;
+  var prev = VIEW.mode;
+  VIEW.mode = mode;
+  state.view = mode;
+  saveState();
+  tween = null;
+
+  if (mode === 'tp') {
+    if (prev === 'fp') {
+      var gy = groundAt(cam.pos.x, cam.pos.z);
+      AV.pos.set(cam.pos.x, gy === null ? Math.max(0, cam.pos.y - 1.62) : gy, cam.pos.z);
+      AV.heading = cam.yaw + Math.PI;
+      AV.seated = false; AV.sitT = 0; AV.stage = 'free';
+      AV.chair = null; AV.target = null;
+      if (AV.root) { AV.root.position.copy(AV.pos); AV.root.rotation.y = AV.heading; }
+      cam.pitch = clamp(cam.pitch, -1.0, 0.72);
+      VIEW.snap = false;
+    } else if (VIEW.snap === undefined) VIEW.snap = false;
+    if (AV.root) AV.root.visible = true;
+    showStand(AV.stage === 'seated');
+  } else {
+    if (AV.root) AV.root.visible = false;
+    var eye = AV.pos.y + lerp(1.63, 1.2, AV.sitT);
+    cam.pos.set(AV.pos.x, eye, AV.pos.z);
+    camera.position.set(AV.pos.x, eye, AV.pos.z);
+    if (AV.stage === 'seated' || AV.stage === 'sit') cam.yaw = AV.heading + Math.PI;
+    cam.pitch = clamp(cam.pitch, -0.5, 0.4);
+    showStand(false);
+    AV.moving = false; AV.speed = 0;
+  }
+  if (avLight) avLight.visible = (mode === 'tp');
+  viewUI();
+  updateHud();
 }
 
 /* --------------------------------------------------------- 조명 상태 */
@@ -2647,14 +3145,25 @@ function toggleLight() {
 function updateHud() {
   var h = hall(), s = seatInfo(h, state.seat);
   $('chipHall').textContent = h.name;
-  $('chipSeat').textContent = s.title;
-  $('hudNote').innerHTML = (state.dark ? '<span class="live-dot"></span>' : '') + esc(s.dist) + ' · ' + esc(s.note);
+  $('chipSeat').textContent = pickedSeat ? '내가 고른 좌석' : s.title;
+  var note;
+  if (VIEW.mode === 'tp') {
+    note = state.dark ? '<span class="live-dot"></span>' : '';
+    if (AV.stage === 'seated' || AV.stage === 'sit') note += '아바타가 무대를 바라보고 앉았습니다 · <b>W/A/S/D</b> 또는 <b>일어서기</b>';
+    else if (AV.stage === 'toSeat') note += '선택한 좌석으로 걸어갑니다…';
+    else if (AV.stage === 'stand') note += '일어나는 중…';
+    else note += '3인칭 아바타 · <b>W/A/S/D</b> 걷기 · 빈 의자 클릭해 앉기 · 드래그로 둘러보기';
+  } else {
+    note = (state.dark ? '<span class="live-dot"></span>' : '') + esc(s.dist) + ' · ' + esc(s.note);
+  }
+  $('hudNote').innerHTML = note;
 }
 
 /* ---------------------------------------------------------------- 전환 */
 function selectHall(id) {
   if (!findHall(id) || id === state.hall) return;
   state.hall = id; state.seat = 'r';
+  pickedSeat = false;
   saveState();
   renderHalls();
   buildHall(id, 'r', true);
@@ -2663,8 +3172,10 @@ function selectHall(id) {
 function selectSeat(seat) {
   if (SEAT_ORDER.indexOf(seat) < 0) return;
   state.seat = seat;
+  pickedSeat = false;
   saveState();
-  moveToSeat(hall(), seat, false);
+  if (VIEW.mode === 'tp') avatarToPreset(hall(), seat);
+  else moveToSeat(hall(), seat, false);
   renderSeats(); updateHud();
 }
 
@@ -2710,6 +3221,11 @@ function bindEvents() {
     if (screenOpenBtn) screenOpenBtn.style.display = '';
   });
 
+  /* 시점 전환 · 일어서기 */
+  if ($('viewFp')) $('viewFp').addEventListener('click', function () { setView('fp'); });
+  if ($('viewTp')) $('viewTp').addEventListener('click', function () { setView('tp'); });
+  if ($('standBtn')) $('standBtn').addEventListener('click', function () { standUp(); });
+
   /* 마우스 둘러보기 */
   var downX = 0, downY = 0, dragDist = 0;
   canvasEl.addEventListener('pointerdown', function (e) {
@@ -2734,7 +3250,7 @@ function bindEvents() {
     dragDist += Math.abs(dx) + Math.abs(dy);
     if (tween) return;
     cam.yaw -= dx * 0.0034;
-    cam.pitch = clamp(cam.pitch - dy * 0.0032, -1.15, 1.05);
+    cam.pitch = clamp(cam.pitch - dy * 0.0032, VIEW.mode === 'tp' ? -1.0 : -1.15, VIEW.mode === 'tp' ? 0.72 : 1.05);
   });
   function endDrag(e) {
     var wasClick = dragging && dragDist < 6;
@@ -2758,6 +3274,7 @@ function bindEvents() {
   canvasEl.addEventListener('wheel', function (e) {
     e.preventDefault();
     if (tween) return;
+    if (VIEW.mode === 'tp') { VIEW.distWant = clamp(VIEW.distWant + e.deltaY * 0.004, 1.6, 8); return; }
     cam.fov = clamp(cam.fov + e.deltaY * 0.012, 30, 88);
   }, { passive: false });
 
@@ -2778,6 +3295,11 @@ function bindEvents() {
     if (e.key === 'l' || e.key === 'L') { toggleLight(); return; }
     if (e.key === 'n' || e.key === 'N') { $('noteInput').focus(); return; }
     var kw = e.key.toLowerCase();
+    if (kw === 'v') { setView(VIEW.mode === 'tp' ? 'fp' : 'tp'); return; }
+    if (e.key === ' ' || e.code === 'Space') {
+      if (AV.stage === 'seated') { e.preventDefault(); standUp(); }
+      return;
+    }
     if (kw === 'w' || kw === 'a' || kw === 's' || kw === 'd') {
       keysDown[kw] = true;
       e.preventDefault();
@@ -2808,7 +3330,9 @@ function showHelp() {
   d.innerHTML = '<div style="max-width:460px;background:#12121a;border:1px solid #34343f;border-radius:14px;padding:20px 22px;color:#e7e1d5;font-size:13.5px;line-height:1.85">'
     + '<h3 style="font-family:var(--serif);font-size:19px;margin-bottom:10px">이용 안내</h3>'
     + '<p>· 마우스를 <b>끌면</b> 고개를 돌려 천장·객석·무대를 360°로 봅니다.<br>'
-    + '· <b>휠</b>은 시야를 당기고 밉니다(줌).<br>'
+    + '· <b>휠</b>은 시야를 당기고 밉니다(시점에 따라 줌·거리).<br>'
+    + '· 위의 <b>1인칭 / 3인칭 아바타</b>로 시점을 바꿉니다. <kbd>V</kbd> 키도 같은 역할입니다.<br>'
+    + '· 3인칭에서는 정장 차림 아바타가 걸어 다니고, 빈 의자를 <b>클릭</b>하면 걸어가 무대를 보며 앉습니다. <b>W/A/S/D</b>로 직접 걷고, 앉은 뒤 <b>W/A/S/D</b>·<b>Space</b>·<b>일어서기</b>로 일어납니다.<br>'
     + '· 왼쪽에서 홀을, 아래에서 <b>좌석 4곳</b>을 바꿉니다.<br>'
     + '· 객석 의자를 <b>클릭</b>하면 그 자리로 걸어가 앉습니다. <b>W/A/S/D</b>로 직접 걸어 다닐 수 있습니다.<br>'
     + '· 위의 <b>공연 시작</b>을 누르면 객석 조명과 샹들리에가 꺼지고 무대 조명만 남습니다.<br>'
@@ -2836,6 +3360,7 @@ function resize() {
 function lerp(a, b, t) { return a + (b - a) * t; }
 
 function updateCamera(dt) {
+  if (VIEW.mode === 'tp') { updateTpCamera(dt); return; }
   if (tween) {
     tween.t += dt;
     var k = Math.min(1, tween.t / tween.dur);
@@ -2883,6 +3408,7 @@ function tick() {
     current.dust.position.y = Math.sin(tt2 * 1.7) * 0.06;
   }
   walkStep(dt);
+  updateAvatar(dt);
   updateCamera(dt);
   renderer.render(scene, camera);
 
@@ -2902,15 +3428,20 @@ function tick() {
 /* ---------------------------------------------------------------- 시작 */
 function init() {
   loadState();
+  VIEW.mode = state.view === 'fp' ? 'fp' : 'tp';
   resize();
   renderHalls();
   renderSeats();
+  buildAvatar();
   buildHall(state.hall, state.seat, true);
   renderInfo();
   renderNotes();
   renderScreen(false);
   updateHud();
   setLightUI();
+  viewUI();
+  showStand(false);
+  if (avLight) avLight.visible = VIEW.mode === 'tp';
   perf = perfTarget = state.dark ? 1 : 0;
   applyPerf(perf, true);
   bindEvents();
@@ -2920,7 +3451,22 @@ function init() {
 
 /* 진단용(읽기 전용) — 렌더 상태 확인에 사용 */
 window.__hall = {
-  scene: scene, renderer: renderer, camera: camera, cam: cam, state: state, HALLS: HALLS,
+  scene: scene, renderer: renderer, camera: camera, cam: cam, state: state, HALLS: HALLS, AV: AV, VIEW: VIEW,
+  errors: [],
+  view: function (m) { setView(m); },
+  stand: function () { standUp(); },
+  avInfo: function () {
+    return {
+      mode: VIEW.mode, stage: AV.stage, seated: !!AV.seated, sitT: Math.round(AV.sitT * 100) / 100,
+      heading: Math.round(AV.heading * 100) / 100, dist: Math.round(VIEW.dist * 100) / 100,
+      pos: [Math.round(AV.pos.x * 100) / 100, Math.round(AV.pos.y * 100) / 100, Math.round(AV.pos.z * 100) / 100],
+      chair: AV.chair ? [Math.round(AV.chair.x * 100) / 100, Math.round(AV.chair.y * 100) / 100, Math.round(AV.chair.z * 100) / 100] : null,
+      camYaw: Math.round(cam.yaw * 100) / 100, camPitch: Math.round(cam.pitch * 100) / 100,
+      camPos: [Math.round(camera.position.x * 100) / 100, Math.round(camera.position.y * 100) / 100, Math.round(camera.position.z * 100) / 100],
+      standBtn: ($('standBtn') || {}).style ? $('standBtn').style.display !== 'none' : null,
+      errors: window.__hall.errors.length
+    };
+  },
   info: function () {
     return {
       halls: HALLS.length, hall: state.hall, seat: state.seat, dark: state.dark,
@@ -2940,6 +3486,7 @@ window.__hall = {
 };
 
 window.addEventListener('error', function (e) {
+  try { if (window.__hall && window.__hall.errors) window.__hall.errors.push(String(e.message || e)); } catch (err) {}
   if (!bootEl) return;
   bootEl.classList.remove('hide');
   bootMsg.innerHTML = '3D 장면을 그리는 중 문제가 생겼습니다.<br><span style="color:#c88">'
