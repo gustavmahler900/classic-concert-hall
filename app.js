@@ -2848,7 +2848,16 @@ function updateTpCamera(dt) {
   wx += Math.cos(cam.yaw) * side;
   wz += -Math.sin(cam.yaw) * side;
   var gy = groundAt(wx, wz);
-  if (gy !== null && wy < gy + 0.32) wy = gy + 0.32;
+  /* 뒤쪽 단이 카메라를 덮으면 당겨서 단 위에 걸치지 않게 */
+  if (gy !== null && gy - AV.pos.y > 1.3) {
+    var d2 = VIEW.dist * 0.55;
+    wx = AV.pos.x - dx * d2 + Math.cos(cam.yaw) * side * 0.6;
+    wz = AV.pos.z - dz * d2 - Math.sin(cam.yaw) * side * 0.6;
+    wy = fy - dy * d2;
+    gy = groundAt(wx, wz);
+  }
+  /* 의자 등받이(약 0.95m) 위로 — 좌석 사이에 카메라가 갇히지 않도록 */
+  if (gy !== null && wy < gy + 1.05) wy = gy + 1.05;
   if (VIEW.snap) {
     camera.position.set(wx, wy, wz);
     VIEW.snap = false;
