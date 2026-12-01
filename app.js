@@ -1,7 +1,7 @@
 "use strict";
 /* =========================================================================
    가상 클래식 공연장 · 3D Concert Hall
-   Three.js r128 · 단일 페이지 · 공식 유튜브 영상 30개
+   Three.js r128 · 단일 페이지 · 공식 유튜브 영상 42개(모두 전곡·전막 실황)
    ========================================================================= */
 
 var bootEl = document.getElementById('boot');
@@ -36,17 +36,20 @@ var HALLS = [
     ensemble: '베를린 필하모닉',
     conductor: '키릴 페트렌코 (수석 지휘자, 2019년부터)',
     points: [
-      '말러 교향곡 5번 4악장 아다지에토 — 테라스에서 겹겹이 쌓이는 현의 층을 확인할 자리.',
-      '베토벤 교향곡 9번 — 페트렌코 취임 연주(2019)로 시작된 이 악단의 현재.',
-      '실황 전막은 공식 디지털 콘서트홀(DCH)에서 이어서 감상.'
+      '말러 9번 · 6번 — 테라스가 겹겹이 쌓아 올리는 현의 층을 전곡으로 확인할 자리.',
+      '말러 1번 · 4번 — 같은 곡을 프랑크푸르트 방송교향악단과 베를린의 도이체 심포니로 비교.',
+      '브루크너 2번 — 베를린 콘체르트하우스의 목재 울림. 쇼스타코비치 10·11번, 골드베르크 변주곡까지 모두 전곡.',
+      '베를린 필의 전막 실황은 공식 디지털 콘서트홀(DCH) 유료 회원에게 공개되어, 이 목록은 유튜브에 공개된 전곡 실황만 모았습니다.'
     ],
     videos: [
-      { id: 'OGZDL8BYotU', title: '말러 교향곡 1번 ‘거인’ · 사이먼 래틀', channel: 'Berliner Philharmoniker', len: '3분' },
-      { id: '39OFMgh6JwY', title: '말러 교향곡 5번 4악장 아다지에토 · 사이먼 래틀', channel: 'Berliner Philharmoniker', len: '클립' },
-      { id: '6B0puTMZyLM', title: '말러 교향곡 8번 ‘천인’ · 키릴 페트렌코', channel: 'Berliner Philharmoniker', len: '2분' },
-      { id: 'eIz086p-8xA', title: '말러 교향곡 9번 · 키릴 페트렌코 (리허설·해설)', channel: 'Berliner Philharmoniker', len: 'Upbeat' },
-      { id: 'kGrlcqWAU50', title: '브루크너 교향곡 5번 · 다니엘 하딩', channel: 'Berliner Philharmoniker', len: '3분' },
-      { id: 'IDOAT1ZbTRI', title: '베토벤 교향곡 9번 · 페트렌코 (취임 연주, 2019)', channel: 'Berliner Philharmoniker', len: '클립' }
+      { id: 'LrHdgQmFmk4', title: '말러 교향곡 9번 전곡 · 알랭 알티노글루 · hr-Sinfonieorchester (2026)', channel: 'hr-Sinfonieorchester', len: '1시간 27분' },
+      { id: '25tSq_dYL3c', title: '말러 교향곡 6번 ‘비극적’ 전곡 · 안드레스 오로스코-에스트라다 · hr-Sinfonieorchester (2018)', channel: 'hr-Sinfonieorchester', len: '1시간 32분' },
+      { id: '2GB4sExzPyc', title: '말러 교향곡 4번 전곡 · 코르넬리우스 마이스터 · 도이체 심포니 오케스트러 베를린 (2026)', channel: 'DW Classical Music', len: '55분' },
+      { id: 'txkonqKPZpQ', title: '말러 교향곡 1번 ‘거인’ 전곡 · 알랭 알티노글루 · hr-Sinfonieorchester (2022)', channel: 'hr-Sinfonieorchester', len: '57분' },
+      { id: 'rod4PscIhp8', title: '브루크너 교향곡 2번 전곡 · 크리스토프 에셴바흐 · 콘체르트하우저 오케스트러 베를린 (2023, 베를린 콘체르트하우스)', channel: 'Konzerthaus Berlin', len: '1시간 1분' },
+      { id: 'rDN2HZQlIP8', title: '쇼스타코비치 교향곡 11번 ‘1905년’ 전곡 · 알랭 알티노글루 · hr-Sinfonieorchester (2026)', channel: 'hr-Sinfonieorchester', len: '1시간 5분' },
+      { id: '4Ney_ofUv2o', title: '쇼스타코비치 교향곡 10번 전곡 · 크리스티안 머첼라루 · WDR 교향악단 (2025)', channel: 'ARD Klassik', len: '54분' },
+      { id: 'i4P6F9-4uq8', title: '바흐 골드베르크 변주곡 BWV 988 전곡 · 예브게니 코롤료프 (2008 라이프치히 바흐 축제)', channel: 'DW Classical Music', len: '1시간 25분' }
     ],
     links: [
       { label: '디지털 콘서트홀', url: 'https://www.digitalconcerthall.com/' },
@@ -81,18 +84,20 @@ var HALLS = [
     ensemble: '빈 필하모닉',
     conductor: '상임 지휘자 없이 단원 자치 · 신년음악회와 객원 지휘로 운영',
     points: [
-      '신년음악회 — 슈트라우스 가문 음악이 이 홀에서 가장 잘 울립니다.',
-      '말러 교향곡 — 넬손스의 말러 사이클이 STAGE+에서 이 홀 무대로 공개됩니다.',
-      '금빛 천장과 카리아티드 — 무대 위보다 천장을 한 번 올려다볼 것.'
+      '브루크너 4·5·7·8·9번 — 쇼박스의 긴 잔향이 마지막 화음을 천장에 한 번 더 남기는 소리.',
+      '말러 2번 ‘부활’ — 협소한 무대에 대편성을 밀어 넣은 래틀·바이에른 방송교향악단.',
+      '바흐 브란덴부르크 협주곡 1~6번과 하이페츠의 샤콘느 — 이 홀이 가장 좋아하는 바로크와 무반주 바이올린.',
+      '빈 필하모닉의 전막 실황은 STAGE+ 유료 회원에게 공개되어, 이 목록은 유튜브에 공개된 전곡 실황만 모았습니다.'
     ],
     videos: [
-      { id: '1U8sy5KibMs', title: '브루크너 교향곡 5번 · 크리스티안 틸레만 (무지크페라인)', channel: 'Vienna Philharmonic', len: '2분' },
-      { id: 'IxUIf0gLkBg', title: '[특별 수록 · 뮌헨 헤르쿨레스잘] 브루크너 교향곡 5번 전곡 · 틸레만 · 바이에른 방송교향악단', channel: 'ARD Klassik', len: '1시간 21분' },
-      { id: 'Qy8G6zAeYrE', title: '말러 교향곡 2번 ‘부활’ 1악장 알레그로 마에스토소 · 빈 필하모닉', channel: 'Wiener Philharmoniker', len: '21분' },
-      { id: 'I5iUImCRInw', title: '베토벤 교향곡 9번 · 리카르도 무티', channel: 'Vienna Philharmonic', len: '5분' },
-      { id: 'q_kw904K2bw', title: '베토벤 교향곡 5번 전곡 · 크리스티안 틸레만 (무지크페라인)', channel: 'DW Classical Music', len: '전곡' },
-      { id: 'YWchU_mBHso', title: '빈 필하모닉 여름밤 콘서트 2025 (쇤브룬 궁전)', channel: 'Vienna Philharmonic', len: '1분' },
-      { id: 'l3e26D3yS9A', title: "비발디 사계 중 '여름'", channel: 'Vienna Philharmonic', len: '2분' }
+      { id: 'e34QpbAPgi8', title: '말러 교향곡 2번 ‘부활’ 전곡 · 사이먼 래틀 · 바이에른 방송교향악단 (2026)', channel: 'ARD Klassik', len: '1시간 22분' },
+      { id: 'p8aBBXMGf84', title: '브루크너 교향곡 8번 전곡 · 앨런 길버트 · NDR 엘프필하모니 오케스트러 (2025)', channel: 'ARD Klassik', len: '1시간 25분' },
+      { id: 'MqgXUEFqBN4', title: '브루크너 교향곡 9번 전곡 · 만프레트 호네크 · NDR 엘프필하모니 오케스트러 (2024)', channel: 'ARD Klassik', len: '1시간 5분' },
+      { id: 'sh1cEvjC7U4', title: '브루크너 교향곡 7번 전곡 · 크리스토프 에셴바흐 · NDR 엘프필하모니 오케스트러 (2025)', channel: 'ARD Klassik', len: '1시간 15분' },
+      { id: 'UReOgnWLa4o', title: '브루크너 교향곡 4번 ‘낭만적’ 전곡 · 베르나르트 하이팅크 · 런던 심포니 오케스트라 (2026)', channel: 'DW Classical Music', len: '1시간 13분' },
+      { id: 'IxUIf0gLkBg', title: '브루크너 교향곡 5번 전곡 · 크리스티안 틸레만 · 바이에른 방송교향악단 (뮌헨 헤르쿨레스잘)', channel: 'ARD Klassik', len: '1시간 21분' },
+      { id: 'XBdL9HZjl6U', title: '바흐 브란덴부르크 협주곡 1~6번 전곡 · 만토바 음악원 실내악 오케스트라', channel: 'HALIDONMUSIC', len: '1시간 34분' },
+      { id: 'vhOaS_Cy8_8', title: '바흐 샤콘느 (무반주 바이올린 파르티타 2번 BWV 1004) · 야샤 하이페츠 (1971 TV 실황)', channel: 'Official Jascha Heifetz', len: '12분' }
     ],
     links: [
       { label: '빈 필 공식', url: 'https://www.wienerphilharmoniker.at/' },
@@ -128,16 +133,17 @@ var HALLS = [
     conductor: '빈 필하모닉 위크 인 재팬, NHK 교향악단·요미우리 니혼 교향악단 정기연주 등',
     points: [
       '무대 뒤 좌석 — 오케스트라의 앞면과 지휘자 얼굴을 동시에 보는 희귀한 시점.',
-      '오르간 — 대홀 후면의 5,898관, 마지막 화음 뒤에 한 번 올려다볼 것.',
+      'NHK 교향악단 말러 5번(루이지)과 도쿄도 교향악단 말러 7번·브루크너 9번 — 도쿄 두 악단의 전곡 실황.',
+      '오르간 — 대홀 후면의 5,898관. 브루크너 9번 마지막 화음 뒤에 한 번 올려다볼 것.',
       '2026년 개관 40주년 시즌.'
     ],
     videos: [
-      { id: 'YIGVp0aIcLg', title: '말러 교향곡 5번 전곡 · 파비오 루이지 · NHK 교향악단', channel: 'NHK Symphony Orchestra, Tokyo', len: '1시간 19분' },
-      { id: '180z7rAu98M', title: '빈 필하모닉 & 게르기에프 — 산토리홀 (2020)', channel: 'Suntory', len: '공연' },
-      { id: 'R0vQ3KtEe3A', title: '틸레만 지휘 빈 필하모닉 — 산토리홀 실황', channel: 'Suntory', len: '3분' },
-      { id: 'S9KtScrNVwY', title: '산토리홀 오르간 프로무나드 콘서트 (점심 무료 연주)', channel: 'サントリー公式チャンネル', len: '2분' },
-      { id: 'TBY6-MNjvAY', title: '산토리홀 크리스마스 콘서트 《메시아》 (2021, 다이제스트)', channel: 'Suntory', len: '14분' },
-      { id: 'QT2vHTe6_NE', title: '요미우리 니혼 교향악단 제603회 정기연주회 (산토리홀 발췌)', channel: '読響 Yomiuri Nippon SO', len: '발췌' }
+      { id: 'YIGVp0aIcLg', title: '말러 교향곡 5번 전곡 · 파비오 루이지 · NHK 교향악단 (2026)', channel: 'NHK Symphony Orchestra', len: '1시간 19분' },
+      { id: '3h9TZ8XJZwI', title: '말러 교향곡 7번 ‘밤의 노래’ 전곡 · 오노 카즈시 · 도쿄도 교향악단 (2026)', channel: 'Tokyo Metropolitan SO', len: '1시간 26분' },
+      { id: 'sQybgzA0VX8', title: '브루크너 교향곡 9번 (2021-22 SPCM 완성 4악장 포함) · 엘리아후 인발 · 도쿄도 교향악단 (2025)', channel: 'Tokyo Metropolitan SO', len: '1시간 23분' },
+      { id: 'LlRq1yPCqxY', title: '쇼스타코비치 교향곡 7번 ‘레닌그라드’ 전곡 · 발레리 게르기예프 · 마린스키 극장 오케스트라 (2021)', channel: 'Mariinsky Theatre', len: '1시간 17분' },
+      { id: 'xGH-OkU5K4Y', title: '차이콥스키 교향곡 5번 전곡 · 오타카 타다아키 · NHK 교향악단', channel: 'NHK Symphony Orchestra', len: '54분' },
+      { id: 'wrh0_Ay--Us', title: '림스키코르사코프 교향조곡 ‘셰에라자드’ 전곡 · 바실리 페트렌코 · NHK 교향악단', channel: 'NHK Symphony Orchestra', len: '49분' }
     ],
     links: [
       { label: '산토리홀 공식', url: 'https://www.suntory.co.jp/suntoryhall/' },
@@ -171,16 +177,17 @@ var HALLS = [
     ensemble: '바이로이트 축제 오케스트라',
     conductor: '여름마다 독일 주요 악단 단원들로 구성 · 크나퍼츠부슈, 카라얀(1951), 바렌보임, 틸레만 등이 거쳐 간 피트',
     points: [
-      '피트 — 소리가 어디서 오는지 눈으로 찾을 수 없습니다. 1막이 끝날 때까지 피트를 보지 말 것.',
+      '피트 — 소리가 어디서 오는지 눈으로 찾을 수 없습니다. 1막이 끝날 때까지 피트를 보지 않을 것.',
       '부채꼴 객석 — 어느 자리에서도 시선이 무대에 수직으로 떨어집니다.',
-      '2026년 개관 150주년 — 공식 채널에는 전막 대신 트레일러와 무대 뒤 영상이 올라옵니다.'
+      '바그너 전막 — 탄호이저(자그레브), 방황하는 네덜란드인(볼로냐), 라인의 황금(댈러스·오페라 노스)을 전막으로.',
+      '2026년 개관 150주년 — 축제 공식 채널은 전막 대신 트레일러와 해설 영상만 올리므로, 전막은 전 세계 극장의 공식 채널에서 모았습니다.'
     ],
     videos: [
-      { id: 'nsv7tEz2hig', title: '『발퀴레의 질주』를 피트 속에서 (Der Walkürenritt hautnah)', channel: 'Bayreuther Festspiele', len: '무대 뒤' },
-      { id: 'jKVYRt6Fa44', title: '축제극장 오케스트라·피트 영상 가이드 (독일어)', channel: 'Bayreuther Festspiele', len: '4분' },
-      { id: '0hhBbX6AqpI', title: '《니벨룽의 반지》 (2022 초연) 공식 트레일러', channel: 'Bayreuther Festspiele', len: '2분' },
-      { id: 'D8QW9yY2KdY', title: '파르지팔 (2023 초연) 공식 트레일러', channel: 'Bayreuther Festspiele', len: '1분' },
-      { id: 'm549whSplAk', title: '트리스탄과 이졸데 (2024 초연) 공식 트레일러', channel: 'Bayreuther Festspiele', len: '1분' }
+      { id: 'P4JHH2G2j9A', title: '바그너 《탄호이저》 전막 · 스르바 디니치 · 자그레브 크로아티아 국립극장 (2026.5 실황)', channel: 'OperaVision', len: '2시간 58분' },
+      { id: 'l-OyTp_wxYs', title: '바그너 《방황하는 네덜란드인》 전막 · 옥사나 리니우 · 볼로냐 시립극장 (2023 신제작)', channel: 'Teatro Comunale Bologna', len: '2시간 27분' },
+      { id: 'd_CaeK0n3B8', title: '바그너 《라인의 황금》 전막 · 에마뉘엘 빌롬 · 댈러스 오페라 (2023.2)', channel: 'The Dallas Opera', len: '2시간 38분' },
+      { id: '4EYW49Ru_F4', title: '바그너 《라인의 황금》 전막 · 리처드 파른스 · 오페라 노스 (2016, 리즈)', channel: 'Opera North', len: '2시간 32분' },
+      { id: '1PBhlPeTJ_g', title: '바그너 ‘가사 없는 반지’ (헹크 드 플리거 편곡) · 마르쿠스 슈텐츠 · 네덜란드 방송 필하모닉', channel: 'AVROTROS Klassiek', len: '1시간 9분' }
     ],
     links: [
       { label: '바이로이트 축제 공식', url: 'https://www.bayreuther-festspiele.de/' },
@@ -214,17 +221,20 @@ var HALLS = [
     ensemble: '파리 오케스트라',
     conductor: '클라우스 메켈레 (음악감독 2021~2027) · 2027년부터 에사-페카 살로넨',
     points: [
-      '말러 교향곡 4번 — 생중계 영상으로 이 홀의 투명한 현을 확인.',
-      '라벨·드뷔시 — 프랑스 음악의 색채가 가장 자연스럽게 앉는 홀.',
-      '발코니 — 무대를 감싼 곡면이 소리를 관객석 안쪽으로 되돌립니다.'
+      '말러 5번 — 2026년 2월 13일 이 홀(필하모니 드 파리)에서 열린 프랑스 방송 필하모닉·오라모의 실황.',
+      '말러 8번 ‘천인’ — 라디오 프랑스의 두 오케스트라와 세 합창단이 오랑주 고대극장에 모인 2019년 150회 기념 공연.',
+      '브루크너 4·7·9번과 쇼스타코비치 15번·바이올린 협주곡 1번 — 독일 방송교향악단들의 전곡 실황.',
+      '파리 오케스트라의 자체 채널은 대부분 발췌·예고편이라, 전곡은 라디오 프랑스·ARD의 공식 실황으로 채웠습니다.'
     ],
     videos: [
-      { id: 'RsgtaF8sTeA', title: '말러 교향곡 4번 · 레베카 통 (필하모니 드 파리 생중계)', channel: 'Orchestre de Paris', len: '전곡' },
-      { id: '8vnqfqrGmaA', title: '말러 교향곡 1번 ‘거인’ · 클라우스 메켈레', channel: 'Orchestre de Paris', len: '1분' },
-      { id: 'QuqMSU7qPaE', title: '라벨 피아노 협주곡 G장조 · 알리스 사라 오트, 메켈레', channel: 'Orchestre de Paris', len: '3분' },
-      { id: 'OHEO4Sjkd7Y', title: '베를리오즈 《환상교향곡》 · 크리스토프 에셴바흐', channel: 'Orchestre de Paris', len: '7분' },
-      { id: 'M29kYLylZPk', title: '바그너 《발퀴레》 1막 전주곡 · 다니엘 하딩', channel: 'Orchestre de Paris', len: '2분' },
-      { id: 'Y0xriiKjgSk', title: '라벨 《세미라미스》 (프랑스 초연)', channel: 'Orchestre de Paris', len: '8분' }
+      { id: 'CbI6S7F3QwA', title: '말러 교향곡 5번 전곡 · 사카리 오라모 · 프랑스 방송 필하모닉 (2026.2.13 필하모니 드 파리 실황)', channel: 'France Musique', len: '1시간 11분' },
+      { id: '2V1dC6UJJd4', title: '말러 교향곡 8번 ‘천인’ 전곡 · 유카-페카 사라스테 · 라디오 프랑스 앙상블 (2019.7 오랑주 고대극장)', channel: 'France Musique', len: '1시간 19분' },
+      { id: 'jT6qWac6rRw', title: '말러 교향곡 1번 ‘거인’ 전곡 · 파보 예르비 · 프랑스 국립 오케스트라 (2019)', channel: 'France Musique', len: '55분' },
+      { id: 'EUSQonPzZMM', title: '브루크너 교향곡 4번 ‘낭만적’ 전곡 · 올리카이넨 · SWR 교향악단 (2026)', channel: 'ARD Klassik', len: '1시간 8분' },
+      { id: '33lC1WHkSoY', title: '브루크너 교향곡 7번 전곡 · 마리 자코 · WDR 교향악단 (2026)', channel: 'ARD Klassik', len: '1시간 6분' },
+      { id: 'tB2HHVk9E50', title: '브루크너 교향곡 9번 전곡 · 만프레트 호네크 · hr-Sinfonieorchester (2026)', channel: 'hr-Sinfonieorchester', len: '1시간 5분' },
+      { id: 'bCArjef-E7E', title: '쇼스타코비치 바이올린 협주곡 1번 전곡 · 아우구스틴 하델리히 · 디마 슬로보데니우크 · WDR 교향악단 (2026)', channel: 'ARD Klassik', len: '37분' },
+      { id: 'ZZjXhLnmANc', title: '쇼스타코비치 교향곡 15번 전곡 · 안드리스 포가 · WDR 교향악단 (2022)', channel: 'ARD Klassik', len: '47분' }
     ],
     links: [
       { label: '필하모니 드 파리', url: 'https://philharmoniedeparis.fr/' },
@@ -262,13 +272,17 @@ var HALLS = [
     points: [
       '빈 필의 여름 본거지 — 페스티벌 기간 다섯 개의 콘서트 프로그램이 이 무대에 오릅니다.',
       '와이드 무대 — 오케스트라가 좌우로 넓게 펼쳐져, 현과 관의 분리가 정면에서도 또렷합니다.',
+      '말러 2번(머첼라루·WDR), 3번·8번과 브루크너 7·8번 — 페스티벌 규모의 대편성 전곡.',
       '목재 패널 — 관객석을 감싼 나무 벽이 소리를 따뜻하게 다듬습니다.'
     ],
     videos: [
-      { id: 'sStsQ4KYkyk', title: '슈트라우스 ‘네 개의 마지막 노래’ · 그리고리안 · 뒤다멜 · 빈 필 (2024 실황)', channel: 'Asmik Grigorian (ARTE Concert)', len: '5분' },
-      { id: '4EX09-eJ0yk', title: '페스티벌 공식 — 무대 뒤: 일 트로바토레 (2014)', channel: 'Salzburger Festspiele', len: '무대 뒤' },
-      { id: '6R-Uc1qcKm4', title: '마리아 스투아르다 2025 공식 트레일러', channel: 'Salzburger Festspiele', len: '트레일러' },
-      { id: 'Jw6UfO36Kvw', title: '피가로의 결혼 2023 공식 트레일러 · 빈 필 (피숑)', channel: 'Salzburger Festspiele', len: '트레일러' }
+      { id: 'wnymC9OcSnE', title: '말러 교향곡 2번 ‘부활’ 전곡 · 크리스티안 머첼라루 · WDR 교향악단 (2023)', channel: 'ARD Klassik', len: '1시간 26분' },
+      { id: 'oSBfEPAnDsY', title: '말러 교향곡 3번 전곡 · 안드레스 오로스코-에스트라다 · hr-Sinfonieorchester (2015)', channel: 'hr-Sinfonieorchester', len: '1시간 51분' },
+      { id: 'nxf3xtH31jA', title: '말러 교향곡 8번 ‘천인’ 전곡 · 마르크 알브레히트 · 네덜란드 필하모닉 (2019, 암스테르담 콘세르트헤바우)', channel: 'Nederlands Philharmonisch', len: '1시간 29분' },
+      { id: 'jhlURSacwXo', title: '브루크너 교향곡 8번 전곡 · 필리프 조르당 · WDR 교향악단 (2025)', channel: 'ARD Klassik', len: '1시간 20분' },
+      { id: 'BYjbGNuLxW0', title: '브루크너 교향곡 7번 전곡 · 사이먼 래틀 · 런던 심포니 오케스트라 (2026)', channel: 'DW Classical Music', len: '1시간 5분' },
+      { id: 'cg0M4LzEITQ', title: '쇼스타코비치 교향곡 5번 전곡 · 데이비드 아프캄 · hr-Sinfonieorchester (2017)', channel: 'hr-Sinfonieorchester', len: '55분' },
+      { id: 'YfZ3PGLD2YA', title: '쇼스타코비치 교향곡 9번 전곡 · 니콜라스 콜런 · hr-Sinfonieorchester (2020)', channel: 'hr-Sinfonieorchester', len: '31분' }
     ],
     links: [
       { label: '잘츠부르크 페스티벌', url: 'https://www.salzburgerfestspiele.at/' },
