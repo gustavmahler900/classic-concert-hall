@@ -1,7 +1,7 @@
 "use strict";
 /* =========================================================================
    가상 클래식 공연장 · 3D Concert Hall
-   Three.js r128 · 단일 페이지 · 공식 유튜브 영상 42개(모두 전곡·전막 실황)
+   Three.js r128 · 단일 페이지 · 공식 유튜브 영상 44개(모두 전곡·전막 실황)
    ========================================================================= */
 
 var bootEl = document.getElementById('boot');
@@ -223,7 +223,7 @@ var HALLS = [
     points: [
       '말러 5번 — 2026년 2월 13일 이 홀(필하모니 드 파리)에서 열린 프랑스 방송 필하모닉·오라모의 실황.',
       '말러 8번 ‘천인’ — 라디오 프랑스의 두 오케스트라와 세 합창단이 오랑주 고대극장에 모인 2019년 150회 기념 공연.',
-      '브루크너 4·7·9번과 쇼스타코비치 15번·바이올린 협주곡 1번 — 독일 방송교향악단들의 전곡 실황.',
+      '브루크너 3·4·7·9번과 쇼스타코비치 15번·바이올린 협주곡 1번 — 독일 방송교향악단들의 전곡 실황.',
       '파리 오케스트라의 자체 채널은 대부분 발췌·예고편이라, 전곡은 라디오 프랑스·ARD의 공식 실황으로 채웠습니다.'
     ],
     videos: [
@@ -234,7 +234,8 @@ var HALLS = [
       { id: '33lC1WHkSoY', title: '브루크너 교향곡 7번 전곡 · 마리 자코 · WDR 교향악단 (2026)', channel: 'ARD Klassik', len: '1시간 6분' },
       { id: 'tB2HHVk9E50', title: '브루크너 교향곡 9번 전곡 · 만프레트 호네크 · hr-Sinfonieorchester (2026)', channel: 'hr-Sinfonieorchester', len: '1시간 5분' },
       { id: 'bCArjef-E7E', title: '쇼스타코비치 바이올린 협주곡 1번 전곡 · 아우구스틴 하델리히 · 디마 슬로보데니우크 · WDR 교향악단 (2026)', channel: 'ARD Klassik', len: '37분' },
-      { id: 'ZZjXhLnmANc', title: '쇼스타코비치 교향곡 15번 전곡 · 안드리스 포가 · WDR 교향악단 (2022)', channel: 'ARD Klassik', len: '47분' }
+      { id: 'ZZjXhLnmANc', title: '쇼스타코비치 교향곡 15번 전곡 · 안드리스 포가 · WDR 교향악단 (2022)', channel: 'ARD Klassik', len: '47분' },
+      { id: 'Po3ywYPMTt8', title: '브루크너 교향곡 3번 전곡 · 유카-페카 사라스테 · WDR 교향악단 (2020)', channel: 'ARD Klassik', len: '55분' }
     ],
     links: [
       { label: '필하모니 드 파리', url: 'https://philharmoniedeparis.fr/' },
@@ -272,7 +273,7 @@ var HALLS = [
     points: [
       '빈 필의 여름 본거지 — 페스티벌 기간 다섯 개의 콘서트 프로그램이 이 무대에 오릅니다.',
       '와이드 무대 — 오케스트라가 좌우로 넓게 펼쳐져, 현과 관의 분리가 정면에서도 또렷합니다.',
-      '말러 2번(머첼라루·WDR), 3번·8번과 브루크너 7·8번 — 페스티벌 규모의 대편성 전곡.',
+      '말러 2번(머첼라루·WDR), 3번·8번과 브루크너 6·7·8번 — 페스티벌 규모의 대편성 전곡.',
       '목재 패널 — 관객석을 감싼 나무 벽이 소리를 따뜻하게 다듬습니다.'
     ],
     videos: [
@@ -282,7 +283,8 @@ var HALLS = [
       { id: 'jhlURSacwXo', title: '브루크너 교향곡 8번 전곡 · 필리프 조르당 · WDR 교향악단 (2025)', channel: 'ARD Klassik', len: '1시간 20분' },
       { id: 'BYjbGNuLxW0', title: '브루크너 교향곡 7번 전곡 · 사이먼 래틀 · 런던 심포니 오케스트라 (2026)', channel: 'DW Classical Music', len: '1시간 5분' },
       { id: 'cg0M4LzEITQ', title: '쇼스타코비치 교향곡 5번 전곡 · 데이비드 아프캄 · hr-Sinfonieorchester (2017)', channel: 'hr-Sinfonieorchester', len: '55분' },
-      { id: 'YfZ3PGLD2YA', title: '쇼스타코비치 교향곡 9번 전곡 · 니콜라스 콜런 · hr-Sinfonieorchester (2020)', channel: 'hr-Sinfonieorchester', len: '31분' }
+      { id: 'YfZ3PGLD2YA', title: '쇼스타코비치 교향곡 9번 전곡 · 니콜라스 콜런 · hr-Sinfonieorchester (2020)', channel: 'hr-Sinfonieorchester', len: '31분' },
+      { id: 'HC49wsny2SE', title: '브루크너 교향곡 6번 전곡 · 켄트 나가노 · SWR 교향악단 (2019)', channel: 'ARD Klassik', len: '57분' }
     ],
     links: [
       { label: '잘츠부르크 페스티벌', url: 'https://www.salzburgerfestspiele.at/' },
