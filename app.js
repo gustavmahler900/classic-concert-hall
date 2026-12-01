@@ -44,9 +44,9 @@ var HALLS = [
     videos: [
       { id: 'LrHdgQmFmk4', title: '말러 교향곡 9번 전곡 · 알랭 알티노글루 · hr-Sinfonieorchester (2026)', channel: 'hr-Sinfonieorchester', len: '1시간 27분' },
       { id: '25tSq_dYL3c', title: '말러 교향곡 6번 ‘비극적’ 전곡 · 안드레스 오로스코-에스트라다 · hr-Sinfonieorchester (2018)', channel: 'hr-Sinfonieorchester', len: '1시간 32분' },
-      { id: '2GB4sExzPyc', title: '말러 교향곡 4번 전곡 · 코르넬리우스 마이스터 · 도이체 심포니 오케스트러 베를린 (2026)', channel: 'DW Classical Music', len: '55분' },
+      { id: '2GB4sExzPyc', title: '말러 교향곡 4번 전곡 · 코르넬리우스 마이스터 · 도이체 심포니 오케스트라 베를린 (2026)', channel: 'DW Classical Music', len: '55분' },
       { id: 'txkonqKPZpQ', title: '말러 교향곡 1번 ‘거인’ 전곡 · 알랭 알티노글루 · hr-Sinfonieorchester (2022)', channel: 'hr-Sinfonieorchester', len: '57분' },
-      { id: 'rod4PscIhp8', title: '브루크너 교향곡 2번 전곡 · 크리스토프 에셴바흐 · 콘체르트하우저 오케스트러 베를린 (2023, 베를린 콘체르트하우스)', channel: 'Konzerthaus Berlin', len: '1시간 1분' },
+      { id: 'rod4PscIhp8', title: '브루크너 교향곡 2번 전곡 · 크리스토프 에셴바흐 · 콘체르트하우저 오케스트라 베를린 (2023, 베를린 콘체르트하우스)', channel: 'Konzerthaus Berlin', len: '1시간 1분' },
       { id: 'rDN2HZQlIP8', title: '쇼스타코비치 교향곡 11번 ‘1905년’ 전곡 · 알랭 알티노글루 · hr-Sinfonieorchester (2026)', channel: 'hr-Sinfonieorchester', len: '1시간 5분' },
       { id: '4Ney_ofUv2o', title: '쇼스타코비치 교향곡 10번 전곡 · 크리스티안 머첼라루 · WDR 교향악단 (2025)', channel: 'ARD Klassik', len: '54분' },
       { id: 'i4P6F9-4uq8', title: '바흐 골드베르크 변주곡 BWV 988 전곡 · 예브게니 코롤료프 (2008 라이프치히 바흐 축제)', channel: 'DW Classical Music', len: '1시간 25분' }
@@ -91,9 +91,9 @@ var HALLS = [
     ],
     videos: [
       { id: 'e34QpbAPgi8', title: '말러 교향곡 2번 ‘부활’ 전곡 · 사이먼 래틀 · 바이에른 방송교향악단 (2026)', channel: 'ARD Klassik', len: '1시간 22분' },
-      { id: 'p8aBBXMGf84', title: '브루크너 교향곡 8번 전곡 · 앨런 길버트 · NDR 엘프필하모니 오케스트러 (2025)', channel: 'ARD Klassik', len: '1시간 25분' },
-      { id: 'MqgXUEFqBN4', title: '브루크너 교향곡 9번 전곡 · 만프레트 호네크 · NDR 엘프필하모니 오케스트러 (2024)', channel: 'ARD Klassik', len: '1시간 5분' },
-      { id: 'sh1cEvjC7U4', title: '브루크너 교향곡 7번 전곡 · 크리스토프 에셴바흐 · NDR 엘프필하모니 오케스트러 (2025)', channel: 'ARD Klassik', len: '1시간 15분' },
+      { id: 'p8aBBXMGf84', title: '브루크너 교향곡 8번 전곡 · 앨런 길버트 · NDR 엘프필하모니 오케스트라 (2025)', channel: 'ARD Klassik', len: '1시간 25분' },
+      { id: 'MqgXUEFqBN4', title: '브루크너 교향곡 9번 전곡 · 만프레트 호네크 · NDR 엘프필하모니 오케스트라 (2024)', channel: 'ARD Klassik', len: '1시간 5분' },
+      { id: 'sh1cEvjC7U4', title: '브루크너 교향곡 7번 전곡 · 크리스토프 에셴바흐 · NDR 엘프필하모니 오케스트라 (2025)', channel: 'ARD Klassik', len: '1시간 15분' },
       { id: 'UReOgnWLa4o', title: '브루크너 교향곡 4번 ‘낭만적’ 전곡 · 베르나르트 하이팅크 · 런던 심포니 오케스트라 (2026)', channel: 'DW Classical Music', len: '1시간 13분' },
       { id: 'IxUIf0gLkBg', title: '브루크너 교향곡 5번 전곡 · 크리스티안 틸레만 · 바이에른 방송교향악단 (뮌헨 헤르쿨레스잘)', channel: 'ARD Klassik', len: '1시간 21분' },
       { id: 'XBdL9HZjl6U', title: '바흐 브란덴부르크 협주곡 1~6번 전곡 · 만토바 음악원 실내악 오케스트라', channel: 'HALIDONMUSIC', len: '1시간 34분' },
