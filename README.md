@@ -83,7 +83,7 @@
 | --- | --- | --- |
 | 전곡 길이 | YouTube IFrame API `getDuration()`으로 실제 재생 길이 추출 | ✅ 44개 모두 교향곡·오페라 전편 길이(31분~2시간 58분) |
 | 임베드 재생 | `youtube-nocookie` 플레이어를 실제 페이지에 만들어 `onReady`·`playVideo()`·`getPlayerState()` 확인 | ✅ 44개 모두 재생 상태 도달, `onError`(101·150) 0건 |
-| 배포본 재확인 | 라이브 페이지에서 6개 홀 목록·무대 iframe 직접 재생 | ✅ 홀별 8·8·6·5·8·7개 표시, 6개 홀 모두 영상 프레임 재생 ([20](verify/20-videos-berlin-mahler9.png) · [21](verify/21-videos-vienna-heifetz.png) · [22](verify/22-videos-bayreuth-tannhauser.png) · [23](verify/23-videos-suntory-list.png) · [24](verify/24-videos-paris-mahler5.png) · [25](verify/25-videos-salzburg-mahler2.png)) |
+| 배포본 재확인 | 라이브 페이지에서 6개 홀 목록·무대 iframe 직접 재생 | ✅ 홀별 8·8·6·5·9·8개 표시, 6개 홀 모두 영상 프레임 재생 ([20](verify/20-videos-berlin-mahler9.png) · [21](verify/21-videos-vienna-heifetz.png) · [22](verify/22-videos-bayreuth-tannhauser.png) · [23](verify/23-videos-suntory-list.png) · [24](verify/24-videos-paris-mahler5.png) · [25](verify/25-videos-salzburg-mahler2.png) · [26](verify/26-videos-paris-bruckner3.png)) |
 | 저작권 차단 필터 | 후보 60여개 중 임베드 차단(Brilliant Classics의 벨더 브란덴부르크 등)·단악장·트레일러 확인 후 제외 | ✅ 차단 영상은 목록에 넣지 않음(브란덴부르크는 임베드되는 수행 버전으로 교체) |
 
 ## 3인칭 아바타 · 착석 (2026-11-30)
