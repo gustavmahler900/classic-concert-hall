@@ -1359,6 +1359,12 @@
     /* ---------- init ---------- */
     render();
     loadTotals();
+
+    // 공유·북마크용 딥링크: ?q=라모
+    try {
+      const preset = new URLSearchParams(location.search).get("q");
+      if (preset && preset.trim()) doSearch(preset);
+    } catch {}
   </script>
 </body>
 </html>
