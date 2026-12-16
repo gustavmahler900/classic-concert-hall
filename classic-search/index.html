@@ -109,11 +109,15 @@
 
     h1 {
       margin: 0;
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 700;
       letter-spacing: -0.035em;
       line-height: 1.2;
       word-break: keep-all;
+    }
+
+    @media (min-width: 420px) {
+      h1 { font-size: 30px; }
     }
 
     .fav-pill {
@@ -121,14 +125,14 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      margin-top: 4px;
+      margin-top: 5px;
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--ink-2);
       font-family: inherit;
       font-size: 12.5px;
       font-weight: 600;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
@@ -136,6 +140,11 @@
 
     .fav-pill .star { color: var(--star); font-size: 13px; }
     .fav-pill .fav-pill-count { font-variant-numeric: tabular-nums; }
+    .fav-pill .fav-pill-label { display: none; }
+
+    @media (min-width: 420px) {
+      .fav-pill .fav-pill-label { display: inline; }
+    }
 
     .lede {
       margin: 14px 0 0;
@@ -583,7 +592,7 @@
           <p class="eyebrow">나의 클래식 라이브러리</p>
           <h1>클래식 공연 검색</h1>
         </div>
-        <button type="button" class="fav-pill" id="favPill">
+        <button type="button" class="fav-pill" id="favPill" aria-label="즐겨찾기한 연주 보기" title="즐겨찾기한 연주 보기">
           <span class="star">★</span>
           <span class="fav-pill-label">즐겨찾기</span>
           <span class="fav-pill-count" id="favPillCount">0</span>
