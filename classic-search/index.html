@@ -1034,14 +1034,17 @@
           for (const name of lst) if (!who.includes(name)) who.push(name);
         }
         const isAlbum = t === "album";
+        const whoStr = who.slice(0, 3).join(", ") || h.subtitle_en || h.subtitle_de || "";
+        // 연주자 줄에 이미 나온 작곡가는 메타에서 한 번 더 반복하지 않는다
+        const metaComposers = composers.filter((c) => !whoStr.includes(c)).slice(0, 2).join(", ");
         items.push({
           id: `stage:${oid}`,
           source: "stage",
           media_type: isAlbum ? "audio" : "video",
           media_label: isAlbum ? "음반" : "공연 영상",
           title: h.title_en || h.title_de || "",
-          subtitle: who.slice(0, 3).join(", ") || h.subtitle_en || h.subtitle_de || "",
-          meta: [composers.slice(0, 2).join(", "), formatDuration(h.duration), h.label_en || ""]
+          subtitle: whoStr,
+          meta: [metaComposers, formatDuration(h.duration), h.label_en || ""]
             .filter(Boolean)
             .join(" · "),
           works: [],
