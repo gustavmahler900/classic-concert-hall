@@ -1,352 +1,402 @@
 <!DOCTYPE html>
-<html lang="ko" data-wide>
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>클래식 통합 검색</title>
+  <title>클래식 공연 검색 · 베를린필 × STAGE+</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="클래식 검색" />
+  <meta name="apple-mobile-web-app-title" content="클래식 공연 검색" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-  <meta name="description" content="베를린 필하모닉 디지털 콘서트홀과 STAGE+ 통합 검색" />
+  <meta name="description" content="베를린 필하모닉 디지털 콘서트홀과 STAGE+ 공연·음반 통합 검색" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%BB%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #ffffff;
-      --bg-secondary: #f5f5f7;
+      --group: #f5f5f7;
       --surface: #ffffff;
-      --surface-elevated: #f5f5f7;
       --ink: #1d1d1f;
-      --ink-secondary: #6e6e73;
-      --ink-tertiary: #86868b;
+      --ink-2: #6e6e73;
+      --ink-3: #86868b;
       --line: rgba(0, 0, 0, 0.08);
+      --line-soft: rgba(0, 0, 0, 0.05);
       --blue: #007aff;
-      --blue-soft: rgba(0, 122, 255, 0.1);
-      --dch-dot: #eab308;
+      --blue-soft: #eff6ff;
+      --blue-soft-2: rgba(0, 122, 255, 0.1);
       --dch-bg: #fef9c3;
       --dch-ink: #854d0e;
       --stage-bg: #1d1d1f;
       --stage-ink: #ffd60a;
-      --shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+      --star: #ff9f0a;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #000000;
-        --bg-secondary: #1c1c1e;
+        --group: #1c1c1e;
         --surface: #1c1c1e;
-        --surface-elevated: #2c2c2e;
         --ink: #f5f5f7;
-        --ink-secondary: #a1a1a6;
-        --ink-tertiary: #8e8e93;
+        --ink-2: #a1a1a6;
+        --ink-3: #8e8e93;
         --line: rgba(255, 255, 255, 0.1);
+        --line-soft: rgba(255, 255, 255, 0.06);
         --blue: #0a84ff;
-        --blue-soft: rgba(10, 132, 255, 0.18);
-        --dch-dot: #ffd60a;
+        --blue-soft: rgba(10, 132, 255, 0.16);
+        --blue-soft-2: rgba(10, 132, 255, 0.2);
         --dch-bg: rgba(255, 214, 10, 0.15);
         --dch-ink: #ffd60a;
         --stage-bg: #2c2c2e;
-        --stage-ink: #ffd60a;
-        --shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+        --star: #ffd60a;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
       }
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
       padding: 0;
       background: var(--bg);
       color: var(--ink);
-      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       line-height: 1.45;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
     .wrap {
-      max-width: 960px;
+      max-width: 720px;
       margin: 0 auto;
-      padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 76px);
+      padding: calc(env(safe-area-inset-top, 0px) + 22px) 20px calc(env(safe-area-inset-bottom, 0px) + 40px);
     }
 
-    header {
+    .eyebrow {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      letter-spacing: -0.01em;
+    }
+
+    /* ---------- Hero ---------- */
+    .hero { margin-bottom: 20px; }
+
+    .hero-row {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 12px;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .hero-icon {
+      flex: 0 0 auto;
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+    }
+
+    .hero-icon svg { width: 26px; height: 26px; }
+
+    .hero-text { min-width: 0; flex: 1; }
+
+    .hero-text .eyebrow { margin-bottom: 2px; font-size: 13.5px; }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.2;
+      word-break: keep-all;
+    }
+
+    .fav-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .fav-pill .star { color: var(--star); font-size: 13px; }
+    .fav-pill .fav-pill-count { font-variant-numeric: tabular-nums; }
+
+    .lede {
+      margin: 14px 0 0;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+    }
+
+    /* ---------- Search panel ---------- */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+    }
+
+    .search-panel {
+      background: var(--group);
+      border: 1px solid var(--line-soft);
+      border-radius: 20px;
+      padding: 16px 14px 14px;
       margin-bottom: 14px;
     }
 
-    h1 {
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin: 0;
+    .field-label {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin: 2px 2px 10px;
     }
 
-    .subtitle {
-      font-size: 12.5px;
-      color: var(--ink-secondary);
-      margin: 2px 0 0;
-    }
-
-    /* Apple-style Search Bar */
-    .search-sticky {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--bg);
-      padding: 6px 0 10px;
-    }
-
-    .search-form {
+    .search-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      background: var(--bg-secondary);
-      border-radius: 12px;
-      padding: 7px 8px 7px 12px;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      border-radius: 14px;
+      padding: 5px 5px 5px 15px;
+      box-shadow: var(--shadow);
     }
 
-    .search-icon {
-      width: 17px;
-      height: 17px;
-      color: var(--ink-tertiary);
-      flex-shrink: 0;
-    }
-
-    .search-input {
+    .search-row input {
       flex: 1;
       min-width: 0;
       border: 0;
       background: transparent;
       color: var(--ink);
-      font-size: 16px;
       font-family: inherit;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      padding: 9px 0;
       outline: none;
-      padding: 3px 0;
+      appearance: none;
+      -webkit-appearance: none;
     }
 
-    .search-input::placeholder {
-      color: var(--ink-tertiary);
-    }
-
-    .clear-btn {
-      border: 0;
-      background: var(--ink-tertiary);
-      color: var(--bg);
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      padding: 0;
-    }
-
-    .clear-btn.show {
-      display: inline-flex;
-    }
+    .search-row input::placeholder { color: #a1a1a6; }
+    .search-row input::-webkit-search-cancel-button { -webkit-appearance: none; }
 
     .search-btn {
+      flex: 0 0 auto;
       border: 0;
       background: var(--blue);
-      color: #ffffff;
+      color: #fff;
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 15px;
       font-weight: 600;
-      padding: 7px 14px;
-      border-radius: 9px;
+      letter-spacing: -0.01em;
+      padding: 11px 18px;
+      border-radius: 10px;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    .search-btn:disabled {
-      opacity: 0.55;
-    }
+    .search-btn:disabled { opacity: 0.55; }
 
-    .loading-bar {
-      height: 2px;
-      width: 100%;
-      background: transparent;
-      overflow: hidden;
-      margin-top: 6px;
-      border-radius: 2px;
-    }
-
-    .loading-bar.active {
-      background: var(--bg-secondary);
-    }
-
-    .loading-bar.active::after {
-      content: "";
-      display: block;
-      width: 36%;
-      height: 100%;
-      background: var(--blue);
-      animation: slide 0.9s infinite ease-in-out;
-    }
-
-    @keyframes slide {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(300%); }
-    }
-
-    .chips-row {
+    .quick-chips {
       display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 8px 0 2px;
-      scrollbar-width: none;
-      min-width: 0;
-    }
-
-    .chips-row::-webkit-scrollbar {
-      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
     }
 
     .chip {
       border: 0;
-      background: var(--bg-secondary);
-      color: var(--ink-secondary);
+      background: var(--surface);
+      color: var(--blue);
       font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 500;
-      padding: 6px 12px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      padding: 10px 18px;
       border-radius: 999px;
       cursor: pointer;
+      box-shadow: var(--shadow);
       white-space: nowrap;
-      flex-shrink: 0;
     }
 
-    .chip.active {
-      background: var(--ink);
-      color: var(--bg);
-      font-weight: 600;
+    .chip:active { transform: scale(0.97); }
+
+    .chip.is-active {
+      background: var(--blue-soft-2);
+      box-shadow: none;
     }
 
-    /* Dashboard Summary Tiles */
-    .dash-stats {
+    /* ---------- Stats ---------- */
+    .stat-row {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin: 6px 0 14px;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
-    .stat-tile {
-      background: var(--bg-secondary);
-      border: 1.5px solid transparent;
-      border-radius: 14px;
-      padding: 11px 12px;
-      text-align: left;
-      cursor: pointer;
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 15px 15px 16px;
       font-family: inherit;
       color: var(--ink);
+      text-align: left;
       min-width: 0;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .stat-tile.active {
-      background: var(--surface);
+    .stat-card.is-clickable { cursor: pointer; }
+
+    .stat-card.is-clickable:hover { border-color: rgba(0, 122, 255, 0.35); }
+
+    .stat-card.is-active {
       border-color: var(--blue);
-      box-shadow: var(--shadow);
+      box-shadow: 0 0 0 3px var(--blue-soft-2);
     }
 
-    .stat-label {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--ink-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .stat-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+      letter-spacing: -0.01em;
+    }
+
+    .stat-card[data-platform="stage"] .stat-name {
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.01em;
     }
 
     .stat-num {
-      font-family: "JetBrains Mono", -apple-system, sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+      margin: 4px 0 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-desc {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+    }
+
+    /* ---------- Results ---------- */
+    .results { margin-bottom: 14px; scroll-margin-top: 12px; }
+
+    .results-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 2px 10px;
+    }
+
+    .results-head h2 {
+      margin: 2px 0 0;
       font-size: 21px;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-top: 2px;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      word-break: keep-all;
     }
 
-    /* Segmented Filter */
-    .seg-bar {
+    .collapse-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      margin-bottom: 2px;
+    }
+
+    .filter-block {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
-    .seg-group {
-      display: inline-flex;
-      background: var(--bg-secondary);
+    .seg {
+      display: flex;
+      gap: 3px;
+      background: var(--group);
+      border-radius: 12px;
       padding: 3px;
-      border-radius: 10px;
-      gap: 2px;
-      max-width: 100%;
       overflow-x: auto;
       scrollbar-width: none;
     }
 
-    .seg-group::-webkit-scrollbar {
-      display: none;
-    }
+    .seg::-webkit-scrollbar { display: none; }
 
-    .seg-btn {
+    .seg button {
+      flex: 1 0 auto;
       border: 0;
       background: transparent;
-      color: var(--ink-secondary);
+      color: var(--ink-2);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 8px;
+      letter-spacing: -0.01em;
+      padding: 8px 12px;
+      border-radius: 9px;
       cursor: pointer;
       white-space: nowrap;
-      flex-shrink: 0;
     }
 
-    .seg-btn.active {
+    .seg button.is-active {
       background: var(--surface);
       color: var(--ink);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.09);
     }
 
     .status-note {
       font-size: 12px;
-      color: var(--ink-tertiary);
+      color: var(--ink-3);
+      margin: 0 2px 12px;
+      letter-spacing: -0.005em;
     }
 
-    /* Dashboard Result Cards */
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 11px; }
 
-    @media (min-width: 680px) {
-      .grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+    @media (min-width: 620px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 15px;
-      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       gap: 7px;
@@ -355,183 +405,259 @@
 
     .card-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
     }
 
-    .badges {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
     .badge {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: -0.005em;
       padding: 3px 8px;
       border-radius: 6px;
     }
 
-    .badge-dch {
-      background: var(--dch-bg);
-      color: var(--dch-ink);
-    }
-
-    .badge-stage {
-      background: var(--stage-bg);
-      color: var(--stage-ink);
-    }
-
-    .badge-media {
-      background: var(--bg-secondary);
-      color: var(--ink-secondary);
-    }
+    .badge-dch { background: var(--dch-bg); color: var(--dch-ink); }
+    .badge-stage { background: var(--stage-bg); color: var(--stage-ink); }
+    .badge-media { background: var(--group); color: var(--ink-2); font-weight: 600; }
 
     .fav-btn {
       border: 0;
       background: transparent;
-      color: var(--ink-tertiary);
-      font-size: 19px;
+      color: var(--ink-3);
+      font-size: 18px;
       line-height: 1;
-      padding: 2px 4px;
+      padding: 3px 5px;
       cursor: pointer;
-      flex-shrink: 0;
+      flex: 0 0 auto;
     }
 
-    .fav-btn.saved {
-      color: #ff9f0a;
-    }
+    .fav-btn.saved { color: var(--star); }
 
     .card-title {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      line-height: 1.38;
       margin: 2px 0 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.4;
       word-break: keep-all;
     }
 
     .card-sub {
-      font-size: 13.5px;
-      color: var(--ink-secondary);
       margin: 0;
+      font-size: 13px;
+      color: var(--ink-2);
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
 
-    .card-meta {
-      font-size: 12px;
-      color: var(--ink-tertiary);
-      font-variant-numeric: tabular-nums;
-    }
+    .card-meta { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
     .works {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       padding: 8px 10px;
-      background: var(--bg-secondary);
+      background: var(--group);
       border-radius: 10px;
       font-size: 12px;
-      color: var(--ink-secondary);
+      color: var(--ink-2);
     }
 
-    .work-line {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .work-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .card-actions {
-      margin-top: auto;
-      padding-top: 6px;
-    }
+    .card-actions { margin-top: auto; padding-top: 6px; }
 
     .play-link {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
       text-decoration: none;
       font-size: 13.5px;
       font-weight: 600;
-      background: var(--blue-soft);
+      letter-spacing: -0.01em;
+      background: var(--blue-soft-2);
       color: var(--blue);
     }
 
     .empty {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 44px 16px;
-      color: var(--ink-secondary);
-      background: var(--bg-secondary);
-      border-radius: 16px;
+      padding: 34px 18px;
+      background: var(--group);
+      border-radius: 18px;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    /* ---------- Composer browse ---------- */
+    .browse { padding: 19px 18px 21px; }
+
+    .browse h2 {
+      margin: 2px 0 4px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.25;
+    }
+
+    .era-label {
+      margin: 17px 0 10px;
       font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-3);
+      letter-spacing: -0.015em;
+    }
+
+    .era-chips { display: flex; flex-wrap: wrap; gap: 9px; }
+
+    .chip-composer {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      padding: 11px 17px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .chip-composer:active { background: var(--group); transform: scale(0.97); }
+    .chip-composer.is-active { border-color: var(--blue); color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft-2); }
+
+    /* ---------- Footer ---------- */
+    footer {
+      margin-top: 22px;
+      padding: 0 2px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink-3);
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+    }
+
+    footer a {
+      color: var(--blue);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .is-hidden { display: none !important; }
+
+    @media (max-width: 370px) {
+      h1 { font-size: 26px; }
+      .hero-icon { width: 42px; height: 42px; border-radius: 13px; }
+      .hero-icon svg { width: 22px; height: 22px; }
+      .fav-pill .fav-pill-label { display: none; }
+      .stat-num { font-size: 28px; }
+      .chip-composer { font-size: 14px; padding: 10px 14px; }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <div>
-        <h1>클래식 검색</h1>
-        <p class="subtitle">디지털 콘서트홀 · STAGE+ 통합 대시보드</p>
+    <header class="hero">
+      <div class="hero-row">
+        <span class="hero-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 17.5V5.4l9.5-1.9v11.6" />
+            <circle cx="6.6" cy="17.8" r="2.6" />
+            <circle cx="16.1" cy="15.6" r="2.6" />
+          </svg>
+        </span>
+        <div class="hero-text">
+          <p class="eyebrow">나의 클래식 라이브러리</p>
+          <h1>클래식 공연 검색</h1>
+        </div>
+        <button type="button" class="fav-pill" id="favPill">
+          <span class="star">★</span>
+          <span class="fav-pill-label">즐겨찾기</span>
+          <span class="fav-pill-count" id="favPillCount">0</span>
+        </button>
       </div>
+      <p class="lede">같은 곡, 다른 연주. 베를린필과 STAGE+를 한곳에서 찾아보세요.</p>
     </header>
 
-    <div class="search-sticky">
-      <form class="search-form" id="searchForm">
-        <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="9" cy="9" r="6.5" />
-          <path d="M14 14L18 18" stroke-linecap="round" />
-        </svg>
+    <section class="search-panel" aria-label="검색">
+      <label class="field-label" for="queryInput">작곡가 · 작품 · 지휘자</label>
+      <form class="search-row" id="searchForm" autocomplete="off">
         <input
           type="search"
           id="queryInput"
-          class="search-input"
-          placeholder="말러, 바흐, 아바도, 페트렌코"
+          placeholder="예: 아바도 말러 9번, 바흐, Rameau"
           autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
         />
-        <button type="button" id="clearBtn" class="clear-btn" aria-label="지우기">×</button>
-        <button type="submit" id="searchBtn" class="search-btn">검색</button>
+        <button type="submit" class="search-btn" id="searchBtn">검색</button>
       </form>
-      <div class="loading-bar" id="loadingBar"></div>
-      <div class="chips-row" id="quickChips"></div>
-    </div>
+      <div class="quick-chips" id="quickChips"></div>
+    </section>
 
-    <div class="dash-stats" id="dashStats">
-      <button type="button" class="stat-tile active" data-filter="all">
-        <div class="stat-label">전체 결과</div>
-        <div class="stat-num" id="numAll">0</div>
+    <section class="stat-row" aria-label="색인 규모">
+      <button type="button" class="stat-card" data-platform="dch">
+        <span class="stat-name">디지털 콘서트홀</span>
+        <span class="stat-num" id="numDch">—</span>
+        <span class="stat-desc" id="descDch">등록된 공연 링크</span>
       </button>
-      <button type="button" class="stat-tile" data-filter="dch">
-        <div class="stat-label">디지털 콘서트홀</div>
-        <div class="stat-num" id="numDch">0</div>
+      <button type="button" class="stat-card" data-platform="stage">
+        <span class="stat-name">STAGE+</span>
+        <span class="stat-num" id="numStage">—</span>
+        <span class="stat-desc" id="descStage">등록된 공연·음반 링크</span>
       </button>
-      <button type="button" class="stat-tile" data-filter="stage">
-        <div class="stat-label">STAGE+</div>
-        <div class="stat-num" id="numStage">0</div>
-      </button>
-    </div>
+    </section>
 
-    <div class="seg-bar">
-      <div class="seg-group" id="segGroup">
-        <button type="button" class="seg-btn active" data-sub="all">모두</button>
-        <button type="button" class="seg-btn" data-sub="video">공연 영상</button>
-        <button type="button" class="seg-btn" data-sub="audio">음반</button>
-        <button type="button" class="seg-btn" data-sub="fav">★ 즐겨찾기 <span id="cntFav">0</span></button>
+    <section class="results is-hidden" id="resultsSection" aria-live="polite">
+      <div class="results-head">
+        <div>
+          <p class="eyebrow" id="resultsEyebrow">검색 결과</p>
+          <h2 id="resultsTitle">검색 결과</h2>
+        </div>
+        <button type="button" class="collapse-btn" id="collapseBtn">접기</button>
       </div>
-      <div class="status-note" id="statusNote"></div>
-    </div>
+      <div class="filter-block">
+        <div class="seg" id="platformSeg">
+          <button type="button" data-platform="all" class="is-active">모두</button>
+          <button type="button" data-platform="dch">디지털 콘서트홀</button>
+          <button type="button" data-platform="stage">STAGE+</button>
+        </div>
+        <div class="seg" id="mediaSeg">
+          <button type="button" data-media="all" class="is-active">전체</button>
+          <button type="button" data-media="video">공연 영상</button>
+          <button type="button" data-media="audio">음반</button>
+          <button type="button" data-media="fav">★ 즐겨찾기</button>
+        </div>
+      </div>
+      <p class="status-note" id="statusNote"></p>
+      <div class="grid" id="resultsGrid"></div>
+    </section>
 
-    <div class="grid" id="resultsGrid"></div>
+    <section class="panel browse" id="browseCard">
+      <p class="eyebrow">작곡가 둘러보기</p>
+      <h2>무엇을 들을까요?</h2>
+      <div id="composerGroups"></div>
+    </section>
+
+    <footer>
+      공개 공연 페이지를 모은 검색용 색인입니다. 서비스의 전체 목록과 실시간 연동되지는 않습니다. 재생은 공식 페이지에서 각자의 구독으로 이용하세요.
+      <a href="https://www.digitalconcerthall.com/ko/home" target="_blank" rel="noopener noreferrer">베를린필 아카이브</a> ·
+      <a href="https://www.stage-plus.com/composers" target="_blank" rel="noopener noreferrer">STAGE+ 작곡가 목록</a>
+    </footer>
   </div>
 
   <script>
@@ -545,38 +671,74 @@
       apiKey: "4576ee25055fed6b887d418c8c7bf0ec",
       index: "dg_stage_plus_stage",
     };
+    const STAGE_TYPES = ["type:vod_concert", "type:video", "type:album"];
 
     const KO_EN_MAP = {
-      "말러": "Mahler",
+      // 르네상스·바로크
+      "팔레스트리나": "Palestrina",
+      "탈리스": "Tallis",
+      "버드": "Byrd",
+      "제수알도": "Gesualdo",
+      "몬테베르디": "Monteverdi",
+      "쉬츠": "Schütz",
+      "륄리": "Lully",
+      "퍼셀": "Purcell",
+      "코렐리": "Corelli",
+      "쿠프랑": "Couperin",
+      "비발디": "Vivaldi",
+      "텔레만": "Telemann",
+      "헨델": "Handel",
       "바흐": "Bach",
-      "베토벤": "Beethoven",
+      "라모": "Rameau",
+      // 고전
+      "하이든": "Haydn",
       "모차르트": "Mozart",
-      "브람스": "Brahms",
-      "브루크너": "Bruckner",
-      "쇼스타코비치": "Shostakovich",
-      "차이콥스키": "Tchaikovsky",
+      "베토벤": "Beethoven",
+      "글루크": "Gluck",
+      "살리에리": "Salieri",
+      "케루비니": "Cherubini",
+      // 낭만
       "슈베르트": "Schubert",
+      "멘델스존": "Mendelssohn",
       "슈만": "Schumann",
-      "드보르작": "Dvorak",
-      "드보르자크": "Dvorak",
-      "라흐마니노프": "Rachmaninoff",
-      "바그너": "Wagner",
-      "리하르트 슈트라우스": "Richard Strauss",
-      "슈트라우스": "Strauss",
-      "베를리오즈": "Berlioz",
-      "드뷔시": "Debussy",
-      "라벨": "Ravel",
-      "시벨리우스": "Sibelius",
-      "프로코피예프": "Prokofiev",
-      "스트라빈스키": "Stravinsky",
       "쇼팽": "Chopin",
       "리스트": "Liszt",
-      "하이든": "Haydn",
-      "헨델": "Handel",
-      "멘델스존": "Mendelssohn",
-      "비발디": "Vivaldi",
-      "푸치니": "Puccini",
+      "브람스": "Brahms",
+      "바그너": "Wagner",
       "베르디": "Verdi",
+      "브루크너": "Bruckner",
+      "차이콥스키": "Tchaikovsky",
+      "드보르작": "Dvorak",
+      "드보르자크": "Dvorak",
+      "그리그": "Grieg",
+      "말러": "Mahler",
+      "푸치니": "Puccini",
+      "리하르트 슈트라우스": "Richard Strauss",
+      "요한 슈트라우스": "Johann Strauss",
+      "슈트라우스": "Strauss",
+      "라흐마니노프": "Rachmaninoff",
+      "엘가": "Elgar",
+      // 20세기 이후
+      "드뷔시": "Debussy",
+      "라벨": "Ravel",
+      "포레": "Fauré",
+      "시벨리우스": "Sibelius",
+      "스트라빈스키": "Stravinsky",
+      "쇼스타코비치": "Shostakovich",
+      "프로코피예프": "Prokofiev",
+      "바르톡": "Bartók",
+      "쇤베르크": "Schoenberg",
+      "베르크": "Berg",
+      "브리튼": "Britten",
+      "메시앙": "Messiaen",
+      "불레즈": "Boulez",
+      "윤이상": "Isang Yun",
+      "리게티": "Ligeti",
+      "필립 글래스": "Philip Glass",
+      "다케미쓰": "Takemitsu",
+      "존 애덤스": "John Adams",
+      // 지휘자·연주자·기타
+      "베를리오즈": "Berlioz",
       "아바도": "Abbado",
       "클라우디오 아바도": "Claudio Abbado",
       "페트렌코": "Petrenko",
@@ -586,7 +748,6 @@
       "카라얀": "Karajan",
       "번스타인": "Bernstein",
       "푸르트벵글러": "Furtwangler",
-      "불레즈": "Boulez",
       "하이팅크": "Haitink",
       "얀손스": "Jansons",
       "두다멜": "Dudamel",
@@ -624,32 +785,78 @@
       "빈 필": "Wiener Philharmoniker",
     };
 
-    const PRESETS = ["말러", "바흐", "브루크너", "아바도", "페트렌코", "쇼스타코비치", "조성진"];
+    const QUICK_CHIPS = ["말러", "바흐", "라모", "퍼셀", "헨델", "아바도 말러 9번"];
+
+    const COMPOSER_GROUPS = [
+      {
+        era: "르네상스·바로크",
+        names: ["팔레스트리나", "탈리스", "버드", "제수알도", "몬테베르디", "쉬츠", "륄리", "퍼셀", "코렐리", "쿠프랑", "비발디", "텔레만", "헨델", "바흐", "라모"],
+      },
+      {
+        era: "고전",
+        names: ["하이든", "모차르트", "베토벤", "글루크", "살리에리", "케루비니"],
+      },
+      {
+        era: "낭만",
+        names: ["슈베르트", "멘델스존", "슈만", "쇼팽", "리스트", "브람스", "바그너", "베르디", "브루크너", "차이콥스키", "드보르자크", "그리그", "말러", "푸치니", "리하르트 슈트라우스", "요한 슈트라우스", "라흐마니노프", "엘가"],
+      },
+      {
+        era: "20세기 이후",
+        names: ["드뷔시", "라벨", "포레", "시벨리우스", "스트라빈스키", "쇼스타코비치", "프로코피예프", "바르톡", "쇤베르크", "베르크", "브리튼", "메시앙", "불레즈", "윤이상", "리게티", "필립 글래스", "다케미쓰", "존 애덤스"],
+      },
+    ];
+
     const FAV_PREFIX = "fav:";
-    const RECENT_KEY = "recent_queries";
     const REQUEST_TIMEOUT_MS = 9000;
 
-    let state = {
-      query: "말러",
-      en_query: "Mahler",
+    const state = {
+      mode: "idle",          // idle | search | fav
+      query: "",
+      enQuery: "",
       items: [],
-      filter: "all",
-      sub: "all",
+      counts: { dch: null, stage: null },   // 현재 검색 기준 건수
+      totals: { dch: null, stage: null },   // 색인 전체 건수
+      platform: "all",       // all | dch | stage
+      media: "all",          // all | video | audio | fav
       loading: false,
       errors: [],
+      resultsOpen: false,
     };
     let searchSeq = 0;
 
     const $form = document.getElementById("searchForm");
     const $input = document.getElementById("queryInput");
-    const $clear = document.getElementById("clearBtn");
     const $btn = document.getElementById("searchBtn");
-    const $bar = document.getElementById("loadingBar");
-    const $chips = document.getElementById("quickChips");
-    const $stats = document.getElementById("dashStats");
-    const $seg = document.getElementById("segGroup");
-    const $grid = document.getElementById("resultsGrid");
+    const $quick = document.getElementById("quickChips");
+    const $composerGroups = document.getElementById("composerGroups");
+    const $numDch = document.getElementById("numDch");
+    const $numStage = document.getElementById("numStage");
+    const $descDch = document.getElementById("descDch");
+    const $descStage = document.getElementById("descStage");
+    const $results = document.getElementById("resultsSection");
+    const $resultsTitle = document.getElementById("resultsTitle");
+    const $resultsEyebrow = document.getElementById("resultsEyebrow");
+    const $platformSeg = document.getElementById("platformSeg");
+    const $mediaSeg = document.getElementById("mediaSeg");
     const $note = document.getElementById("statusNote");
+    const $grid = document.getElementById("resultsGrid");
+    const $favPillCount = document.getElementById("favPillCount");
+    const $statCards = document.querySelectorAll(".stat-card");
+
+    /* ---------- helpers ---------- */
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(n) {
+      const v = Number(n);
+      if (!Number.isFinite(v)) return "—";
+      return v.toLocaleString("ko-KR");
+    }
 
     function translateKoQuery(q) {
       let out = String(q || "").trim();
@@ -658,7 +865,7 @@
         if (out.includes(ko)) out = out.split(ko).join(KO_EN_MAP[ko]);
       }
       out = out.replace(/(\d+)\s*번/g, "$1");
-      return out.trim();
+      return out.replace(/\s+/g, " ").trim();
     }
 
     function formatDuration(seconds) {
@@ -730,14 +937,42 @@
       }
     }
 
+    /* ---------- favorites ---------- */
+    function getFavs() {
+      const favs = {};
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(FAV_PREFIX)) {
+            try {
+              favs[k.slice(FAV_PREFIX.length)] = JSON.parse(localStorage.getItem(k));
+            } catch {}
+          }
+        }
+      } catch {}
+      return favs;
+    }
+
+    function toggleFav(item) {
+      const key = FAV_PREFIX + item.id;
+      try {
+        if (localStorage.getItem(key)) localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify(item));
+      } catch {}
+      render();
+    }
+
+    function favCount() {
+      return Object.keys(getFavs()).length;
+    }
+
+    /* ---------- queries ---------- */
     async function searchDch(query, limit = 20) {
       const data = await algoliaQuery(DCH, { query, hitsPerPage: limit });
       const items = [];
       for (const h of data.hits || []) {
         const cid = String(h.id || h.objectID || "").trim();
         if (!cid) continue;
-        const title = h.title || "";
-        const desc = h.short_description || "";
         const dateObj = h.date || {};
         const beginTs = dateObj.begin || dateObj.published;
         const endTs = dateObj.end;
@@ -745,8 +980,6 @@
         if (typeof beginTs === "number" && typeof endTs === "number" && endTs > beginTs) {
           dur = formatDuration(endTs - beginTs);
         }
-        const dateStr = formatDate(beginTs);
-
         const works = [];
         const embedded = h._embedded || {};
         for (const w of (embedded.work || []).slice(0, 4)) {
@@ -757,231 +990,195 @@
             else if (wTitle) works.push(wTitle);
           }
         }
-
         items.push({
           id: `dch:${cid}`,
           source: "dch",
           media_type: "video",
           media_label: "공연 영상",
-          title,
-          subtitle: desc,
-          meta: [dateStr, dur].filter(Boolean).join(" · "),
+          title: h.title || "",
+          subtitle: h.short_description || "",
+          meta: [formatDate(beginTs), dur].filter(Boolean).join(" · "),
           works,
           url: `https://www.digitalconcerthall.com/ko/concert/${cid}`,
         });
       }
-      return items;
+      return { items, nbHits: Number(data.nbHits) || 0 };
     }
 
     async function searchStagePlus(query, limit = 24) {
       const data = await algoliaQuery(STAGE, {
         query,
         hitsPerPage: limit,
-        facetFilters: [["type:vod_concert", "type:video", "type:album"]],
+        facetFilters: [STAGE_TYPES],
       });
       const items = [];
       for (const h of data.hits || []) {
         const oid = String(h.objectID || "").trim();
         const t = h.type || "";
         if (!oid || !["vod_concert", "video", "album"].includes(t)) continue;
-        const title = h.title_en || h.title_de || "";
-        const subtitle = h.subtitle_en || h.subtitle_de || "";
         const composers = parseJsonList(h.composers_en);
         const conductors = parseJsonList(h.conductors_en);
         const artists = parseJsonList(h.artists_en);
         const ensembles = parseJsonList(h.ensembles_en);
-
         const who = [];
         for (const lst of [conductors, ensembles, artists]) {
-          for (const name of lst) {
-            if (!who.includes(name)) who.push(name);
-          }
+          for (const name of lst) if (!who.includes(name)) who.push(name);
         }
-        const whoStr = who.slice(0, 3).join(", ");
-        const compStr = composers.slice(0, 2).join(", ");
-        const dur = formatDuration(h.duration);
-        const labelEn = h.label_en || "";
-
-        let url;
-        let mediaType;
-        let mediaLabel;
-        if (t === "album") {
-          url = `https://www.stage-plus.com/audio/${oid}`;
-          mediaType = "audio";
-          mediaLabel = "음반";
-        } else {
-          url = `https://www.stage-plus.com/video/${oid}`;
-          mediaType = "video";
-          mediaLabel = "공연 영상";
-        }
-
+        const isAlbum = t === "album";
         items.push({
           id: `stage:${oid}`,
           source: "stage",
-          media_type: mediaType,
-          media_label: mediaLabel,
-          title,
-          subtitle: whoStr || subtitle,
-          meta: [compStr, dur, labelEn].filter(Boolean).join(" · "),
+          media_type: isAlbum ? "audio" : "video",
+          media_label: isAlbum ? "음반" : "공연 영상",
+          title: h.title_en || h.title_de || "",
+          subtitle: who.slice(0, 3).join(", ") || h.subtitle_en || h.subtitle_de || "",
+          meta: [composers.slice(0, 2).join(", "), formatDuration(h.duration), h.label_en || ""]
+            .filter(Boolean)
+            .join(" · "),
           works: [],
-          url,
+          url: isAlbum
+            ? `https://www.stage-plus.com/audio/${oid}`
+            : `https://www.stage-plus.com/video/${oid}`,
         });
       }
-      return items;
+      return { items, nbHits: Number(data.nbHits) || 0 };
     }
 
-    async function runSearch(rawQuery) {
-      const q = String(rawQuery || "").trim() || "말러";
-      const enQ = translateKoQuery(q);
-
-      const [dchRes, stageRes] = await Promise.all([
-        searchDch(q, 20).catch((e) => ({ __error: `DCH ${e && e.message ? e.message : e}` })),
-        searchStagePlus(enQ, 24).catch((e) => ({ __error: `STAGE+ ${e && e.message ? e.message : e}` })),
+    async function loadTotals() {
+      const [dch, stage] = await Promise.all([
+        algoliaQuery(DCH, { query: "", hitsPerPage: 0 })
+          .then((r) => Number(r.nbHits))
+          .catch(() => null),
+        algoliaQuery(STAGE, { query: "", hitsPerPage: 0, facetFilters: [STAGE_TYPES] })
+          .then((r) => Number(r.nbHits))
+          .catch(() => null),
       ]);
-
-      const errors = [];
-      let dchItems = [];
-      let stageItems = [];
-      if (Array.isArray(dchRes)) dchItems = dchRes;
-      else if (dchRes && dchRes.__error) errors.push(dchRes.__error);
-      if (Array.isArray(stageRes)) stageItems = stageRes;
-      else if (stageRes && stageRes.__error) errors.push(stageRes.__error);
-
-      // Interleave DCH and STAGE+ so both appear cleanly at the top
-      const merged = [];
-      const maxLen = Math.max(dchItems.length, stageItems.length);
-      for (let i = 0; i < maxLen; i++) {
-        if (i < dchItems.length) merged.push(dchItems[i]);
-        if (i < stageItems.length) merged.push(stageItems[i]);
-      }
-
-      return {
-        query: q,
-        en_query: enQ,
-        items: merged,
-        errors,
-      };
+      state.totals = { dch: Number.isFinite(dch) ? dch : null, stage: Number.isFinite(stage) ? stage : null };
+      renderStats();
     }
 
-    function getFavs() {
-      const favs = {};
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith(FAV_PREFIX)) {
-          try {
-            favs[k.slice(FAV_PREFIX.length)] = JSON.parse(localStorage.getItem(k));
-          } catch {}
-        }
-      }
-      return favs;
+    /* ---------- rendering ---------- */
+    function renderQuickChips() {
+      $quick.innerHTML = QUICK_CHIPS.map(
+        (q) =>
+          `<button type="button" class="chip ${state.mode === "search" && state.query === q ? "is-active" : ""}" data-q="${esc(q)}">${esc(q)}</button>`
+      ).join("");
     }
 
-    function getRecents() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
-        return Array.isArray(arr) ? arr : [];
-      } catch {
-        return [];
-      }
+    function renderComposers() {
+      $composerGroups.innerHTML = COMPOSER_GROUPS.map((g) => {
+        const chips = g.names
+          .map(
+            (n) =>
+              `<button type="button" class="chip-composer ${state.mode === "search" && state.query === n ? "is-active" : ""}" data-q="${esc(n)}">${esc(n)}</button>`
+          )
+          .join("");
+        return `
+          <p class="era-label">${esc(g.era)}</p>
+          <div class="era-chips">${chips}</div>
+        `;
+      }).join("");
     }
 
-    function saveRecent(q) {
-      const clean = q.trim();
-      if (!clean) return;
-      const list = [clean, ...getRecents().filter((x) => x !== clean)].slice(0, 6);
-      try {
-        localStorage.setItem(RECENT_KEY, JSON.stringify(list));
-      } catch {}
-    }
+    function renderStats() {
+      const searching = state.mode === "search" && (state.counts.dch !== null || state.counts.stage !== null);
+      const dchVal = searching ? state.counts.dch : state.totals.dch;
+      const stageVal = searching ? state.counts.stage : state.totals.stage;
 
-    function toggleFav(item) {
-      const key = FAV_PREFIX + item.id;
-      try {
-        if (localStorage.getItem(key)) {
-          localStorage.removeItem(key);
-        } else {
-          localStorage.setItem(key, JSON.stringify(item));
-        }
-      } catch {}
-      render();
-    }
+      $numDch.textContent = dchVal === null || dchVal === undefined ? "—" : fmtNum(dchVal);
+      $numStage.textContent = stageVal === null || stageVal === undefined ? "—" : fmtNum(stageVal);
 
-    function esc(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function renderChips() {
-      const recents = getRecents();
-      const merged = [];
-      for (const q of [...recents, ...PRESETS]) {
-        if (!merged.includes(q)) merged.push(q);
-      }
-      $chips.innerHTML = merged
-        .slice(0, 10)
-        .map(
-          (q) =>
-            `<button type="button" class="chip ${q === state.query ? "active" : ""}" data-q="${esc(q)}">${esc(q)}</button>`
-        )
-        .join("");
-    }
-
-    function render() {
-      const favs = getFavs();
-      const favList = Object.values(favs);
-
-      const dchCount = state.items.filter((x) => x.source === "dch").length;
-      const stageCount = state.items.filter((x) => x.source === "stage").length;
-
-      document.getElementById("numAll").textContent = state.items.length;
-      document.getElementById("numDch").textContent = dchCount;
-      document.getElementById("numStage").textContent = stageCount;
-      document.getElementById("cntFav").textContent = favList.length;
-
-      document.querySelectorAll(".stat-tile").forEach((t) => {
-        t.classList.toggle("active", state.sub !== "fav" && t.dataset.filter === state.filter);
-      });
-      document.querySelectorAll(".seg-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.sub === state.sub);
-      });
-
-      renderChips();
-
-      let list = state.sub === "fav" ? favList : state.items;
-      if (state.sub !== "fav") {
-        if (state.filter === "dch") list = list.filter((x) => x.source === "dch");
-        else if (state.filter === "stage") list = list.filter((x) => x.source === "stage");
-        if (state.sub === "video") list = list.filter((x) => x.media_type === "video");
-        else if (state.sub === "audio") list = list.filter((x) => x.media_type === "audio");
-      }
-
-      if (state.sub === "fav") {
-        $note.textContent = `즐겨찾기 ${favList.length}건`;
-      } else if (state.en_query && state.en_query.toLowerCase() !== state.query.toLowerCase()) {
-        $note.textContent = `'${state.query}' · 영문 '${state.en_query}' 기준`;
+      if (searching) {
+        const label = state.query ? `‘${state.query}’ 검색 결과` : "검색 결과";
+        $descDch.textContent = label;
+        $descStage.textContent = label;
       } else {
-        $note.textContent = `'${state.query}' 검색 결과`;
+        $descDch.textContent = "등록된 공연 링크";
+        $descStage.textContent = "등록된 공연·음반 링크";
       }
-      if (state.errors && state.errors.length && state.sub !== "fav") {
-        $note.textContent += ` · 일부 소스 오류: ${state.errors.join(", ")}`;
+
+      $statCards.forEach((card) => {
+        card.classList.toggle("is-clickable", state.mode === "search");
+        card.classList.toggle(
+          "is-active",
+          state.mode === "search" && state.resultsOpen && state.platform === card.dataset.platform
+        );
+      });
+    }
+
+    function currentList() {
+      const favs = getFavs();
+      let list;
+      if (state.media === "fav") {
+        list = Object.values(favs);
+      } else {
+        list = state.items.slice();
+        if (state.media === "video") list = list.filter((x) => x.media_type === "video");
+        else if (state.media === "audio") list = list.filter((x) => x.media_type === "audio");
       }
+      if (state.platform === "dch") list = list.filter((x) => x.source === "dch");
+      else if (state.platform === "stage") list = list.filter((x) => x.source === "stage");
+      return list;
+    }
+
+    function renderFilters() {
+      $platformSeg.querySelectorAll("button").forEach((b) => {
+        b.classList.toggle("is-active", b.dataset.platform === state.platform);
+      });
+      $mediaSeg.querySelectorAll("button").forEach((b) => {
+        const label = b.dataset.media === "fav" ? `★ 즐겨찾기 ${favCount()}` : b.textContent.replace(/\s*\d+$/, "");
+        b.textContent = label;
+        b.classList.toggle("is-active", b.dataset.media === state.media);
+      });
+    }
+
+    function renderResults() {
+      $results.classList.toggle("is-hidden", !state.resultsOpen);
+      renderFilters();
+      renderStats();
+
+      if (!state.resultsOpen) return;
+
+      const list = currentList();
+      const favMode = state.media === "fav";
+
+      if (favMode) {
+        $resultsEyebrow.textContent = "즐겨찾기";
+        $resultsTitle.textContent = "저장한 연주";
+      } else {
+        $resultsEyebrow.textContent = "검색 결과";
+        $resultsTitle.textContent = state.query ? `‘${state.query}’` : "검색 결과";
+      }
+
+      const notes = [];
+      if (favMode) {
+        notes.push(`즐겨찾기 ${list.length}건`);
+      } else if (state.loading) {
+        notes.push("검색 중…");
+      } else {
+        if (state.enQuery && state.enQuery.toLowerCase() !== state.query.toLowerCase()) {
+          notes.push(`‘${state.query}’ · 영문 ‘${state.enQuery}’ 기준`);
+        } else if (state.query) {
+          notes.push(`‘${state.query}’ 기준`);
+        }
+        if (state.counts.dch !== null) notes.push(`디지털 콘서트홀 ${fmtNum(state.counts.dch)}건`);
+        if (state.counts.stage !== null) notes.push(`STAGE+ ${fmtNum(state.counts.stage)}건`);
+      }
+      if (!favMode && state.errors.length) notes.push(`일부 소스 오류: ${state.errors.join(", ")}`);
+      $note.textContent = notes.join(" · ");
+      $note.classList.toggle("is-hidden", !notes.length);
 
       if (!list.length) {
-        if (state.sub === "fav") {
-          $grid.innerHTML = `<div class="empty">아직 즐겨찾기한 연주가 없어요.<br/>카드 오른쪽 ☆를 눌러 저장해 보세요.</div>`;
-        } else if (state.loading) {
-          $grid.innerHTML = `<div class="empty">검색 중…</div>`;
-        } else if (state.errors && state.errors.length) {
-          $grid.innerHTML = `<div class="empty">검색 결과를 불러오지 못했어요.<br/>네트워크 연결을 확인한 뒤 다시 시도해 주세요.</div>`;
-        } else {
-          $grid.innerHTML = `<div class="empty">조건에 맞는 결과가 없어요.</div>`;
-        }
+        let msg;
+        if (favMode) msg = "아직 즐겨찾기한 연주가 없어요.<br/>결과 카드 오른쪽 ☆를 눌러 저장해 보세요.";
+        else if (state.loading) msg = "검색 중…";
+        else if (state.errors.length) msg = "검색 결과를 불러오지 못했어요.<br/>네트워크 연결을 확인한 뒤 다시 시도해 주세요.";
+        else msg = "조건에 맞는 결과가 없어요. 다른 작곡가나 작품으로 찾아보세요.";
+        $grid.innerHTML = `<div class="empty">${msg}</div>`;
         return;
       }
 
+      const favs = getFavs();
       $grid.innerHTML = list
         .map((item) => {
           const isFav = Boolean(favs[item.id]);
@@ -998,16 +1195,13 @@
                   .join("")}</div>`
               : "";
           const btnLabel = isDch ? "디지털 콘서트홀에서 열기 ↗" : "STAGE+에서 열기 ↗";
-
           return `
             <article class="card">
               <div class="card-top">
                 <div class="badges">${sourceBadge}${mediaBadge}</div>
-                <button type="button" class="fav-btn ${isFav ? "saved" : ""}" data-fav="${esc(item.id)}" aria-label="즐겨찾기">${
-            isFav ? "★" : "☆"
-          }</button>
+                <button type="button" class="fav-btn ${isFav ? "saved" : ""}" data-fav="${esc(item.id)}" aria-label="즐겨찾기 ${isFav ? "해제" : "저장"}">${isFav ? "★" : "☆"}</button>
               </div>
-              <h2 class="card-title">${esc(item.title)}</h2>
+              <h3 class="card-title">${esc(item.title)}</h3>
               ${item.subtitle ? `<p class="card-sub">${esc(item.subtitle)}</p>` : ""}
               ${item.meta ? `<div class="card-meta">${esc(item.meta)}</div>` : ""}
               ${worksHtml}
@@ -1020,74 +1214,139 @@
         .join("");
     }
 
-    async function doSearch(q, { save = true } = {}) {
-      const clean = (q || "").trim();
-      if (!clean) return;
-      const seq = ++searchSeq;
-      state.loading = true;
-      state.errors = [];
-      $btn.disabled = true;
-      $bar.classList.add("active");
-      $input.value = clean;
-      $clear.classList.toggle("show", Boolean(clean));
-      if (state.sub === "fav") state.sub = "all";
-      if (save) saveRecent(clean);
+    function render() {
+      $favPillCount.textContent = String(favCount());
+      renderQuickChips();
+      renderComposers();
+      renderResults();
+    }
 
-      try {
-        const data = await runSearch(clean);
-        if (seq !== searchSeq) return;
-        state.query = data.query || clean;
-        state.en_query = data.en_query || "";
-        state.items = data.items || [];
-        state.errors = data.errors || [];
-      } catch (err) {
-        if (seq !== searchSeq) return;
-        state.errors = [String(err)];
-      } finally {
-        if (seq === searchSeq) {
-          state.loading = false;
-          $btn.disabled = false;
-          $bar.classList.remove("active");
-          render();
-        }
+    /* ---------- actions ---------- */
+    function openResults() {
+      const wasOpen = state.resultsOpen;
+      state.resultsOpen = true;
+      renderResults();
+      if (!wasOpen) {
+        requestAnimationFrame(() => {
+          $results.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
       }
     }
 
+    async function doSearch(rawQuery) {
+      const clean = String(rawQuery || "").trim();
+      if (!clean) return;
+      const seq = ++searchSeq;
+      state.mode = "search";
+      state.query = clean;
+      state.enQuery = translateKoQuery(clean);
+      state.items = [];
+      state.counts = { dch: null, stage: null };
+      state.errors = [];
+      state.loading = true;
+      state.media = state.media === "fav" ? "all" : state.media;
+      $input.value = clean;
+      $btn.disabled = true;
+      openResults();
+      render();
+
+      const [dchRes, stageRes] = await Promise.all([
+        searchDch(clean, 20).catch((e) => ({ __error: `DCH ${e && e.message ? e.message : e}` })),
+        searchStagePlus(state.enQuery, 24).catch((e) => ({ __error: `STAGE+ ${e && e.message ? e.message : e}` })),
+      ]);
+      if (seq !== searchSeq) return;
+
+      const errors = [];
+      let dchItems = [];
+      let stageItems = [];
+      if (dchRes && dchRes.__error) errors.push(dchRes.__error);
+      else if (dchRes) {
+        dchItems = dchRes.items;
+        state.counts.dch = dchRes.nbHits;
+      }
+      if (stageRes && stageRes.__error) errors.push(stageRes.__error);
+      else if (stageRes) {
+        stageItems = stageRes.items;
+        state.counts.stage = stageRes.nbHits;
+      }
+
+      const merged = [];
+      const maxLen = Math.max(dchItems.length, stageItems.length);
+      for (let i = 0; i < maxLen; i++) {
+        if (i < dchItems.length) merged.push(dchItems[i]);
+        if (i < stageItems.length) merged.push(stageItems[i]);
+      }
+
+      state.items = merged;
+      state.errors = errors;
+      state.loading = false;
+      $btn.disabled = false;
+      render();
+    }
+
+    function showFavorites() {
+      state.mode = "fav";
+      state.media = "fav";
+      state.platform = "all";
+      state.counts = { dch: null, stage: null };
+      openResults();
+      render();
+    }
+
+    /* ---------- events ---------- */
     $form.addEventListener("submit", (e) => {
       e.preventDefault();
-      doSearch($input.value);
+      const q = $input.value.trim();
+      if (!q) {
+        $input.focus();
+        return;
+      }
+      doSearch(q);
     });
 
-    $input.addEventListener("input", () => {
-      $clear.classList.toggle("show", Boolean($input.value));
-    });
-
-    $clear.addEventListener("click", () => {
-      $input.value = "";
-      $clear.classList.remove("show");
-      $input.focus();
-    });
-
-    $chips.addEventListener("click", (e) => {
+    $quick.addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
       doSearch(btn.dataset.q);
     });
 
-    $stats.addEventListener("click", (e) => {
-      const tile = e.target.closest(".stat-tile");
-      if (!tile) return;
-      state.filter = tile.dataset.filter;
-      if (state.sub === "fav") state.sub = "all";
+    $composerGroups.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip-composer");
+      if (!btn) return;
+      doSearch(btn.dataset.q);
+    });
+
+    $statCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        if (state.mode === "fav") return;
+        if (state.mode !== "search") return;
+        state.platform = state.platform === card.dataset.platform ? "all" : card.dataset.platform;
+        openResults();
+        render();
+      });
+    });
+
+    $platformSeg.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-platform]");
+      if (!btn) return;
+      state.platform = btn.dataset.platform;
       render();
     });
 
-    $seg.addEventListener("click", (e) => {
-      const btn = e.target.closest(".seg-btn");
+    $mediaSeg.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-media]");
       if (!btn) return;
-      state.sub = btn.dataset.sub;
+      state.media = btn.dataset.media;
       render();
     });
+
+    document.getElementById("collapseBtn").addEventListener("click", () => {
+      state.resultsOpen = false;
+      renderResults();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("favPill").addEventListener("click", showFavorites);
 
     $grid.addEventListener("click", (e) => {
       const favBtn = e.target.closest(".fav-btn");
@@ -1097,12 +1356,9 @@
       if (found) toggleFav(found);
     });
 
-    function init() {
-      doSearch("말러", { save: false });
-    }
-
-    init();
-
+    /* ---------- init ---------- */
+    render();
+    loadTotals();
   </script>
 </body>
 </html>
