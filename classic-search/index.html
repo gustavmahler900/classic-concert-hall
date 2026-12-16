@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>클래식 통합 검색</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="클래식 검색" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="description" content="베를린 필하모닉 디지털 콘서트홀과 STAGE+ 통합 검색" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%BB%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f7;
+      --surface: #ffffff;
+      --surface-elevated: #f5f5f7;
+      --ink: #1d1d1f;
+      --ink-secondary: #6e6e73;
+      --ink-tertiary: #86868b;
+      --line: rgba(0, 0, 0, 0.08);
+      --blue: #007aff;
+      --blue-soft: rgba(0, 122, 255, 0.1);
+      --dch-dot: #eab308;
+      --dch-bg: #fef9c3;
+      --dch-ink: #854d0e;
+      --stage-bg: #1d1d1f;
+      --stage-ink: #ffd60a;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --bg-secondary: #1c1c1e;
+        --surface: #1c1c1e;
+        --surface-elevated: #2c2c2e;
+        --ink: #f5f5f7;
+        --ink-secondary: #a1a1a6;
+        --ink-tertiary: #8e8e93;
+        --line: rgba(255, 255, 255, 0.1);
+        --blue: #0a84ff;
+        --blue-soft: rgba(10, 132, 255, 0.18);
+        --dch-dot: #ffd60a;
+        --dch-bg: rgba(255, 214, 10, 0.15);
+        --dch-ink: #ffd60a;
+        --stage-bg: #2c2c2e;
+        --stage-ink: #ffd60a;
+        --shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 76px);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 0;
+    }
+
+    .subtitle {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin: 2px 0 0;
+    }
+
+    /* Apple-style Search Bar */
+    .search-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      padding: 6px 0 10px;
+    }
+
+    .search-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 7px 8px 7px 12px;
+    }
+
+    .search-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--ink-tertiary);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      padding: 3px 0;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-tertiary);
+    }
+
+    .clear-btn {
+      border: 0;
+      background: var(--ink-tertiary);
+      color: var(--bg);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .clear-btn.show {
+      display: inline-flex;
+    }
+
+    .search-btn {
+      border: 0;
+      background: var(--blue);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .search-btn:disabled {
+      opacity: 0.55;
+    }
+
+    .loading-bar {
+      height: 2px;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+      margin-top: 6px;
+      border-radius: 2px;
+    }
+
+    .loading-bar.active {
+      background: var(--bg-secondary);
+    }
+
+    .loading-bar.active::after {
+      content: "";
+      display: block;
+      width: 36%;
+      height: 100%;
+      background: var(--blue);
+      animation: slide 0.9s infinite ease-in-out;
+    }
+
+    @keyframes slide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 0 2px;
+      scrollbar-width: none;
+      min-width: 0;
+    }
+
+    .chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 0;
+      background: var(--bg-secondary);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip.active {
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 600;
+    }
+
+    /* Dashboard Summary Tiles */
+    .dash-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 6px 0 14px;
+    }
+
+    .stat-tile {
+      background: var(--bg-secondary);
+      border: 1.5px solid transparent;
+      border-radius: 14px;
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink);
+      min-width: 0;
+    }
+
+    .stat-tile.active {
+      background: var(--surface);
+      border-color: var(--blue);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-num {
+      font-family: "JetBrains Mono", -apple-system, sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+
+    /* Segmented Filter */
+    .seg-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-secondary);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .seg-group::-webkit-scrollbar {
+      display: none;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .status-note {
+      font-size: 12px;
+      color: var(--ink-tertiary);
+    }
+
+    /* Dashboard Result Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .badge-dch {
+      background: var(--dch-bg);
+      color: var(--dch-ink);
+    }
+
+    .badge-stage {
+      background: var(--stage-bg);
+      color: var(--stage-ink);
+    }
+
+    .badge-media {
+      background: var(--bg-secondary);
+      color: var(--ink-secondary);
+    }
+
+    .fav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-tertiary);
+      font-size: 19px;
+      line-height: 1;
+      padding: 2px 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .fav-btn.saved {
+      color: #ff9f0a;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.38;
+      margin: 2px 0 0;
+      word-break: keep-all;
+    }
+
+    .card-sub {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--ink-tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .works {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 8px 10px;
+      background: var(--bg-secondary);
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .work-line {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .play-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 44px 16px;
+      color: var(--ink-secondary);
+      background: var(--bg-secondary);
+      border-radius: 16px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>클래식 검색</h1>
+        <p class="subtitle">디지털 콘서트홀 · STAGE+ 통합 대시보드</p>
+      </div>
+    </header>
+
+    <div class="search-sticky">
+      <form class="search-form" id="searchForm">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="9" r="6.5" />
+          <path d="M14 14L18 18" stroke-linecap="round" />
+        </svg>
+        <input
+          type="search"
+          id="queryInput"
+          class="search-input"
+          placeholder="말러, 바흐, 아바도, 페트렌코"
+          autocomplete="off"
+        />
+        <button type="button" id="clearBtn" class="clear-btn" aria-label="지우기">×</button>
+        <button type="submit" id="searchBtn" class="search-btn">검색</button>
+      </form>
+      <div class="loading-bar" id="loadingBar"></div>
+      <div class="chips-row" id="quickChips"></div>
+    </div>
+
+    <div class="dash-stats" id="dashStats">
+      <button type="button" class="stat-tile active" data-filter="all">
+        <div class="stat-label">전체 결과</div>
+        <div class="stat-num" id="numAll">0</div>
+      </button>
+      <button type="button" class="stat-tile" data-filter="dch">
+        <div class="stat-label">디지털 콘서트홀</div>
+        <div class="stat-num" id="numDch">0</div>
+      </button>
+      <button type="button" class="stat-tile" data-filter="stage">
+        <div class="stat-label">STAGE+</div>
+        <div class="stat-num" id="numStage">0</div>
+      </button>
+    </div>
+
+    <div class="seg-bar">
+      <div class="seg-group" id="segGroup">
+        <button type="button" class="seg-btn active" data-sub="all">모두</button>
+        <button type="button" class="seg-btn" data-sub="video">공연 영상</button>
+        <button type="button" class="seg-btn" data-sub="audio">음반</button>
+        <button type="button" class="seg-btn" data-sub="fav">★ 즐겨찾기 <span id="cntFav">0</span></button>
+      </div>
+      <div class="status-note" id="statusNote"></div>
+    </div>
+
+    <div class="grid" id="resultsGrid"></div>
+  </div>
+
+  <script>
+    const DCH = {
+      appId: "G5MKINTXJ0",
+      apiKey: "603f7b37d10b5990f5af6ed88f8f0236",
+      index: "dch_api_v2_live_ko_vod_concerts_with_works",
+    };
+    const STAGE = {
+      appId: "RP2NTZUXFU",
+      apiKey: "4576ee25055fed6b887d418c8c7bf0ec",
+      index: "dg_stage_plus_stage",
+    };
+
+    const KO_EN_MAP = {
+      "말러": "Mahler",
+      "바흐": "Bach",
+      "베토벤": "Beethoven",
+      "모차르트": "Mozart",
+      "브람스": "Brahms",
+      "브루크너": "Bruckner",
+      "쇼스타코비치": "Shostakovich",
+      "차이콥스키": "Tchaikovsky",
+      "슈베르트": "Schubert",
+      "슈만": "Schumann",
+      "드보르작": "Dvorak",
+      "드보르자크": "Dvorak",
+      "라흐마니노프": "Rachmaninoff",
+      "바그너": "Wagner",
+      "리하르트 슈트라우스": "Richard Strauss",
+      "슈트라우스": "Strauss",
+      "베를리오즈": "Berlioz",
+      "드뷔시": "Debussy",
+      "라벨": "Ravel",
+      "시벨리우스": "Sibelius",
+      "프로코피예프": "Prokofiev",
+      "스트라빈스키": "Stravinsky",
+      "쇼팽": "Chopin",
+      "리스트": "Liszt",
+      "하이든": "Haydn",
+      "헨델": "Handel",
+      "멘델스존": "Mendelssohn",
+      "비발디": "Vivaldi",
+      "푸치니": "Puccini",
+      "베르디": "Verdi",
+      "아바도": "Abbado",
+      "클라우디오 아바도": "Claudio Abbado",
+      "페트렌코": "Petrenko",
+      "키릴 페트렌코": "Kirill Petrenko",
+      "래틀": "Rattle",
+      "사이먼 래틀": "Simon Rattle",
+      "카라얀": "Karajan",
+      "번스타인": "Bernstein",
+      "푸르트벵글러": "Furtwangler",
+      "불레즈": "Boulez",
+      "하이팅크": "Haitink",
+      "얀손스": "Jansons",
+      "두다멜": "Dudamel",
+      "틸레만": "Thielemann",
+      "티엘레만": "Thielemann",
+      "네제세갱": "Nezet-Seguin",
+      "마켈라": "Makela",
+      "클라우스 마켈라": "Klaus Makela",
+      "바렌보임": "Barenboim",
+      "메타": "Mehta",
+      "주빈 메타": "Zubin Mehta",
+      "오자와": "Ozawa",
+      "정명훈": "Myung-Whun Chung",
+      "조성진": "Seong-Jin Cho",
+      "임윤찬": "Yunchan Lim",
+      "임지영": "Jiyoung Lim",
+      "아르헤리치": "Argerich",
+      "짐머만": "Zimerman",
+      "폴리니": "Pollini",
+      "올라프손": "Olafsson",
+      "비킹구르 올라프손": "Vikingur Olafsson",
+      "유자 왕": "Yuja Wang",
+      "무터": "Mutter",
+      "안네 소피 무터": "Anne-Sophie Mutter",
+      "요요마": "Yo-Yo Ma",
+      "미샤 마이스키": "Mischa Maisky",
+      "카우프만": "Kaufmann",
+      "교향곡": "Symphony",
+      "협주곡": "Concerto",
+      "소나타": "Sonata",
+      "레퀴엠": "Requiem",
+      "실내악": "Chamber",
+      "오페라": "Opera",
+      "베를린 필": "Berliner Philharmoniker",
+      "빈 필": "Wiener Philharmoniker",
+    };
+
+    const PRESETS = ["말러", "바흐", "브루크너", "아바도", "페트렌코", "쇼스타코비치", "조성진"];
+    const FAV_PREFIX = "fav:";
+    const RECENT_KEY = "recent_queries";
+    const REQUEST_TIMEOUT_MS = 9000;
+
+    let state = {
+      query: "말러",
+      en_query: "Mahler",
+      items: [],
+      filter: "all",
+      sub: "all",
+      loading: false,
+      errors: [],
+    };
+    let searchSeq = 0;
+
+    const $form = document.getElementById("searchForm");
+    const $input = document.getElementById("queryInput");
+    const $clear = document.getElementById("clearBtn");
+    const $btn = document.getElementById("searchBtn");
+    const $bar = document.getElementById("loadingBar");
+    const $chips = document.getElementById("quickChips");
+    const $stats = document.getElementById("dashStats");
+    const $seg = document.getElementById("segGroup");
+    const $grid = document.getElementById("resultsGrid");
+    const $note = document.getElementById("statusNote");
+
+    function translateKoQuery(q) {
+      let out = String(q || "").trim();
+      const keys = Object.keys(KO_EN_MAP).sort((a, b) => b.length - a.length);
+      for (const ko of keys) {
+        if (out.includes(ko)) out = out.split(ko).join(KO_EN_MAP[ko]);
+      }
+      out = out.replace(/(\d+)\s*번/g, "$1");
+      return out.trim();
+    }
+
+    function formatDuration(seconds) {
+      const sec = Number(seconds);
+      if (!Number.isFinite(sec) || sec <= 0) return "";
+      const total = Math.floor(sec);
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      if (h > 0) return `${h}시간 ${m}분`;
+      return `${m}분`;
+    }
+
+    function formatDate(ts) {
+      const num = Number(ts);
+      if (!Number.isFinite(num) || num <= 0) return "";
+      let ms = Math.floor(num);
+      if (ms > 10000000000) ms = Math.floor(ms / 1000) * 1000;
+      const dt = new Date(ms * 1000);
+      if (Number.isNaN(dt.getTime())) return "";
+      const y = dt.getUTCFullYear();
+      const mo = String(dt.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(dt.getUTCDate()).padStart(2, "0");
+      return `${y}.${mo}.${d}`;
+    }
+
+    function parseJsonList(items) {
+      const names = [];
+      if (!Array.isArray(items)) return names;
+      for (const raw of items) {
+        if (typeof raw === "string") {
+          if (raw.startsWith("{")) {
+            try {
+              const obj = JSON.parse(raw);
+              const name = obj && (obj.name || obj.title);
+              if (name) names.push(name);
+            } catch {}
+          } else if (raw) {
+            names.push(raw);
+          }
+        } else if (raw && typeof raw === "object") {
+          const name = raw.name || raw.title;
+          if (name) names.push(name);
+        }
+      }
+      return names;
+    }
+
+    async function algoliaQuery(cfg, body) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+      try {
+        const res = await fetch(
+          `https://${cfg.appId}-dsn.algolia.net/1/indexes/${encodeURIComponent(cfg.index)}/query`,
+          {
+            method: "POST",
+            headers: {
+              "X-Algolia-Application-Id": cfg.appId,
+              "X-Algolia-API-Key": cfg.apiKey,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(body),
+            signal: controller.signal,
+          }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function searchDch(query, limit = 20) {
+      const data = await algoliaQuery(DCH, { query, hitsPerPage: limit });
+      const items = [];
+      for (const h of data.hits || []) {
+        const cid = String(h.id || h.objectID || "").trim();
+        if (!cid) continue;
+        const title = h.title || "";
+        const desc = h.short_description || "";
+        const dateObj = h.date || {};
+        const beginTs = dateObj.begin || dateObj.published;
+        const endTs = dateObj.end;
+        let dur = "";
+        if (typeof beginTs === "number" && typeof endTs === "number" && endTs > beginTs) {
+          dur = formatDuration(endTs - beginTs);
+        }
+        const dateStr = formatDate(beginTs);
+
+        const works = [];
+        const embedded = h._embedded || {};
+        for (const w of (embedded.work || []).slice(0, 4)) {
+          if (w && typeof w === "object") {
+            const wTitle = w.title || "";
+            const comp = w.name_composer || "";
+            if (comp && wTitle) works.push(`${comp}: ${wTitle}`);
+            else if (wTitle) works.push(wTitle);
+          }
+        }
+
+        items.push({
+          id: `dch:${cid}`,
+          source: "dch",
+          media_type: "video",
+          media_label: "공연 영상",
+          title,
+          subtitle: desc,
+          meta: [dateStr, dur].filter(Boolean).join(" · "),
+          works,
+          url: `https://www.digitalconcerthall.com/ko/concert/${cid}`,
+        });
+      }
+      return items;
+    }
+
+    async function searchStagePlus(query, limit = 24) {
+      const data = await algoliaQuery(STAGE, {
+        query,
+        hitsPerPage: limit,
+        facetFilters: [["type:vod_concert", "type:video", "type:album"]],
+      });
+      const items = [];
+      for (const h of data.hits || []) {
+        const oid = String(h.objectID || "").trim();
+        const t = h.type || "";
+        if (!oid || !["vod_concert", "video", "album"].includes(t)) continue;
+        const title = h.title_en || h.title_de || "";
+        const subtitle = h.subtitle_en || h.subtitle_de || "";
+        const composers = parseJsonList(h.composers_en);
+        const conductors = parseJsonList(h.conductors_en);
+        const artists = parseJsonList(h.artists_en);
+        const ensembles = parseJsonList(h.ensembles_en);
+
+        const who = [];
+        for (const lst of [conductors, ensembles, artists]) {
+          for (const name of lst) {
+            if (!who.includes(name)) who.push(name);
+          }
+        }
+        const whoStr = who.slice(0, 3).join(", ");
+        const compStr = composers.slice(0, 2).join(", ");
+        const dur = formatDuration(h.duration);
+        const labelEn = h.label_en || "";
+
+        let url;
+        let mediaType;
+        let mediaLabel;
+        if (t === "album") {
+          url = `https://www.stage-plus.com/audio/${oid}`;
+          mediaType = "audio";
+          mediaLabel = "음반";
+        } else {
+          url = `https://www.stage-plus.com/video/${oid}`;
+          mediaType = "video";
+          mediaLabel = "공연 영상";
+        }
+
+        items.push({
+          id: `stage:${oid}`,
+          source: "stage",
+          media_type: mediaType,
+          media_label: mediaLabel,
+          title,
+          subtitle: whoStr || subtitle,
+          meta: [compStr, dur, labelEn].filter(Boolean).join(" · "),
+          works: [],
+          url,
+        });
+      }
+      return items;
+    }
+
+    async function runSearch(rawQuery) {
+      const q = String(rawQuery || "").trim() || "말러";
+      const enQ = translateKoQuery(q);
+
+      const [dchRes, stageRes] = await Promise.all([
+        searchDch(q, 20).catch((e) => ({ __error: `DCH ${e && e.message ? e.message : e}` })),
+        searchStagePlus(enQ, 24).catch((e) => ({ __error: `STAGE+ ${e && e.message ? e.message : e}` })),
+      ]);
+
+      const errors = [];
+      let dchItems = [];
+      let stageItems = [];
+      if (Array.isArray(dchRes)) dchItems = dchRes;
+      else if (dchRes && dchRes.__error) errors.push(dchRes.__error);
+      if (Array.isArray(stageRes)) stageItems = stageRes;
+      else if (stageRes && stageRes.__error) errors.push(stageRes.__error);
+
+      // Interleave DCH and STAGE+ so both appear cleanly at the top
+      const merged = [];
+      const maxLen = Math.max(dchItems.length, stageItems.length);
+      for (let i = 0; i < maxLen; i++) {
+        if (i < dchItems.length) merged.push(dchItems[i]);
+        if (i < stageItems.length) merged.push(stageItems[i]);
+      }
+
+      return {
+        query: q,
+        en_query: enQ,
+        items: merged,
+        errors,
+      };
+    }
+
+    function getFavs() {
+      const favs = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(FAV_PREFIX)) {
+          try {
+            favs[k.slice(FAV_PREFIX.length)] = JSON.parse(localStorage.getItem(k));
+          } catch {}
+        }
+      }
+      return favs;
+    }
+
+    function getRecents() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecent(q) {
+      const clean = q.trim();
+      if (!clean) return;
+      const list = [clean, ...getRecents().filter((x) => x !== clean)].slice(0, 6);
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function toggleFav(item) {
+      const key = FAV_PREFIX + item.id;
+      try {
+        if (localStorage.getItem(key)) {
+          localStorage.removeItem(key);
+        } else {
+          localStorage.setItem(key, JSON.stringify(item));
+        }
+      } catch {}
+      render();
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderChips() {
+      const recents = getRecents();
+      const merged = [];
+      for (const q of [...recents, ...PRESETS]) {
+        if (!merged.includes(q)) merged.push(q);
+      }
+      $chips.innerHTML = merged
+        .slice(0, 10)
+        .map(
+          (q) =>
+            `<button type="button" class="chip ${q === state.query ? "active" : ""}" data-q="${esc(q)}">${esc(q)}</button>`
+        )
+        .join("");
+    }
+
+    function render() {
+      const favs = getFavs();
+      const favList = Object.values(favs);
+
+      const dchCount = state.items.filter((x) => x.source === "dch").length;
+      const stageCount = state.items.filter((x) => x.source === "stage").length;
+
+      document.getElementById("numAll").textContent = state.items.length;
+      document.getElementById("numDch").textContent = dchCount;
+      document.getElementById("numStage").textContent = stageCount;
+      document.getElementById("cntFav").textContent = favList.length;
+
+      document.querySelectorAll(".stat-tile").forEach((t) => {
+        t.classList.toggle("active", state.sub !== "fav" && t.dataset.filter === state.filter);
+      });
+      document.querySelectorAll(".seg-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.sub === state.sub);
+      });
+
+      renderChips();
+
+      let list = state.sub === "fav" ? favList : state.items;
+      if (state.sub !== "fav") {
+        if (state.filter === "dch") list = list.filter((x) => x.source === "dch");
+        else if (state.filter === "stage") list = list.filter((x) => x.source === "stage");
+        if (state.sub === "video") list = list.filter((x) => x.media_type === "video");
+        else if (state.sub === "audio") list = list.filter((x) => x.media_type === "audio");
+      }
+
+      if (state.sub === "fav") {
+        $note.textContent = `즐겨찾기 ${favList.length}건`;
+      } else if (state.en_query && state.en_query.toLowerCase() !== state.query.toLowerCase()) {
+        $note.textContent = `'${state.query}' · 영문 '${state.en_query}' 기준`;
+      } else {
+        $note.textContent = `'${state.query}' 검색 결과`;
+      }
+      if (state.errors && state.errors.length && state.sub !== "fav") {
+        $note.textContent += ` · 일부 소스 오류: ${state.errors.join(", ")}`;
+      }
+
+      if (!list.length) {
+        if (state.sub === "fav") {
+          $grid.innerHTML = `<div class="empty">아직 즐겨찾기한 연주가 없어요.<br/>카드 오른쪽 ☆를 눌러 저장해 보세요.</div>`;
+        } else if (state.loading) {
+          $grid.innerHTML = `<div class="empty">검색 중…</div>`;
+        } else if (state.errors && state.errors.length) {
+          $grid.innerHTML = `<div class="empty">검색 결과를 불러오지 못했어요.<br/>네트워크 연결을 확인한 뒤 다시 시도해 주세요.</div>`;
+        } else {
+          $grid.innerHTML = `<div class="empty">조건에 맞는 결과가 없어요.</div>`;
+        }
+        return;
+      }
+
+      $grid.innerHTML = list
+        .map((item) => {
+          const isFav = Boolean(favs[item.id]);
+          const isDch = item.source === "dch";
+          const sourceBadge = isDch
+            ? `<span class="badge badge-dch">디지털 콘서트홀</span>`
+            : `<span class="badge badge-stage">STAGE+</span>`;
+          const mediaBadge = `<span class="badge badge-media">${esc(item.media_label)}</span>`;
+          const worksHtml =
+            item.works && item.works.length
+              ? `<div class="works">${item.works
+                  .slice(0, 3)
+                  .map((w) => `<div class="work-line">• ${esc(w)}</div>`)
+                  .join("")}</div>`
+              : "";
+          const btnLabel = isDch ? "디지털 콘서트홀에서 열기 ↗" : "STAGE+에서 열기 ↗";
+
+          return `
+            <article class="card">
+              <div class="card-top">
+                <div class="badges">${sourceBadge}${mediaBadge}</div>
+                <button type="button" class="fav-btn ${isFav ? "saved" : ""}" data-fav="${esc(item.id)}" aria-label="즐겨찾기">${
+            isFav ? "★" : "☆"
+          }</button>
+              </div>
+              <h2 class="card-title">${esc(item.title)}</h2>
+              ${item.subtitle ? `<p class="card-sub">${esc(item.subtitle)}</p>` : ""}
+              ${item.meta ? `<div class="card-meta">${esc(item.meta)}</div>` : ""}
+              ${worksHtml}
+              <div class="card-actions">
+                <a class="play-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${btnLabel}</a>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    async function doSearch(q, { save = true } = {}) {
+      const clean = (q || "").trim();
+      if (!clean) return;
+      const seq = ++searchSeq;
+      state.loading = true;
+      state.errors = [];
+      $btn.disabled = true;
+      $bar.classList.add("active");
+      $input.value = clean;
+      $clear.classList.toggle("show", Boolean(clean));
+      if (state.sub === "fav") state.sub = "all";
+      if (save) saveRecent(clean);
+
+      try {
+        const data = await runSearch(clean);
+        if (seq !== searchSeq) return;
+        state.query = data.query || clean;
+        state.en_query = data.en_query || "";
+        state.items = data.items || [];
+        state.errors = data.errors || [];
+      } catch (err) {
+        if (seq !== searchSeq) return;
+        state.errors = [String(err)];
+      } finally {
+        if (seq === searchSeq) {
+          state.loading = false;
+          $btn.disabled = false;
+          $bar.classList.remove("active");
+          render();
+        }
+      }
+    }
+
+    $form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      doSearch($input.value);
+    });
+
+    $input.addEventListener("input", () => {
+      $clear.classList.toggle("show", Boolean($input.value));
+    });
+
+    $clear.addEventListener("click", () => {
+      $input.value = "";
+      $clear.classList.remove("show");
+      $input.focus();
+    });
+
+    $chips.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      doSearch(btn.dataset.q);
+    });
+
+    $stats.addEventListener("click", (e) => {
+      const tile = e.target.closest(".stat-tile");
+      if (!tile) return;
+      state.filter = tile.dataset.filter;
+      if (state.sub === "fav") state.sub = "all";
+      render();
+    });
+
+    $seg.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      state.sub = btn.dataset.sub;
+      render();
+    });
+
+    $grid.addEventListener("click", (e) => {
+      const favBtn = e.target.closest(".fav-btn");
+      if (!favBtn) return;
+      const id = favBtn.dataset.fav;
+      const found = state.items.find((x) => x.id === id) || getFavs()[id];
+      if (found) toggleFav(found);
+    });
+
+    function init() {
+      doSearch("말러", { save: false });
+    }
+
+    init();
+
+  </script>
+</body>
+</html>
