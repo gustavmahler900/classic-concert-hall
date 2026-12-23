@@ -23,8 +23,8 @@ var HALLS = [
     city: '독일 베를린',
     thumb: ['#d9b26a', '#4c3a24', '#ffd79a'],
     pal: {
-      wood: '#c9a271', woodDark: '#7a5636', floor: '#c29a68', wall: '#e6dac4',
-      accent: '#d9b26a', seat: '#a06c40', seat2: '#b47e4c', ceil: '#c8a878', light: '#ffdcae',
+      wood: '#bf9764', woodDark: '#704e31', floor: '#b38b5d', wall: '#e2d6bd',
+      accent: '#d9b26a', seat: '#94623a', seat2: '#a77344', ceil: '#bd9b6b', light: '#ffdcae',
       plaster: true
     },
     meta: [
@@ -537,7 +537,7 @@ function texFor(h) {
     wall: pal.plaster ? plasterTex(pal.wall) : woodTex(pal.wall, '255,240,210', 6, 3, '20,12,4'),
     ceil: woodTex(pal.ceil, '255,236,200', 8, 4, '40,26,10'),
     carpet: carpetTex(pal.seat, '255,190,160', 8, 8),
-    stage: stageWoodTex(mixHex(pal.wood, '#d6c3a2', 0.3), 4, 4),
+    stage: stageWoodTex(mixHex(pal.wood, '#d6c3a2', 0.17), 4, 4),
     velvet: velvetTex(mixHex(pal.seat, '#f0e6dc', 0.14))
   };
   TEX[h.id] = pack;
@@ -1641,7 +1641,7 @@ function sailGeo() {
 /* 황금빛 음향 돛 반사판 — 천장 아래 매달림 */
 function acousticSails(ctx, o) {
   var R = 33, rnd = seeded(o.seed || 7711);
-  var cols = [0xdcb177, 0xc8965a, 0xe4c086];
+  var cols = [0xdba258, 0xc78a46, 0xe6b570];
   function ceilAt(r) { return 13.8 + (1 - (r - 1.6) / (R - 1.6)) * 7.4; }
   var lists = [[], [], []];
   var n = o.n || 14;
@@ -1662,7 +1662,7 @@ function acousticSails(ctx, o) {
     if (!lists[k].length) continue;
     var mat = new T.MeshStandardMaterial({
       color: cols[k], roughness: 0.72, metalness: 0.08, side: T.DoubleSide,
-      emissive: 0x3a2a14, emissiveIntensity: 0.35, envMapIntensity: 0.7
+      emissive: 0x4a3012, emissiveIntensity: 0.5, envMapIntensity: 0.7
     });
     ctx.root.add(inst(geo, mat, lists[k]));
   }
@@ -2100,14 +2100,14 @@ function buildBerlin() {
       var a0 = aisle[ai] + 0.10;
       var a1 = (ai < 3 ? aisle[ai + 1] : aisle[0] + Math.PI * 2) - 0.10;
       var parMat = m.plaster.clone(); parMat.side = T.DoubleSide;
-      var par = new T.Mesh(new T.CylinderGeometry(pr, pr, 0.84, 16, 1, true, a0, a1 - a0), parMat);
-      par.position.y = ty + 0.42; ctx.root.add(par);
-      sArcBar(ctx, pr, ty + 0.86, a0, a1, 0.065, m.wood);
-      sArcBar(ctx, pr, ty + 1.2, a0, a1, 0.028, m.metal);
-      var nPost = Math.max(3, Math.round((a1 - a0) * pr / 1.5));
+      var par = new T.Mesh(new T.CylinderGeometry(pr, pr, 0.76, 16, 1, true, a0, a1 - a0), parMat);
+      par.position.y = ty + 0.38; ctx.root.add(par);
+      sArcBar(ctx, pr, ty + 0.79, a0, a1, 0.06, m.wood);
+      sArcBar(ctx, pr, ty + 1.10, a0, a1, 0.026, m.metal);
+      var nPost = Math.max(3, Math.round((a1 - a0) * pr / 1.6));
       for (var pi = 0; pi <= nPost; pi++) {
         var pa = a0 + (a1 - a0) * pi / nPost;
-        sCyl(ctx, 0.018, 0.018, 0.34, 5, m.metal, Math.sin(pa) * pr, ty + 1.03, Math.cos(pa) * pr);
+        sCyl(ctx, 0.016, 0.016, 0.30, 5, m.metal, Math.sin(pa) * pr, ty + 0.95, Math.cos(pa) * pr);
       }
     }
 
@@ -3357,16 +3357,16 @@ function setView(mode, quiet) {
 /* --------------------------------------------------------- 조명 상태 */
 function applyPerf(p, force) {
   if (!current) return;
-  ambient.intensity = 0.13 * (1 - 0.86 * p) + 0.010;
-  hemi.intensity = 0.24 * (1 - 0.78 * p) + 0.01;
+  ambient.intensity = 0.12 * (1 - 0.90 * p) + 0.009;
+  hemi.intensity = 0.22 * (1 - 0.86 * p) + 0.008;
   current.house.forEach(function (l) {
-    l.intensity = l.userData.base * (1 - 0.97 * p);
+    l.intensity = l.userData.base * (1 - 0.985 * p);
   });
   current.stage.forEach(function (l) {
-    l.intensity = l.userData.base * (1 + 0.55 * p);
+    l.intensity = l.userData.base * (1 + 0.52 * p);
   });
   current.glowMats.forEach(function (mm) {
-    mm.emissiveIntensity = 1.2 * (1 - 0.92 * p) + 0.03;
+    mm.emissiveIntensity = 1.2 * (1 - 0.94 * p) + 0.02;
   });
   if (current.poolMats) current.poolMats.forEach(function (pm) {
     pm.mat.opacity = pm.base * (0.42 + 0.8 * p);
@@ -3377,7 +3377,7 @@ function applyPerf(p, force) {
   if (current.dust) current.dust.material.opacity = 0.14 + 0.44 * p;
   if (current.standLamp) current.standLamp.opacity = 0.4 + 0.42 * p;
   if (current.daisLamp) current.daisLamp.opacity = 0.6 + 0.38 * p;
-  renderer.toneMappingExposure = 1.04 - 0.16 * p;
+  renderer.toneMappingExposure = 1.0 - 0.22 * p;
 }
 
 /* =======================================================================
@@ -4170,13 +4170,21 @@ window.__hall = {
       pos: []
     };
     if (current.motionSets) {
-      for (var i = 0; i < current.motionSets.length && out.pos.length < 6; i++) {
-        var ms = current.motionSets[i];
-        if (!ms.list.length) continue;
-        var m4 = new T.Matrix4();
-        ms.im.getMatrixAt(Math.min(ms.list.length - 1, 0), m4);
-        var e = m4.elements;
-        out.pos.push([Math.round(e[12] * 1000) / 1000, Math.round(e[13] * 1000) / 1000, Math.round(e[14] * 1000) / 1000]);
+      var got = { body: false, bow: false, stick: false, inst: false };
+      for (var i = 0; i < current.motionSets.length; i++) {
+        var mset = current.motionSets[i], item = null;
+        for (var j = 0; j < mset.list.length; j++) {
+          var it = mset.list[j];
+          if (it.a && it.a.t === 'bow' && !got.bow) { item = { k: 'bow', j: j }; got.bow = true; break; }
+          if (it.a && it.a.t === 'stick' && !got.stick) { item = { k: 'stick', j: j }; got.stick = true; break; }
+          if (it.a && it.a.t === 'inst' && !got.inst) { item = { k: 'inst', j: j }; got.inst = true; break; }
+          if (it.a && it.a.t === 'body' && !got.body) { item = { k: 'body', j: j }; got.body = true; break; }
+        }
+        if (!item) continue;
+        var m4b = new T.Matrix4();
+        mset.im.getMatrixAt(item.j, m4b);
+        var eb = m4b.elements;
+        out.pos.push({ k: item.k, p: [Math.round(eb[12] * 1000) / 1000, Math.round(eb[13] * 1000) / 1000, Math.round(eb[14] * 1000) / 1000], rz: Math.round(eb[1] * 1000) / 1000, rx: Math.round(eb[9] * 1000) / 1000 });
       }
     }
     return out;
