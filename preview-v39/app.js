@@ -1641,7 +1641,7 @@ function sailGeo() {
 /* 황금빛 음향 돛 반사판 — 천장 아래 매달림 */
 function acousticSails(ctx, o) {
   var R = 33, rnd = seeded(o.seed || 7711);
-  var cols = [0xdba258, 0xc78a46, 0xe6b570];
+  var cols = [0xd6ab74, 0xc69a62, 0xe0bc88];
   function ceilAt(r) { return 13.8 + (1 - (r - 1.6) / (R - 1.6)) * 7.4; }
   var lists = [[], [], []];
   var n = o.n || 14;
@@ -1662,7 +1662,7 @@ function acousticSails(ctx, o) {
     if (!lists[k].length) continue;
     var mat = new T.MeshStandardMaterial({
       color: cols[k], roughness: 0.72, metalness: 0.08, side: T.DoubleSide,
-      emissive: 0x4a3012, emissiveIntensity: 0.5, envMapIntensity: 0.7
+      emissive: 0x3c2a14, emissiveIntensity: 0.35, envMapIntensity: 0.7
     });
     ctx.root.add(inst(geo, mat, lists[k]));
   }
@@ -2065,6 +2065,13 @@ function buildBerlin() {
   var ceilGeo = new T.CylinderGeometry(1.6, R * 1.01, 7.4, 32, 1, true);
   var ceil = new T.Mesh(ceilGeo, ceilMat);
   ceil.position.y = 17.5; ctx.root.add(ceil);
+  /* 돔 꼭대기 마감 — 원형 캡 · 황금 링 · 장식 */
+  var capDisc = new T.Mesh(new T.CircleGeometry(1.62, 24), m.ceil);
+  capDisc.rotation.x = Math.PI / 2; capDisc.position.y = 21.14; ctx.root.add(capDisc);
+  var capRing = new T.Mesh(new T.TorusGeometry(1.6, 0.07, 6, 32), m.brass);
+  capRing.rotation.x = Math.PI / 2; capRing.position.y = 21.14; ctx.root.add(capRing);
+  var apex = new T.Mesh(new T.SphereGeometry(0.38, 10, 8), m.gold);
+  apex.position.set(0, 20.92, 0); ctx.root.add(apex);
   for (var ri = 0; ri < 16; ri++) {
     var ra = (ri / 16) * Math.PI * 2;
     sBar(ctx, [Math.sin(ra) * 3.0, 20.95, Math.cos(ra) * 3.0], [Math.sin(ra) * R * 0.995, 13.95, Math.cos(ra) * R * 0.995], 0.07, m.woodDark);
