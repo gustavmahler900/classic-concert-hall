@@ -23,8 +23,9 @@ var HALLS = [
     city: '독일 베를린',
     thumb: ['#d9b26a', '#4c3a24', '#ffd79a'],
     pal: {
-      wood: '#7a5433', woodDark: '#2e2117', floor: '#241a12', wall: '#4a3524',
-      accent: '#d9b26a', seat: '#451713', seat2: '#5a2019', ceil: '#3a2c1d', light: '#ffd9a4'
+      wood: '#bf9764', woodDark: '#704e31', floor: '#b38b5d', wall: '#e2d6bd',
+      accent: '#d9b26a', seat: '#94623a', seat2: '#a77344', ceil: '#bd9b6b', light: '#ffdcae',
+      plaster: true
     },
     meta: [
       ['개관', '1963년 (1960–63 건립)'],
@@ -361,7 +362,30 @@ function canvasTex(w, h, draw, repX, repY) {
   if (repX || repY) t.repeat.set(repX || 1, repY || 1);
   t.encoding = T.sRGBEncoding;
   t.anisotropy = 4;
+  /* 캔버스 내용이 사라졌을 때(탭 전환·메모리 압박으로 브라우저가 캔버스를 비울 수 있음) 다시 그리기 */
+  t.__redraw = function () { draw(c.getContext('2d'), w, h); t.needsUpdate = true; };
   return t;
+}
+/* 캔버스 텍스처가 비어 있으면(검은색) 다시 그린다 */
+function texBlank(t) {
+  var c = t && t.image;
+  if (!c || !c.getContext) return false;
+  try {
+    var d = c.getContext('2d').getImageData(Math.min(c.width - 1, c.width >> 1), Math.min(c.height - 1, c.height >> 1), 1, 1).data;
+    return d[0] + d[1] + d[2] + d[3] === 0;
+  } catch (e) { return false; }
+}
+function reviveTexValue(v) {
+  if (!v) return;
+  if (v.isTexture) {
+    if (v.__redraw && texBlank(v)) v.__redraw();
+    return;
+  }
+  if (typeof v !== 'object') return;
+  for (var k in v) if (v.hasOwnProperty(k)) reviveTexValue(v[k]);
+}
+function reviveAllTextures() {
+  for (var k in TEX) if (TEX.hasOwnProperty(k)) reviveTexValue(TEX[k]);
 }
 function woodTex(base, grain, repX, repY, dark) {
   return canvasTex(256, 256, function (g) {
@@ -389,6 +413,19 @@ function carpetTex(base, spec, repX, repY) {
       g.fillRect(Math.random() * 128, Math.random() * 128, 1.6, 1.6);
     }
   }, repX, repY);
+}
+function plasterTex(base) {
+  return canvasTex(256, 256, function (g) {
+    g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+    for (var i = 0; i < 2400; i++) {
+      g.fillStyle = 'rgba(' + (i % 2 ? '255,250,240' : '90,74,54') + ',' + (Math.random() * 0.05).toFixed(3) + ')';
+      g.fillRect(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 5, 2 + Math.random() * 4);
+    }
+    for (var j = 0; j < 12; j++) {
+      g.fillStyle = 'rgba(120,100,74,' + (0.018 + Math.random() * 0.02).toFixed(3) + ')';
+      g.fillRect(0, Math.random() * 256, 256, 1 + Math.random() * 2);
+    }
+  }, 3, 2);
 }
 function gradTex(inner, outer) {
   var key = 'grad_' + inner + '_' + outer;
@@ -514,15 +551,16 @@ function keysTex() {
 }
 
 function texFor(h) {
-  if (TEX[h.id]) return TEX[h.id];
+  if (TEX[h.id]) { reviveTexValue(TEX[h.id]); return TEX[h.id]; }
   var pal = h.pal;
   var pack = {
     wood: woodTex(pal.wood, '255,225,185', 6, 3, '40,24,10'),
     woodDark: woodTex(pal.woodDark, '150,120,85', 4, 2, '10,6,2'),
     floor: woodTex(pal.floor, '255,210,160', 10, 10, '0,0,0'),
-    wall: woodTex(pal.wall, '255,240,210', 6, 3, '20,12,4'),
+    wall: pal.plaster ? plasterTex(pal.wall) : woodTex(pal.wall, '255,240,210', 6, 3, '20,12,4'),
+    ceil: woodTex(pal.ceil, '255,236,200', 8, 4, '40,26,10'),
     carpet: carpetTex(pal.seat, '255,190,160', 8, 8),
-    stage: stageWoodTex(mixHex(pal.wood, '#d6c3a2', 0.3), 4, 4),
+    stage: stageWoodTex(mixHex(pal.wood, '#d6c3a2', 0.17), 4, 4),
     velvet: velvetTex(mixHex(pal.seat, '#f0e6dc', 0.14))
   };
   TEX[h.id] = pack;
@@ -582,6 +620,7 @@ scene.add(hemi);
 var cam = { pos: new T.Vector3(0, 3, 15), yaw: 0, pitch: 0, fov: 49 };
 var tween = null;
 var perf = 0, perfTarget = 0;
+var MOTION = { playing: false, preview: false, amp: 0, beat: 0, bpm: 92, meter: 4, settled: false };
 var current = null; /* 현재 홀의 ctx */
 
 function aimAngles(pos, look) {
@@ -639,8 +678,12 @@ function hallMats(h) {
       map: gradTex('rgba(255,236,198,0.9)', 'rgba(255,186,104,0.22)'),
       transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0.55
     }),
-    standBoard: std({ color: 0x2a2118, roughness: 0.8, metalness: 0.2 }),
-    standLight: new T.MeshBasicMaterial({ color: 0xffe6b4 })
+    standBoard: std({ color: 0x191713, roughness: 0.82, metalness: 0.22 }),
+    standLight: new T.MeshBasicMaterial({ color: 0xffe6b4 }),
+    plaster: std({ map: t.plaster || t.wall, roughness: 0.92, metalness: 0.01 }),
+    ceil: std({ map: t.ceil, roughness: 0.86, metalness: 0.03 }),
+    metal: std({ color: 0x1b1c21, roughness: 0.42, metalness: 0.78, envMapIntensity: 1.2 }),
+    lampWhite: std({ color: 0xfff6e6, emissive: 0xffe4b8, emissiveIntensity: 1.3, roughness: 0.38, metalness: 0.05 })
   };
 }
 
@@ -664,7 +707,8 @@ function newCtx(h) {
     hall: h, mats: hallMats(h), root: new T.Group(),
     house: [], stage: [], glowMats: [], beams: [], baton: null,
     chairs: [], audHeads: [], audBodies: [], batches: null,
-    dust: null, batons: null, safetyMat: null, daisLamp: null, standLamp: null
+    dust: null, batons: null, safetyMat: null, daisLamp: null, standLamp: null,
+    motionSets: null, musicians: null, condBody: null, batonBaseZ: -0.75, poolMats: []
   };
   scene.add(ctx.root);
   return ctx;
@@ -787,11 +831,17 @@ function flushStatic(ctx) {
 /* 재질별 인스턴스 세트 추가 */
 function addInstSet(ctx, set, list) {
   if (!list || !list.length) return;
+  var animated = !!(list[0] && list[0].a);
   for (var k in set) {
     if (!set.hasOwnProperty(k)) continue;
     var mat = ctx.mats[k];
     if (!mat) continue;
-    ctx.root.add(inst(set[k], mat, list));
+    var im = inst(set[k], mat, list);
+    ctx.root.add(im);
+    if (animated) {
+      if (!ctx.motionSets) ctx.motionSets = [];
+      ctx.motionSets.push({ im: im, list: list });
+    }
   }
 }
 
@@ -1059,6 +1109,19 @@ function drumSet() {
   return GEO.drumSet;
 }
 
+/* 타악기 스틱 — 손잡이(원점)에서 +Z로 뻗은 막대 + 펠트 헤드 */
+function stickSet() {
+  if (GEO.stickSet) return GEO.stickSet;
+  var shaft = [
+    { geo: new T.CylinderGeometry(0.006, 0.009, 0.42, 5), m: M(0, 0, 0.21, Math.PI / 2, 0, 0) }
+  ];
+  var head = [
+    { geo: new T.SphereGeometry(0.036, 7, 6), m: M(0, 0, 0.44) }
+  ];
+  GEO.stickSet = setOf({ ebony: shaft, felt: head });
+  return GEO.stickSet;
+}
+
 /* 두 점을 잇는 팔 마디 */
 function limbGeo(a, b, r1, r2) {
   var va = new T.Vector3(a[0], a[1], a[2]);
@@ -1189,38 +1252,60 @@ function orchestra(ctx, o) {
   var half = o.half || Math.min(o.spread || 9, 8);
   var gap = o.rowGap || 1.05;
   var zc = z + (o.depth === undefined ? 2.4 : o.depth);
-  var stands = [], sheets = [], lamps = [];
+  var stands = [], sheets = [], lamps = [], poles = [];
   var P = { vln: [], cello: [], wind: [], perc: [] };
-  var B = { vln: [], cello: [], bow: [], harp: [], piano: [], timp: [], brass: [], horn: [], flute: [], oboe: [], clarinet: [], bassoon: [], drum: [] };
+  var B = { vln: [], cello: [], bow: [], harp: [], piano: [], timp: [], brass: [], horn: [], flute: [], oboe: [], clarinet: [], bassoon: [], drum: [], stick: [] };
   if (!ctx.chairs) ctx.chairs = [];
+  if (!ctx.musicians) ctx.musicians = [];
 
+  /* 연주자 한 명 — 몸·악기·활·스틱이 같은 그룹으로 함께 움직이도록 기록 */
   function musician(x, zz, chair, pose) {
-    P[pose || 'vln'].push({ p: [x, y, zz], r: [0, 0, 0], s: [1, 1, 1] });
+    var kind = pose || 'vln';
+    var ms = {
+      x: x, y: y, z: zz, kind: kind,
+      ph: (kind === 'vln' ? 0 : kind === 'cello' ? 1.15 : kind === 'wind' ? 2.3 : 0.72) + (ctx.musicians.length % 7) * 0.04,
+      bp: 0, sx: 0, sy: 0, sz: 0
+    };
+    ctx.musicians.push(ms);
+    P[kind].push({ p: [x, y, zz], r: [0, 0, 0], s: [1, 1, 1], a: { t: 'body', ms: ms } });
     if (chair !== false) ctx.chairs.push({ x: x, y: y, z: zz, ry: 0, player: true });
     var sz = zz + 0.46;
     stands.push({ p: [x, y + 0.9, sz], r: [0.25, 0, 0] });
     sheets.push({ p: [x, y + 0.87, sz - 0.055], r: [0.25, 0, 0] });
     lamps.push({ p: [x, y + 1.2, sz + 0.01] });
+    poles.push({ p: [x, y + 0.44, sz] });
+    return ms;
   }
-  function add(kind, x, zz, opt) {
+  function add(kind, x, zz, opt, ms) {
     opt = opt || {};
     var sc = opt.s === undefined ? 1 : opt.s;
-    B[kind].push({
+    var item = {
       p: [x + (opt.dx || 0), y + (opt.y || 0), zz + (opt.dz || 0)],
       r: opt.r || [0, 0, 0],
       s: [sc, sc, sc]
-    });
+    };
+    if (ms) item.a = { t: 'inst', k: kind, ms: ms };
+    B[kind].push(item);
+    return item;
   }
   function line(kind, x0, x1, n, row, opt, chair) {
     for (var i = 0; i < n; i++) {
       var t = n > 1 ? i / (n - 1) : 0.5;
       var x = (x0 + (x1 - x0) * t) * half;
       var zz = zc - (1.3 + row * gap);
-      musician(x, zz, chair, kind === 'cello' ? 'cello' : 'vln');
-      if (kind) add(kind, x, zz, opt);
-      if (kind === 'vln') B.bow.push({ p: [x + 0.09, y + 1.02, zz + 0.27], r: [0.06, 0.05, 0.22], s: [1, 1, 1] });
-      else if (kind === 'cello') B.bow.push({ p: [x + 0.1, y + 0.74, zz + 0.24], r: [0.05, 0.1, 0.14], s: [0.95, 0.95, 0.95] });
+      var ms = musician(x, zz, chair, kind === 'cello' ? 'cello' : 'vln');
+      if (kind) add(kind, x, zz, opt, ms);
+      if (kind === 'vln') B.bow.push({ p: [x + 0.09, y + 1.02, zz + 0.27], r: [0.06, 0.05, 0.22], s: [1, 1, 1], a: { t: 'bow', k: 'vln', ms: ms } });
+      else if (kind === 'cello') B.bow.push({ p: [x + 0.1, y + 0.74, zz + 0.24], r: [0.05, 0.1, 0.14], s: [0.95, 0.95, 0.95], a: { t: 'bow', k: 'cello', ms: ms } });
     }
+  }
+  function addSticks(ms) {
+    [[0.41, -1], [-0.41, 1]].forEach(function (h) {
+      B.stick.push({
+        p: [ms.x + h[0], ms.y + 0.98, ms.z + 0.38], r: [0.22, 0, h[1] * 0.14], s: [1, 1, 1],
+        a: { t: 'stick', ms: ms, side: h[1] }
+      });
+    });
   }
 
   var cols = Math.max(8, Math.round(half * 1.15));
@@ -1243,16 +1328,16 @@ function orchestra(ctx, o) {
   var wz = zc - (1.3 + 4 * gap);
   for (var wi = 0; wi < winds.length; wi++) {
     var wx = (-0.36 + (0.72 * wi) / (winds.length - 1)) * half;
-    musician(wx, wz, true, 'wind');
-    add(winds[wi], wx, wz, { y: 0.95, dz: 0.24, r: [-1.05, 0.15, 0.04] });
+    var msw = musician(wx, wz, true, 'wind');
+    add(winds[wi], wx, wz, { y: 0.95, dz: 0.24, r: [-1.05, 0.15, 0.04] }, msw);
   }
   /* 금관 — 목관 뒤 */
   var bz = zc - (1.3 + 5 * gap);
   for (var bi = 0; bi < 9; bi++) {
     var bx2 = (-0.7 + (1.4 * bi) / 8) * half;
-    musician(bx2, bz, true, 'wind');
-    if (bi >= 5) add('brass', bx2, bz, { y: 1.02, dz: 0.24, r: [-0.55, 0.1, -0.2] });
-    else add('horn', bx2, bz, { y: 1.0, dz: 0.12, r: [-0.35, 3.05, 0.12] });
+    var msb = musician(bx2, bz, true, 'wind');
+    if (bi >= 5) add('brass', bx2, bz, { y: 1.02, dz: 0.24, r: [-0.55, 0.1, -0.2] }, msb);
+    else add('horn', bx2, bz, { y: 1.0, dz: 0.12, r: [-0.35, 3.05, 0.12] }, msb);
   }
 
   /* 하프 — 왼쪽 */
@@ -1266,9 +1351,10 @@ function orchestra(ctx, o) {
   }
   /* 큰북 · 심벌즈 — 오른쪽 뒤 */
   add('drum', half * 0.74, zc - (1.3 + 5.2 * gap), { y: 0, dz: 0, r: [0, 0.4, 0] });
-  /* 팀파니스트 · 타악기 연주자 */
-  musician(-half * 0.6, zc - (1.3 + 5.2 * gap), true, 'perc');
-  musician(half * 0.58, zc - (1.3 + 4.4 * gap), true, 'perc');
+  /* 팀파니스트 · 타악기 연주자 (+ 움직이는 스틱) */
+  var msT = musician(-half * 0.6, zc - (1.3 + 5.2 * gap), true, 'perc');
+  var msD = musician(half * 0.58, zc - (1.3 + 4.4 * gap), true, 'perc');
+  addSticks(msT); addSticks(msD);
 
   /* 피아노 — 지휘자 왼쪽 */
   if (o.piano !== false) {
@@ -1283,6 +1369,7 @@ function orchestra(ctx, o) {
     addInstSet(ctx, playerSet('perc'), P.perc);
     ctx.root.add(inst(new T.BoxGeometry(0.44, 0.34, 0.028), m.standBoard, stands));
     ctx.root.add(inst(new T.BoxGeometry(0.24, 0.17, 0.006), m.sheetDim, sheets));
+    ctx.root.add(inst(new T.CylinderGeometry(0.018, 0.022, 0.86, 5), m.metal, poles));
     var lampMat = new T.MeshBasicMaterial({
       map: gradTex('rgba(255,232,190,0.95)', 'rgba(255,176,96,0.25)'),
       transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0.4
@@ -1304,6 +1391,7 @@ function orchestra(ctx, o) {
   addInstSet(ctx, windSet('clarinet'), B.clarinet);
   addInstSet(ctx, windSet('bassoon'), B.bassoon);
   addInstSet(ctx, drumSet(), B.drum);
+  addInstSet(ctx, stickSet(), B.stick);
 
   /* 지휘자 포디움 */
   dais(ctx, y, zc);
@@ -1311,11 +1399,15 @@ function orchestra(ctx, o) {
   /* 오케스트라를 부드럽게 훑는 보조 조명 (그림자 없음) */
   spot(ctx, [0, y + 7.2, zc - 0.4], [0, y + 0.8, zc - 2.4], 0.4, 1.0);
 
-  /* 무대 바닥 조명 웅덩이 */
-  var pool = new T.Mesh(new T.PlaneGeometry(half * 2.4, half * 1.7), m.glow);
+  /* 무대 바닥 조명 웅덩이 — 연주 중 더 밝게 */
+  var poolMat = m.glow.clone();
+  poolMat.opacity = 0.55;
+  var pool = new T.Mesh(new T.PlaneGeometry(half * 2.4, half * 1.7), poolMat);
   pool.rotation.x = -Math.PI / 2;
   pool.position.set(0, y + 0.04, zc - 1.4);
   ctx.root.add(pool);
+  if (!ctx.poolMats) ctx.poolMats = [];
+  ctx.poolMats.push({ mat: poolMat, base: 0.55 });
 
   /* 무대 위 공기감 */
   stageDust(ctx, y, zc - 1.6, half * 2.1, half * 1.9, 5.2);
@@ -1359,21 +1451,25 @@ function dais(ctx, y, zc) {
   lamp.position.set(0.1, y + 1.34, zc - 0.5); ctx.root.add(lamp);
   ctx.daisLamp = lampMat;
 
-  /* 지휘자 실루엣 */
-  var body = new T.Mesh(new T.CylinderGeometry(0.14, 0.19, 0.62, 8), m.black);
-  body.position.set(0, y + 0.72, zc); ctx.root.add(body);
-  var shirt = new T.Mesh(new T.BoxGeometry(0.13, 0.3, 0.03), m.sheet);
-  shirt.position.set(0, y + 0.82, zc - 0.16); ctx.root.add(shirt);
-  var head = new T.Mesh(new T.SphereGeometry(0.115, 10, 8), m.skin);
-  head.position.set(0, y + 1.1, zc); ctx.root.add(head);
-  var hair = new T.Mesh(new T.SphereGeometry(0.117, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), m.black);
-  hair.position.set(0, y + 1.11, zc); ctx.root.add(hair);
-  var legMat = m.black;
-  var legL = new T.Mesh(new T.CylinderGeometry(0.06, 0.055, 0.42, 6), legMat);
+  /* 지휘자 — 상체·머리·양팔을 허리 축 그룹(condBody)으로 묶어 지휘 동작에 맞춰 흔들림 */
+  var cond = new T.Group();
+  cond.position.set(0, y + 0.41, zc);
+  ctx.root.add(cond);
+  ctx.condBody = cond;
+  function part(geo, mat, px, py, pz) {
+    var mesh = new T.Mesh(geo, mat);
+    mesh.position.set(px, py, pz);
+    cond.add(mesh);
+    return mesh;
+  }
+  part(new T.CylinderGeometry(0.14, 0.19, 0.62, 8), m.black, 0, 0.31, 0);
+  part(new T.BoxGeometry(0.13, 0.3, 0.03), m.sheet, 0, 0.41, -0.16);
+  part(new T.SphereGeometry(0.115, 10, 8), m.skin, 0, 0.69, 0);
+  part(new T.SphereGeometry(0.117, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), m.black, 0, 0.70, 0);
+  var legL = new T.Mesh(new T.CylinderGeometry(0.06, 0.055, 0.42, 6), m.black);
   legL.position.set(-0.08, y + 0.21, zc); ctx.root.add(legL);
-  var legR = new T.Mesh(new T.CylinderGeometry(0.06, 0.055, 0.42, 6), legMat);
+  var legR = new T.Mesh(new T.CylinderGeometry(0.06, 0.055, 0.42, 6), m.black);
   legR.position.set(0.08, y + 0.21, zc); ctx.root.add(legR);
-  /* 양팔 — 어깨를 축으로 함께 움직이는 그룹 */
   function armGroup(sh, hand, r1, r2) {
     var g = new T.Group();
     g.position.set(sh[0], sh[1], sh[2]);
@@ -1385,11 +1481,11 @@ function dais(ctx, y, zc) {
     var handMesh = new T.Mesh(new T.SphereGeometry(0.047, 6, 5), m.skin);
     handMesh.position.set(d[0], d[1], d[2]);
     g.add(handMesh);
-    ctx.root.add(g);
+    cond.add(g);
     return { g: g, hand: d };
   }
-  var armL = armGroup([-0.19, y + 1.0, zc], [-0.34, y + 1.16, zc - 0.3], 0.055, 0.04);
-  var armR = armGroup([0.19, y + 1.0, zc], [0.33, y + 1.18, zc - 0.32], 0.055, 0.04);
+  var armL = armGroup([-0.19, 0.59, 0], [-0.34, 0.75, -0.3], 0.055, 0.04);
+  var armR = armGroup([0.19, 0.59, 0], [0.33, 0.77, -0.32], 0.055, 0.04);
   ctx.condArmL = armL.g;
   ctx.condArmR = armR.g;
 
@@ -1401,6 +1497,7 @@ function dais(ctx, y, zc) {
   baton.rotation.z = -0.75;
   armR.g.add(baton);
   ctx.baton = baton;
+  ctx.batonBaseZ = -0.75;
 }
 
 /* 무대 위 먼지 · 공기 입자 */
@@ -1519,48 +1616,296 @@ function arch(ctx, w, hh, z, tube, mat) {
   bx(ctx, tube * 2, hh, tube * 2, mat, w / 2, hh / 2, z);
 }
 
+/* --------------------------------------------------------- 공통 장식 헬퍼 */
+/* 보(beam) 형태 막대 하나를 정적 배치에 추가 */
+function sBar(ctx, a, b, r, mat) {
+  var lb = limbGeo(a, b, r, r);
+  sAdd(ctx, lb.geo, mat, lb.m);
+}
+/* 원호를 따라 이어지는 둥근 난간 */
+function sArcBar(ctx, radius, y, a0, a1, thick, mat, segs) {
+  segs = segs || Math.max(6, Math.round((a1 - a0) * radius / 1.35));
+  var prev = null;
+  for (var i = 0; i <= segs; i++) {
+    var a = a0 + (a1 - a0) * i / segs;
+    var pt = [Math.sin(a) * radius, y, Math.cos(a) * radius];
+    if (prev) sBar(ctx, prev, pt, thick, mat);
+    prev = pt;
+  }
+}
+/* 천장 돛(sail) 반사판 — 한쪽이 좁은 삼각형으로 휘어진 얇은 패널 */
+function sailGeo() {
+  if (GEO.sail) return GEO.sail;
+  var su = 8, sv = 6, pos = [], idx = [], uv = [], i, j;
+  var W = 6.4, D = 5.2, SAG = 0.9;
+  for (j = 0; j <= sv; j++) {
+    var v = j / sv;
+    for (i = 0; i <= su; i++) {
+      var u = i / su;
+      var taper = 0.2 + 0.8 * v;
+      pos.push((u - 0.5) * W * taper, -SAG * Math.sin(Math.PI * u) * Math.sin(Math.PI * v) + 0.25 * v * v * (u - 0.5), (v - 0.42) * D);
+      uv.push(u, v);
+    }
+  }
+  for (j = 0; j < sv; j++) {
+    for (i = 0; i < su; i++) {
+      var a = j * (su + 1) + i, b2 = a + 1, c = a + su + 1, d = c + 1;
+      idx.push(a, c, b2, b2, c, d);
+    }
+  }
+  var g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  GEO.sail = sharedGeo(g);
+  return g;
+}
+/* 황금빛 음향 돛 반사판 — 천장 아래 매달림 */
+function acousticSails(ctx, o) {
+  var R = 33, rnd = seeded(o.seed || 7711);
+  var cols = [0xd6ab74, 0xc69a62, 0xe0bc88];
+  function ceilAt(r) { return 13.8 + (1 - (r - 1.6) / (R - 1.6)) * 7.4; }
+  var lists = [[], [], []];
+  var n = o.n || 14;
+  for (var i = 0; i < n; i++) {
+    var rr = 3 + Math.sqrt(rnd()) * (o.rMax || 23);
+    var a = rnd() * Math.PI * 2;
+    var x = Math.sin(a) * rr, z = Math.cos(a) * rr;
+    var y = ceilAt(rr) - 1.1 - rnd() * 0.9;
+    var sc = 0.82 + rnd() * 0.62;
+    lists[i % 3].push({
+      p: [x, y, z],
+      r: [0.05 + (rnd() - 0.5) * 0.32, a + (rnd() - 0.5) * 1.4, (rnd() - 0.5) * 0.28],
+      s: [sc, sc, sc]
+    });
+  }
+  var geo = sailGeo();
+  for (var k = 0; k < 3; k++) {
+    if (!lists[k].length) continue;
+    var mat = new T.MeshStandardMaterial({
+      color: cols[k], roughness: 0.72, metalness: 0.08, side: T.DoubleSide,
+      emissive: 0x3c2a14, emissiveIntensity: 0.35, envMapIntensity: 0.7
+    });
+    ctx.root.add(inst(geo, mat, lists[k]));
+  }
+}
+/* 하얀 원통형 펜던트 조명 — 천장에서 서로 다른 높이로 내려오는 긴 조명 */
+function pendantLights(ctx, o) {
+  var m = ctx.mats, n = o.n || 110, R = 33;
+  var rnd = seeded(o.seed || 4242);
+  var list = [], glow = [], cables = [];
+  function ceilAt(r) { return 13.8 + (1 - (r - 1.6) / (R - 1.6)) * 7.4; }
+  for (var i = 0; i < n; i++) {
+    var rr = Math.sqrt(rnd() * (o.rMax * o.rMax - o.rMin * o.rMin) + o.rMin * o.rMin);
+    var a = rnd() * Math.PI * 2;
+    var x = Math.sin(a) * rr, z = Math.cos(a) * rr;
+    var top = ceilAt(rr);
+    var hh = 0.78 + rnd() * 0.5;
+    var bot = Math.min(top - 1.8, 9.4 + rnd() * 3.4 - rr * 0.035);
+    list.push({ p: [x, bot + hh / 2, z], s: [1, hh, 1] });
+    glow.push({ p: [x, bot - 0.004, z], r: [Math.PI / 2, 0, 0] });
+    cables.push(x, top, z, x, bot + hh, z);
+  }
+  ctx.glowMats.push(m.lampWhite);
+  ctx.root.add(inst(new T.CylinderGeometry(0.155, 0.175, 1, 12, 1, true), m.lampWhite, list));
+  var capMat = new T.MeshStandardMaterial({ color: 0xfff8ea, emissive: 0xffedc8, emissiveIntensity: 1.35, roughness: 0.5 });
+  ctx.glowMats.push(capMat);
+  ctx.root.add(inst(new T.CircleGeometry(0.15, 12), capMat, glow));
+  var cg = new T.BufferGeometry();
+  cg.setAttribute('position', new T.Float32BufferAttribute(cables, 3));
+  var lines = new T.LineSegments(cg, new T.LineBasicMaterial({ color: 0x8d8472, transparent: true, opacity: 0.4 }));
+  lines.frustumCulled = false;
+  ctx.root.add(lines);
+}
+/* 천장 매립 다운라이트 — 별빛처럼 촘촘한 작은 조명 */
+function ceilingDots(ctx, o) {
+  var R = 33, rnd = seeded(o.seed || 1337);
+  var list = [];
+  function ceilAt(r) { return 13.8 + (1 - (r - 1.6) / (R - 1.6)) * 7.4; }
+  for (var i = 0; i < (o.n || 170); i++) {
+    var rr = Math.sqrt(rnd()) * 32;
+    var a = rnd() * Math.PI * 2;
+    list.push({ p: [Math.sin(a) * rr, ceilAt(rr) - 0.1, Math.cos(a) * rr] });
+  }
+  var mat = new T.MeshStandardMaterial({ color: 0xfff4dc, emissive: 0xffe4b6, emissiveIntensity: 1.5, roughness: 0.4 });
+  ctx.glowMats.push(mat);
+  ctx.root.add(inst(new T.SphereGeometry(0.075, 6, 5), mat, list));
+}
+
+/* ============================================================
+   연주 모션 — 재생 상태(PLAYING) · 미리보기 토글에 따라
+   현악 보잉 / 관악 호흡 / 타악 스틱 / 지휘자 박자에 맞춘 동작
+   ============================================================ */
+var TWO_PI = Math.PI * 2;
+var COND4 = [[0.0, 0.16], [0.17, 0.02], [-0.17, 0.04], [0.03, 0.22]];
+var COND3 = [[0.0, 0.18], [0.18, 0.03], [-0.16, 0.10]];
+var _mv = new T.Vector3(), _mq = new T.Quaternion(), _mq2 = new T.Quaternion(), _me = new T.Euler(), _mm = new T.Matrix4(), _msc = new T.Vector3();
+
+function tempoFor(v) {
+  var t = v && v.title ? v.title : '';
+  if (/샤콘|Chaconne/i.test(t)) return { bpm: 58, meter: 3 };
+  if (/골드베르크|Goldberg/i.test(t)) return { bpm: 70, meter: 3 };
+  if (/브란덴부르크|Brandenburg/i.test(t)) return { bpm: 112, meter: 4 };
+  if (/쇼스타코비치|Shostakovich/i.test(t)) return { bpm: 102, meter: 4 };
+  if (/바그너|Wagner|탄호이저|네덜란드인|라인의 황금|반지/i.test(t)) return { bpm: 84, meter: 4 };
+  if (/말러|Mahler/i.test(t)) return { bpm: 76, meter: 4 };
+  if (/브루크너|Bruckner/i.test(t)) return { bpm: 74, meter: 4 };
+  if (/차이콥스키|Tchaikovsky/i.test(t)) return { bpm: 88, meter: 4 };
+  if (/림스키|Scheherazade|셰에라자드/i.test(t)) return { bpm: 96, meter: 4 };
+  if (/Adagio|Largo|Lento|Grave/i.test(t)) return { bpm: 56, meter: 4 };
+  if (/Allegro|Presto|Vivace/i.test(t)) return { bpm: 128, meter: 4 };
+  return { bpm: 92, meter: 4 };
+}
+
+function msSway(ms, amp) {
+  var bp = MOTION.beat * TWO_PI + ms.ph;
+  ms.bp = bp;
+  var x, y, z;
+  if (ms.kind === 'vln') {
+    x = 0.020 * Math.sin(bp + 0.4) + 0.010 * Math.sin(bp * 0.5);
+    z = 0.042 * Math.sin(bp);
+    y = 0.030 * Math.sin(bp * 0.25 + ms.ph * 2);
+  } else if (ms.kind === 'cello') {
+    x = 0.016 * Math.sin(bp + 0.8);
+    z = 0.030 * Math.sin(bp + 0.6);
+    y = 0.026 * Math.sin(bp * 0.25 + ms.ph * 2);
+  } else if (ms.kind === 'perc') {
+    x = 0.020 + 0.030 * Math.sin(bp);
+    z = 0.024 * Math.sin(bp * 0.5 + ms.ph);
+    y = 0.022 * Math.sin(bp * 0.25);
+  } else {
+    var w = bp * 0.5;
+    x = 0.017 * Math.sin(w + 0.3);
+    z = 0.024 * Math.sin(w * 0.5 + ms.ph);
+    y = 0.032 * Math.sin(w * 0.33 + ms.ph * 1.4);
+  }
+  ms.sx = amp * x; ms.sy = amp * y; ms.sz = amp * z;
+}
+
+function applyOrchestraMotion(amp) {
+  if (!current || !current.motionSets) return;
+  var mss = current.musicians || [];
+  for (var mi = 0; mi < mss.length; mi++) msSway(mss[mi], amp);
+  var sets = current.motionSets;
+  for (var si = 0; si < sets.length; si++) {
+    var im = sets[si].im, list = sets[si].list;
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i], a = it.a, ms = a.ms;
+      var sx = ms.sx, sy = ms.sy, sz = ms.sz;
+      var bp = ms.bp;
+      var dx = 0, dy = 0, dz = 0, erx = 0, ery = 0, erz = 0;
+      if (a.t === 'bow') {
+        if (a.k === 'vln') {
+          dx = amp * 0.17 * Math.sin(bp);
+          dy = amp * 0.034 * Math.pow(Math.abs(Math.cos(bp)), 4);
+          dz = amp * 0.02 * Math.cos(bp);
+          erz = amp * 0.10 * Math.cos(bp);
+        } else {
+          dx = amp * 0.155 * Math.sin(bp);
+          dy = amp * 0.024 * Math.pow(Math.abs(Math.cos(bp)), 4);
+          dz = amp * 0.032 * Math.cos(bp);
+          erz = amp * 0.075 * Math.cos(bp);
+        }
+      } else if (a.t === 'inst') {
+        if (a.k === 'vln') { dy = amp * 0.007 * Math.sin(bp * 2); erx = amp * 0.012 * Math.sin(bp); }
+        else if (a.k === 'cello') { erx = amp * 0.008 * Math.sin(bp); }
+        else if (a.k === 'horn') { erx = amp * 0.022 * Math.sin(bp * 0.5); dy = amp * 0.008 * Math.sin(bp * 0.5 + 0.4); }
+        else if (a.k === 'brass') { dy = amp * 0.012 * Math.pow(0.5 + 0.5 * Math.sin(bp * 0.5), 2); erx = amp * 0.02 * Math.sin(bp * 0.5 + 0.4); }
+        else { dy = amp * 0.008 * Math.sin(bp * 0.5 + 0.5); erx = amp * 0.015 * Math.sin(bp * 0.5); } /* 목관 호흡 */
+      } else if (a.t === 'stick') {
+        var hit = Math.pow(0.5 + 0.5 * Math.sin(ms.bp + (a.side > 0 ? Math.PI : 0)), 5);
+        erx = amp * (-0.32 + 0.86 * hit);
+      }
+      /* 몸 중심(ms) 기준 상대 좌표를 몸 흔들림만큼 회전 */
+      _me.set(sx, sy, sz, 'XYZ');
+      _mq.setFromEuler(_me);
+      var lx = it.p[0] - ms.x, ly = it.p[1] - ms.y, lz = it.p[2] - ms.z;
+      _mv.set(lx, ly, lz).applyQuaternion(_mq);
+      _mv.x += ms.x + dx; _mv.y += ms.y + dy; _mv.z += ms.z + dz;
+      _me.set(it.r[0] + sx + erx, it.r[1] + sy + ery, it.r[2] + sz + erz, 'XYZ');
+      _mq2.setFromEuler(_me);
+      _msc.set(it.s[0], it.s[1], it.s[2]);
+      _mm.compose(_mv, _mq2, _msc);
+      im.setMatrixAt(i, _mm);
+    }
+    im.instanceMatrix.needsUpdate = true;
+  }
+}
+
+function updateConductor(amp) {
+  if (!current || !current.baton) return;
+  var b = MOTION.beat, meter = MOTION.meter || 4;
+  var u = b - Math.floor(b), bi = Math.floor(b) % meter;
+  /* 한 박 안에서: 빠르게 내려찍고(0→1, 앞 18%) 천천히 되돌아오는(1→0) 스트로크 */
+  var stroke = u < 0.18 ? Math.sin(Math.PI * 0.5 * (u / 0.18)) : Math.sin(Math.PI * 0.5 * (1 - (u - 0.18) / 0.82));
+  var pat = meter === 3 ? COND3 : COND4;
+  var cur = pat[bi], nxt = pat[(bi + 1) % meter];
+  var bl = u < 0.55 ? 0 : (u - 0.55) / 0.45;
+  bl = bl * bl * (3 - 2 * bl);
+  var pz = cur[0] + (nxt[0] - cur[0]) * bl;
+  var px = cur[1] + (nxt[1] - cur[1]) * bl;
+  var slow = Math.sin(MOTION.beat * Math.PI * 2 / (meter * 2));
+  var rArm = current.condArmR, lArm = current.condArmL;
+  if (rArm) {
+    rArm.rotation.x = amp * (px - 0.34 * stroke + 0.02 * slow);
+    rArm.rotation.z = amp * (pz + 0.05 * stroke);
+  }
+  if (lArm) {
+    lArm.rotation.x = amp * (0.10 + 0.14 * Math.sin(MOTION.beat * 1.7 + 0.6) + 0.10 * Math.sin(MOTION.beat * 0.61) + 0.12 * stroke * (bi === 0 ? 1 : 0.35));
+    lArm.rotation.z = amp * (0.10 * Math.sin(MOTION.beat * 1.13 + 1.1));
+  }
+  if (current.baton) {
+    var bz = current.batonBaseZ === undefined ? -0.75 : current.batonBaseZ;
+    current.baton.rotation.z = bz + amp * (0.34 * (stroke - 0.5) + 0.08 * slow);
+    current.baton.rotation.x = amp * 0.18 * Math.cos(Math.PI * Math.min(1, u / 0.18));
+  }
+  if (current.condBody) {
+    current.condBody.rotation.x = amp * (0.022 + 0.032 * stroke);
+    current.condBody.rotation.z = amp * (0.018 * Math.sin(MOTION.beat * Math.PI * 0.5));
+  }
+}
+
+function updateOrchestraMotion(dt) {
+  var target = (MOTION.playing || MOTION.preview) ? 1 : 0;
+  if (target > 0) MOTION.settled = false;
+  MOTION.amp += (target - MOTION.amp) * Math.min(1, dt * 2.8);
+  if (MOTION.amp < 0.004 && target === 0) {
+    if (!MOTION.settled) {
+      MOTION.amp = 0;
+      applyOrchestraMotion(0);
+      updateConductor(0);
+      MOTION.settled = true;
+    }
+    return;
+  }
+  MOTION.beat += dt * (MOTION.bpm / 60) * (0.4 + 0.6 * MOTION.amp);
+  applyOrchestraMotion(MOTION.amp);
+  updateConductor(MOTION.amp);
+}
+
 /* ------------------------------------------------------------- 홀별 마감 */
 function dressBerlin(ctx) {
   var m = ctx.mats, R = 33, lights = [];
-  /* 나무 띠 경계의 금장 몰딩 · 벽 기둥 */
-  [2.02, 5.82, 9.62].forEach(function (yy) {
-    sTorus(ctx, R - 0.16, 0.06, m.gold, 0, yy, 0, Math.PI / 2, 0, 0, Math.PI * 2);
-  });
-  for (var i = 0; i < 24; i++) {
-    var a = (i / 24) * Math.PI * 2;
-    var x = Math.cos(a) * (R - 0.26), z = Math.sin(a) * (R - 0.26);
-    sBox(ctx, 0.34, 7.4, 0.14, m.wood, x, 6.2, z, -a + Math.PI / 2);
-    sBox(ctx, 0.58, 0.22, 0.3, m.gold, x, 10.02, z, -a + Math.PI / 2);
-    sBox(ctx, 0.46, 0.16, 0.26, m.brass, x, 2.36, z, -a + Math.PI / 2);
+  /* 벽면 원목 수직 리브 (뒤쪽 합창석 패널 구역은 비움) + 금장 몰딩 */
+  for (var i = 0; i < 36; i++) {
+    var a = (i / 36) * Math.PI * 2;
+    var x = Math.sin(a) * (R - 0.14), z = Math.cos(a) * (R - 0.14);
+    if (z < -R * 0.86) continue;
+    sBox(ctx, 0.14, 9.0, 0.08, m.wood, x, 5.6, z, a);
   }
-  /* 테라스 단차 마감 + 측면 안전등 */
-  [[13.0, 2.3], [18.9, 4.4], [24.8, 6.5]].forEach(function (tr) {
-    sTorus(ctx, tr[0] + 0.02, 0.055, m.brass, 0, tr[1] + 0.03, 0, Math.PI / 2, 0, 0, Math.PI * 2);
-    for (var k = 0; k < 40; k++) {
-      var ang = (k / 40) * Math.PI * 2;
-      lights.push({ p: [Math.cos(ang) * (tr[0] + 0.18), tr[1] + 0.1, Math.sin(ang) * (tr[0] + 0.18)], r: [0, -ang, 0] });
-    }
-  });
-  stepLights(ctx, lights);
-  /* 테라스 사이 계단 */
-  [[18.2, 2.3, 18.9, 4.4], [24.1, 4.4, 24.8, 6.5]].forEach(function (pr) {
-    [0.62, 2.52].forEach(function (a) {
-      for (var s = 0; s < 4; s++) {
-        var rr = pr[0] + (pr[2] - pr[0]) * (s + 1) / 4;
-        var yy = pr[1] + (pr[3] - pr[1]) * (s + 0.6) / 4;
-        sBox(ctx, 1.9, yy, (pr[2] - pr[0]) / 4 + 0.06, m.woodDark,
-          Math.cos(a) * rr, yy / 2, Math.sin(a) * rr, -a + Math.PI / 2);
-      }
-    });
-  });
+  sTorus(ctx, R - 0.22, 0.05, m.gold, 0, 10.05, 0, Math.PI / 2, 0, 0, Math.PI * 2);
+  sTorus(ctx, R - 0.22, 0.06, m.woodDark, 0, 2.1, 0, Math.PI / 2, 0, 0, Math.PI * 2);
+
   /* 무대 앞 발조명 */
   var foot = [];
-  for (var f = 0; f < 26; f++) {
-    var af = (f / 26) * Math.PI * 2;
-    foot.push({ p: [Math.cos(af) * 10.1, 1.45, Math.sin(af) * 10.1], r: [0, -af, 0] });
+  for (var f = 0; f < 32; f++) {
+    var af = (f / 32) * Math.PI * 2;
+    foot.push({ p: [Math.sin(af) * 10.2, 1.46, Math.cos(af) * 10.2], r: [0, af, 0] });
   }
   stepLights(ctx, foot);
-  sTorus(ctx, 10.15, 0.05, m.brass, 0, 1.42, 0, Math.PI / 2, 0, 0, Math.PI * 2);
+  sTorus(ctx, 10.22, 0.035, m.woodDark, 0, 1.43, 0, Math.PI / 2, 0, 0, Math.PI * 2);
+
   /* 합창석 단 */
   [2.6, 3.05, 3.5].forEach(function (yy, k) {
     sBox(ctx, 15.0, yy, 1.2, m.woodDark, 0, yy / 2, -13.4 - k * 1.15);
@@ -1592,6 +1937,8 @@ function dressVienna(ctx) {
       var bx0 = sgn * (xpos - wpx / 2 + 0.06);
       for (k = 0; k < 20; k++) sCyl(ctx, 0.035, 0.045, 0.78, 6, m.gold, bx0, y + 0.55, -18 + k * 1.75);
       sBox(ctx, 0.16, 0.09, D - 12, m.brass, bx0, y + 0.99, 1);
+      sBox(ctx, 0.035, 0.035, D - 12, m.metal, bx0, y + 1.14, 1);
+      for (k = 0; k < 7; k++) sCyl(ctx, 0.014, 0.014, 0.2, 5, m.metal, bx0, y + 1.05, -18 + k * 6.4);
       sBox(ctx, 0.22, 0.18, D - 12, m.gold, sgn * (xpos + wpx / 2 - 0.1), y - 0.12, 1);
     });
   });
@@ -1628,6 +1975,8 @@ function dressSuntory(ctx) {
       var bx0 = sgn * (xpos - wpx / 2 + 0.05);
       for (k = 0; k < 16; k++) sCyl(ctx, 0.032, 0.042, 0.76, 6, m.brass, bx0, y + 0.53, -10 + k * 1.75);
       sBox(ctx, 0.17, 0.08, 26, m.gold, bx0, y + 0.97, 2);
+      sBox(ctx, 0.035, 0.035, 26, m.metal, bx0, y + 1.13, 2);
+      for (k = 0; k < 5; k++) sCyl(ctx, 0.014, 0.014, 0.2, 5, m.metal, bx0, y + 1.04, -10 + k * 6);
       sBox(ctx, 0.2, 0.16, 26, m.brass, sgn * (xpos + wpx / 2 - 0.08), y - 0.12, 2);
     });
   });
@@ -1656,6 +2005,8 @@ function dressBayreuth(ctx) {
   /* 후면 갤러리 난간 */
   for (k = 0; k < 18; k++) sCyl(ctx, 0.03, 0.04, 0.78, 6, m.brass, -9 + k * 1.05, 9.35, 18.6);
   sBox(ctx, 19, 0.09, 0.14, m.gold, 0, 9.78, 18.6);
+  sBox(ctx, 18.6, 0.035, 0.035, m.metal, 0, 9.97, 18.6);
+  for (k = 0; k < 7; k++) sCyl(ctx, 0.015, 0.015, 0.2, 5, m.metal, -9 + k * 3, 9.87, 18.6);
   /* 경사 객석 통로 안전등 */
   var lights = [];
   for (var r = 0; r < 26; r += 2) {
@@ -1706,71 +2057,149 @@ function dressParis(ctx) {
    ======================================================================= */
 function buildBerlin() {
   var h = findHall('berlin'), ctx = newCtx(h), m = ctx.mats, R = 33;
+  var aisle = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
 
-  var floor = new T.Mesh(new T.CircleGeometry(R, 64), m.carpet);
+  /* 바닥 — 밝은 참나무 마룻바닥 */
+  var floor = new T.Mesh(new T.CircleGeometry(R, 72), m.floor);
   floor.rotation.x = -Math.PI / 2; ctx.root.add(floor);
 
-  var wallMat = m.wall.clone(); wallMat.side = T.BackSide;
-  var wall = new T.Mesh(new T.CylinderGeometry(R, R, 14, 64, 1, true), wallMat);
-  wall.position.y = 7; ctx.root.add(wall);
+  /* 외벽 — 밝고 따뜻한 오프화이트 회벽 */
+  var wallMat = m.plaster.clone(); wallMat.side = T.BackSide;
+  var wall = new T.Mesh(new T.CylinderGeometry(R, R, 14.2, 72, 1, true), wallMat);
+  wall.position.y = 7.1; ctx.root.add(wall);
 
-  /* 나무 띠 */
-  [2.6, 6.4, 10.2].forEach(function (yy) {
+  /* 벽 하단 원목 걸레받이 · 중간 원목 띠 */
+  var bandMat = m.wood.clone(); bandMat.side = T.BackSide;
+  var band = new T.Mesh(new T.CylinderGeometry(R - 0.06, R - 0.06, 1.5, 72, 1, true), bandMat);
+  band.position.y = 0.75; ctx.root.add(band);
+  [6.05, 9.75].forEach(function (yy) {
     var ringMat = m.wood.clone(); ringMat.side = T.BackSide;
-    var ring = new T.Mesh(new T.CylinderGeometry(R - 0.12, R - 0.12, 1.15, 64, 1, true), ringMat);
+    var ring = new T.Mesh(new T.CylinderGeometry(R - 0.09, R - 0.09, 0.42, 72, 1, true), ringMat);
     ring.position.y = yy; ctx.root.add(ring);
   });
+  /* 무대 뒤(합창석·오르간 뒤) 따뜻한 목재 패널 */
+  var backMat = m.wood.clone(); backMat.side = T.DoubleSide;
+  var back = new T.Mesh(new T.CylinderGeometry(R - 0.3, R - 0.3, 8.4, 24, 1, true, Math.PI - 0.56, 1.12), backMat);
+  back.position.y = 6.3; ctx.root.add(back);
+  sTorus(ctx, R - 0.34, 0.07, m.woodDark, 0, 2.1, 0, Math.PI / 2, 0, 0, Math.PI * 2);
 
-  /* 텐트형 천장 */
-  var tentGeo = new T.CylinderGeometry(1.5, R * 1.01, 7.4, 7, 1, true);
-  var tentMat = m.woodDark.clone(); tentMat.side = T.DoubleSide;
-  var tent = new T.Mesh(tentGeo, tentMat);
-  tent.position.y = 17.5; ctx.root.add(tent);
-  var ribs = new T.LineSegments(
-    new T.EdgesGeometry(tentGeo),
-    new T.LineBasicMaterial({ color: 0xd9b26a, transparent: true, opacity: 0.24 })
-  );
-  ribs.position.copy(tent.position); ctx.root.add(ribs);
+  /* 천장 — 따뜻한 목재 텐트형 돔 + 방사형 리브 */
+  var ceilMat = m.ceil.clone(); ceilMat.side = T.DoubleSide;
+  var ceilGeo = new T.CylinderGeometry(1.6, R * 1.01, 7.4, 32, 1, true);
+  var ceil = new T.Mesh(ceilGeo, ceilMat);
+  ceil.position.y = 17.5; ctx.root.add(ceil);
+  /* 돔 꼭대기 마감 — 원형 캡 · 황금 링 · 장식 */
+  var capDisc = new T.Mesh(new T.CircleGeometry(1.62, 24), m.ceil);
+  capDisc.rotation.x = Math.PI / 2; capDisc.position.y = 21.14; ctx.root.add(capDisc);
+  var capRing = new T.Mesh(new T.TorusGeometry(1.6, 0.07, 6, 32), m.brass);
+  capRing.rotation.x = Math.PI / 2; capRing.position.y = 21.14; ctx.root.add(capRing);
+  var apex = new T.Mesh(new T.SphereGeometry(0.38, 10, 8), m.gold);
+  apex.position.set(0, 20.92, 0); ctx.root.add(apex);
+  for (var ri = 0; ri < 16; ri++) {
+    var ra = (ri / 16) * Math.PI * 2;
+    sBar(ctx, [Math.sin(ra) * 3.0, 20.95, Math.cos(ra) * 3.0], [Math.sin(ra) * R * 0.995, 13.95, Math.cos(ra) * R * 0.995], 0.07, m.woodDark);
+  }
+  var rim = new T.Mesh(new T.TorusGeometry(R * 0.985, 0.14, 6, 72), m.brass);
+  rim.rotation.x = Math.PI / 2; rim.position.y = 13.95; ctx.root.add(rim);
+  houseLight(ctx, [0, 14.5, 0], 1.2, 46, 0xffdcb0);
+  [[0, 9.4, -19], [0, 9.4, 19], [-19, 9.4, 0], [19, 9.4, 0]].forEach(function (pp) {
+    houseLight(ctx, pp, 0.5, 36, 0xffd9aa);
+  });
 
-  var rim = new T.Mesh(new T.TorusGeometry(R * 0.98, 0.14, 6, 64), m.brass);
-  rim.rotation.x = Math.PI / 2; rim.position.y = 13.8; ctx.root.add(rim);
-  var apex = new T.Mesh(new T.SphereGeometry(0.5, 10, 8), m.gold);
-  apex.position.set(0, 21, 0); ctx.root.add(apex);
-  houseLight(ctx, [0, 14.5, 0], 1.1, 40, 0xffdcb0);
+  /* 천장 디테일 — 하얀 원통형 펜던트 · 황금빛 음향 돛 · 매립 다운라이트 */
+  pendantLights(ctx, { n: 128, rMin: 2.5, rMax: 31.5, seed: 4221 });
+  acousticSails(ctx, { n: 16, rMin: 4, rMax: 23, seed: 7711 });
+  ceilingDots(ctx, { n: 190, rMin: 2, rMax: 31.5, seed: 1337 });
 
-  /* 포도밭 테라스 */
+  /* 포도밭 테라스 — 회벽 파라펫 + 원목 캡 + 검은 금속 난간 + 원목 계단 */
   var tiers = [[13.0, 18.2, 2.3], [18.9, 24.1, 4.4], [24.8, 30.4, 6.5]];
+  var prevY = 0;
+  var stLights = [];
   tiers.forEach(function (tr, ti) {
-    var ring = new T.Mesh(new T.RingGeometry(tr[0], tr[1], 64), m.wood);
-    ring.rotation.x = -Math.PI / 2; ring.position.y = tr[2]; ctx.root.add(ring);
+    var rIn = tr[0], rOut = tr[1], ty = tr[2];
+    var ring = new T.Mesh(new T.RingGeometry(rIn, rOut, 72), m.wood);
+    ring.rotation.x = -Math.PI / 2; ring.position.y = ty; ctx.root.add(ring);
 
-    var skirtMat = m.woodDark.clone(); skirtMat.side = T.DoubleSide;
-    var skirt = new T.Mesh(new T.CylinderGeometry(tr[0], tr[0], tr[2], 64, 1, true), skirtMat);
-    skirt.position.y = tr[2] / 2; ctx.root.add(skirt);
+    var skirtMat = m.plaster.clone(); skirtMat.side = T.DoubleSide;
+    var skirt = new T.Mesh(new T.CylinderGeometry(rIn, rIn, ty, 72, 1, true), skirtMat);
+    skirt.position.y = ty / 2; ctx.root.add(skirt);
 
-    var rail = new T.Mesh(new T.TorusGeometry(tr[1] - 0.08, 0.05, 5, 64), m.brass);
-    rail.rotation.x = Math.PI / 2; rail.position.y = tr[2] + 0.95; ctx.root.add(rail);
+    /* 파라펫 띠 4개(계단 통로마다 끊음) + 원목 캡 + 금속 난간 · 동자 */
+    var pr = rIn + 0.2;
+    for (var ai = 0; ai < 4; ai++) {
+      var a0 = aisle[ai] + 0.10;
+      var a1 = (ai < 3 ? aisle[ai + 1] : aisle[0] + Math.PI * 2) - 0.10;
+      var parMat = m.plaster.clone(); parMat.side = T.DoubleSide;
+      var par = new T.Mesh(new T.CylinderGeometry(pr, pr, 0.56, 16, 1, true, a0, a1 - a0), parMat);
+      par.position.y = ty + 0.28; ctx.root.add(par);
+      sArcBar(ctx, pr, ty + 0.58, a0, a1, 0.042, m.wood);
+      sArcBar(ctx, pr, ty + 0.86, a0, a1, 0.022, m.metal);
+      var nPost = Math.max(3, Math.round((a1 - a0) * pr / 1.6));
+      for (var pi = 0; pi <= nPost; pi++) {
+        var pa = a0 + (a1 - a0) * pi / nPost;
+        sCyl(ctx, 0.014, 0.014, 0.28, 5, m.metal, Math.sin(pa) * pr, ty + 0.72, Math.cos(pa) * pr);
+      }
+    }
 
+    /* 계단 통로 — 밝은 원목 계단 4단 + 스텝 조명 + 검은 금속 난간 */
+    for (var si = 0; si < 4; si++) {
+      var sa = aisle[si];
+      var steps = 4;
+      var rB = rIn - 1.7, rT = rIn + 0.55;
+      for (var st = 0; st < steps; st++) {
+        var rm = rB + (rT - rB) * (st + 0.5) / steps;
+        var yTop = prevY + (ty - prevY) * (st + 1) / steps;
+        var depth = (rT - rB) / steps;
+        sBox(ctx, 1.9, yTop, depth, m.wood, Math.sin(sa) * rm, yTop / 2, Math.cos(sa) * rm, sa);
+        var eR = rB + (rT - rB) * st / steps + 0.04;
+        stLights.push({ p: [Math.sin(sa) * eR, yTop - 0.14, Math.cos(sa) * eR], r: [0, sa + Math.PI, 0] });
+      }
+      var sideOff = 0.96;
+      [-1, 1].forEach(function (sgn) {
+        var ax = Math.cos(sa) * sideOff * sgn, az = -Math.sin(sa) * sideOff * sgn;
+        var bx0 = Math.sin(sa) * rB + ax, bz0 = Math.cos(sa) * rB + az;
+        var bx1 = Math.sin(sa) * rT + ax, bz1 = Math.cos(sa) * rT + az;
+        sBar(ctx, [bx0, prevY + 0.92, bz0], [bx1, ty + 0.92, bz1], 0.028, m.metal);
+        sCyl(ctx, 0.018, 0.018, 0.92, 5, m.metal, bx0, prevY + 0.46, bz0);
+        sCyl(ctx, 0.018, 0.018, 0.92, 5, m.metal, bx1, ty + 0.46, bz1);
+      });
+    }
+
+    /* 객석 — 계단 통로·좌석 프리셋 자리는 비움 */
+    var clear = [[0, 15.2], [-16.5, 9], [0, 26], [0, -13]];
+    aisle.forEach(function (sa) {
+      [rIn + 0.9, rIn + 2.4, rIn + 3.9].forEach(function (rr) {
+        clear.push([Math.sin(sa) * rr, Math.cos(sa) * rr, 1.25]);
+      });
+    });
     var pts = [];
     for (var r = 0; r < 3; r++) {
       var rad = tr[0] + 1.1 + r * 1.5;
       var n = Math.round(rad * 6.0);
       for (var k = 0; k < n; k++) {
         if (k % 16 < 1) continue;
-        var a = (k / n) * Math.PI * 2;
-        var x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+        var ang = (k / n) * Math.PI * 2;
+        var x = Math.cos(ang) * rad, z = Math.sin(ang) * rad;
         pts.push({ x: x, y: tr[2] + 0.05, z: z, ry: Math.atan2(-x, -z) });
       }
     }
-    seats(ctx, pts, { fill: 0.78, clear: [[0, 15.2], [-16.5, 9], [0, 26], [0, -13]] });
+    seats(ctx, pts, { fill: 0.78, clear: clear });
     if (ti < 2) houseLight(ctx, [Math.cos(0.9) * (tr[0] + 2), tr[2] + 2.6, Math.sin(0.9) * (tr[0] + 2)], 0.5, 18);
+    prevY = ty;
   });
+  stepLights(ctx, stLights);
 
-  /* 원형 무대 */
-  var stg = new T.Mesh(new T.CylinderGeometry(9.6, 9.8, 1.4, 64), m.stage);
+  /* 원형 무대 — 밝고 따뜻한 나뭇결, 뒤쪽에 한 단 높은 라이저(관악·타악) */
+  var stg = new T.Mesh(new T.CylinderGeometry(9.6, 9.75, 1.4, 72), m.stage);
   stg.position.y = 0.7; ctx.root.add(stg);
-  var trim = new T.Mesh(new T.TorusGeometry(9.7, 0.07, 6, 64), m.brass);
-  trim.rotation.x = Math.PI / 2; trim.position.y = 1.4; ctx.root.add(trim);
+  var trim = new T.Mesh(new T.TorusGeometry(9.68, 0.06, 6, 72), m.brass);
+  trim.rotation.x = Math.PI / 2; trim.position.y = 1.42; ctx.root.add(trim);
+  var ris = new T.Mesh(new T.CylinderGeometry(6.5, 6.5, 0.28, 48), m.stage);
+  ris.scale.z = 0.5;
+  ris.position.set(0, 1.4 + 0.14, -2.7); ctx.root.add(ris);
+  var risTrim = new T.Mesh(new T.TorusGeometry(6.5, 0.045, 5, 48), m.woodDark);
+  risTrim.rotation.x = Math.PI / 2; risTrim.scale.y = 0.5; risTrim.position.set(0, 1.68, -2.7); ctx.root.add(risTrim);
+
   orchestra(ctx, { z: 4.0, y: 1.4, half: 8.2, depth: 2.2, rowGap: 1.08 });
   dressBerlin(ctx);
 
@@ -1786,13 +2215,18 @@ function buildBerlin() {
   seats(ctx, choir, { fill: 0.65, clear: [[0, -14.4]] });
   organ(ctx, 8.5, 7.5, 3.2, -18.6);
 
+  /* 조명 — 무대 위 따뜻한 핀스포트 집중(연주 중 객석 소등 시 극적인 콘트라스트) */
   beam(ctx, [-1.5, 14.5, 7.5], [0, 1.6, -0.5], 0.3, 4.2, 0xffd9a0, 0.055);
   beam(ctx, [4.5, 13.8, 5.5], [1.5, 1.6, 0.5], 0.25, 3.0, 0xffe2b4, 0.045);
   beam(ctx, [-5.5, 13.8, 3.5], [-2.0, 1.6, 0.5], 0.25, 3.0, 0xffe2b4, 0.045);
-  spot(ctx, [0, 13.5, 6], [0, 1.8, 0], 1.25, 0.6, true);
-  spot(ctx, [-8.5, 11.5, -1], [0, 1.8, 0], 0.55, 0.7);
-  spot(ctx, [8.5, 11.5, -1], [0, 1.8, 0], 0.55, 0.7);
-  spot(ctx, [0, 10.5, -12], [0, 2, -6], 0.35, 0.7);
+  beam(ctx, [0, 14.2, -4.5], [0, 1.7, 0.5], 0.26, 3.2, 0xffe0ac, 0.04);
+  spot(ctx, [0, 13.6, 6.5], [0, 1.8, 2.4], 1.45, 0.58, true);
+  spot(ctx, [-8.5, 11.8, 1.5], [-4.6, 1.8, 2.4], 0.7, 0.5);
+  spot(ctx, [8.5, 11.8, 1.5], [4.6, 1.8, 2.4], 0.7, 0.5);
+  spot(ctx, [0, 11.8, -10.5], [0, 2.0, -4.2], 0.6, 0.55);
+  spot(ctx, [-6, 12.4, -6.5], [-3.2, 1.8, -0.4], 0.55, 0.42);
+  spot(ctx, [6, 12.4, -6.5], [3.2, 1.8, -0.4], 0.55, 0.42);
+  spot(ctx, [0, 12.8, 12.5], [0, 1.8, 6.2], 0.55, 0.38);
 
   return ctx;
 }
@@ -2092,6 +2526,12 @@ function buildParis() {
     }
     var tube = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 90, rb[2], 8, false), m.silver);
     ctx.root.add(tube);
+    var rpts = [];
+    for (i = 0; i <= 40; i++) {
+      a = a0 + (a1 - a0) * i / 40;
+      rpts.push(new T.Vector3(Math.cos(a) * (rb[0] - 0.62), rb[1] + 0.95, Math.sin(a) * (rb[0] - 0.62) - 7));
+    }
+    ctx.root.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(rpts), 70, 0.03, 5, false), m.metal));
 
     var band = new T.Mesh(new T.RingGeometry(rb[0] - 2.4, rb[0] - 0.12, 56, 1, a0, a1 - a0), m.woodDark);
     band.rotation.x = -Math.PI / 2;
@@ -2258,6 +2698,8 @@ function buildSalzburg() {
   /* 후면 발코니 */
   bx(ctx, W - 7, 0.4, 5.6, m.wood, 0, 7.6, 16.6);
   bx(ctx, W - 7, 0.95, 0.14, m.brass, 0, 8.2, 13.9);
+  sBox(ctx, W - 7, 0.035, 0.035, m.metal, 0, 8.96, 13.9);
+  for (var mk4 = 0; mk4 < 14; mk4++) sCyl(ctx, 0.014, 0.014, 0.26, 5, m.metal, -22.5 + mk4 * 3.46, 8.83, 13.9);
   var bpts = [];
   for (var br = 0; br < 3; br++) {
     for (var bi = 0; bi < 28; bi++) {
@@ -2945,24 +3387,27 @@ function setView(mode, quiet) {
 /* --------------------------------------------------------- 조명 상태 */
 function applyPerf(p, force) {
   if (!current) return;
-  ambient.intensity = 0.13 * (1 - 0.8 * p) + 0.012;
-  hemi.intensity = 0.24 * (1 - 0.72 * p);
+  ambient.intensity = 0.12 * (1 - 0.90 * p) + 0.009;
+  hemi.intensity = 0.22 * (1 - 0.86 * p) + 0.008;
   current.house.forEach(function (l) {
-    l.intensity = l.userData.base * (1 - 0.94 * p);
+    l.intensity = l.userData.base * (1 - 0.985 * p);
   });
   current.stage.forEach(function (l) {
-    l.intensity = l.userData.base * (1 + 0.22 * p);
+    l.intensity = l.userData.base * (1 + 0.52 * p);
   });
   current.glowMats.forEach(function (mm) {
-    mm.emissiveIntensity = 1.2 * (1 - 0.88 * p) + 0.04;
+    mm.emissiveIntensity = 1.2 * (1 - 0.94 * p) + 0.02;
+  });
+  if (current.poolMats) current.poolMats.forEach(function (pm) {
+    pm.mat.opacity = pm.base * (0.42 + 0.8 * p);
   });
   current.beams.forEach(function (bm) {
-    bm.mat.opacity = bm.base * (0.5 + 1.5 * p);
+    bm.mat.opacity = bm.base * (0.45 + 2.1 * p);
   });
-  if (current.dust) current.dust.material.opacity = 0.16 + 0.34 * p;
-  if (current.standLamp) current.standLamp.opacity = 0.42 + 0.3 * p;
-  if (current.daisLamp) current.daisLamp.opacity = 0.6 + 0.35 * p;
-  renderer.toneMappingExposure = 1.0 - 0.1 * p;
+  if (current.dust) current.dust.material.opacity = 0.14 + 0.44 * p;
+  if (current.standLamp) current.standLamp.opacity = 0.4 + 0.42 * p;
+  if (current.daisLamp) current.daisLamp.opacity = 0.6 + 0.38 * p;
+  renderer.toneMappingExposure = 1.0 - 0.22 * p;
 }
 
 /* =======================================================================
@@ -3052,59 +3497,214 @@ function renderInfo() {
   $('noteHall').textContent = h.name;
 }
 
-/* --------------------------------------------------------- 무대 영상 패널 */
-var screenEl = $('screen');
-var screenBody = $('screenBody');
-var screenTitle = $('screenTitle');
-var screenOpenBtn = null;
+/* ------------------------------------------------- 무대 영상 → 오디오 바 (YouTube IFrame Player API)
+   실제 영상 화면은 보여주지 않고 소리 재생·제어만 오디오 도크에서 다룬다.
+   (YouTube 정책상 완전히 숨기면 재생이 멈출 수 있어, 도크 뒤에 320x180 투명 플레이어를 둚) */
+var AB = {
+  bar: null, title: null, sub: null, play: null, prev: null, next: null, cur: null, dur: null,
+  track: null, fill: null, knob: null, state: null, stateTxt: null, motion: null, mute: null, vol: null,
+  open: null, msg: null, host: null,
+  apiReady: false, apiLoading: false, player: null, ready: false, pstate: -1, videoId: null,
+  volume: 80, muted: false, durSec: 0, curSec: 0, pollAcc: 0, pending: null, err: null, seekDrag: false
+};
 
-function ensureOpenBtn() {
-  if (screenOpenBtn) return;
-  screenOpenBtn = document.createElement('button');
-  screenOpenBtn.className = 'btn btn-gold btn-sm';
-  screenOpenBtn.type = 'button';
-  screenOpenBtn.textContent = '▶ 무대 영상';
-  screenOpenBtn.style.cssText = 'position:absolute;left:12px;bottom:40px;z-index:9;display:none;box-shadow:0 6px 20px rgba(0,0,0,.5)';
-  screenOpenBtn.addEventListener('click', function () {
-    screenEl.style.display = '';
-    screenOpenBtn.style.display = 'none';
-  });
-  viewportEl.appendChild(screenOpenBtn);
+function abInit() {
+  AB.bar = $('audioBar'); AB.title = $('abTitle'); AB.sub = $('abSub'); AB.play = $('abPlay');
+  AB.prev = $('abPrev'); AB.next = $('abNext'); AB.cur = $('abCur'); AB.dur = $('abDur');
+  AB.track = $('abTrack'); AB.fill = $('abFill'); AB.knob = $('abKnob');
+  AB.state = $('abState'); AB.stateTxt = $('abStateTxt'); AB.motion = $('abMotion');
+  AB.mute = $('abMute'); AB.vol = $('abVol'); AB.open = $('abOpen'); AB.msg = $('abMsg');
+  AB.host = $('ytHost');
 }
 
-function renderScreen(autoplay) {
-  var h = hall(), v = nowVideo(h);
-  ensureOpenBtn();
-  screenTitle.textContent = v.title;
-  $('screenFoot').textContent = autoplay
-    ? '영상은 유튜브에서 재생됩니다. 화면을 드래그해 공연장을 둘러보세요.'
-    : '무대 위 연주를 켜면 3D 공간을 돌아다니며 들을 수 있습니다.';
+function fmtClock(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  var hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  return hh > 0 ? hh + ':' + p2(mm) + ':' + p2(ss) : mm + ':' + p2(ss);
+}
+function abLenSec(v) {
+  var t = (v && v.len) || '', mh = t.match(/(\d+)\s*시간/), mm2 = t.match(/(\d+)\s*분/);
+  var sec = (mh ? parseInt(mh[1], 10) * 3600 : 0) + (mm2 ? parseInt(mm2[1], 10) * 60 : 0);
+  return sec;
+}
+function abSetMsg(t) {
+  if (!AB.msg) return;
+  AB.msg.textContent = t || '';
+  AB.msg.classList.toggle('show', !!t);
+}
 
-  if (autoplay) {
-    screenBody.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id)
-      + '?rel=0&modestbranding=1&playsinline=1&autoplay=1" title="' + esc(v.title)
-      + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
-      + ' allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+function ensureYTApi() {
+  if (AB.apiReady || AB.apiLoading) return;
+  AB.apiLoading = true;
+  window.onYouTubeIframeAPIReady = function () {
+    AB.apiReady = true; AB.apiLoading = false;
+    if (AB.pending) { var q = AB.pending; AB.pending = null; abCreatePlayer(q); }
+  };
+  var sc = document.createElement('script');
+  sc.src = 'https://www.youtube.com/iframe_api';
+  sc.async = true;
+  sc.onerror = function () { AB.apiLoading = false; abSetMsg('유튜브 플레이어를 불러오지 못했습니다. 네트워크를 확인해 주세요.'); };
+  document.head.appendChild(sc);
+}
+
+function abCreatePlayer(cb) {
+  if (AB.ready && AB.player) { cb(); return; }
+  AB.pending = cb;
+  if (!AB.apiReady) { ensureYTApi(); return; }
+  if (AB.player) return; /* 생성 중 — onReady가 대기 중인 cb를 호출 */
+  AB.player = new window.YT.Player('ytPlayer', {
+    width: 320, height: 180, videoId: '',
+    host: 'https://www.youtube-nocookie.com',
+    playerVars: { autoplay: 0, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0 },
+    events: {
+      onReady: function () {
+        AB.ready = true;
+        try { AB.player.setVolume(AB.volume); } catch (e) {}
+        if (AB.pending) { var q = AB.pending; AB.pending = null; q(); }
+      },
+      onStateChange: abOnState,
+      onError: abOnError
+    }
+  });
+}
+
+function abOnState(ev) {
+  var st = ev.data;
+  AB.pstate = st;
+  if (st === 1 || st === 3) {
+    MOTION.playing = true;
+    abSyncTempo();
+    if (st === 1) {
+      AB.err = null; abSetMsg('');
+      /* 연주가 시작되면 자동으로 객석 소등(실황 조명) */
+      if (!state.dark) { state.dark = true; perfTarget = 1; setLightUI(); }
+    }
   } else {
-    screenBody.innerHTML = '<button class="poster" id="poster" type="button" aria-label="영상 재생">'
-      + '<img alt="" loading="lazy" src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" onerror="this.style.display=\'none\'">'
-      + '<span class="pp">▶</span>'
-      + '<span class="pt">' + esc(v.title) + '</span>'
-      + '<span class="pc">' + esc(v.channel) + ' · ' + esc(v.len) + '</span>'
-      + '</button>';
-    var poster = $('poster');
-    if (poster) poster.addEventListener('click', function () { playVideo(v.id); });
+    MOTION.playing = false;
+    if (st === 5) { try { var d = AB.player.getDuration(); if (d > 0) AB.durSec = d; } catch (e) {} }
   }
+  abUpdateUI();
+}
+
+function abOnError(ev) {
+  AB.err = ev.data;
+  MOTION.playing = false;
+  var blocked = (ev.data === 101 || ev.data === 150 || ev.data === 100);
+  abSetMsg(blocked
+    ? '유튜브가 이 영상의 임베드 재생을 막고 있습니다 — ‘유튜브에서 열기 ↗’로 감상해 주세요.'
+    : '이 영상은 지금 재생할 수 없습니다 (오류 ' + ev.data + ') — 다음 곡을 누르거나 유튜브에서 열어 주세요.');
+  abUpdateUI();
+}
+
+function abSyncTempo() {
+  var t = tempoFor(nowVideo(hall()));
+  MOTION.bpm = t.bpm; MOTION.meter = t.meter;
+}
+
+function abSetNow(v) {
+  if (!AB.bar) return;
+  AB.title.textContent = v.title;
+  AB.sub.textContent = v.channel + ' · ' + v.len;
+  AB.open.href = 'https://www.youtube.com/watch?v=' + v.id;
+  AB.curSec = 0;
+  AB.durSec = abLenSec(v);
+  AB.err = null; abSetMsg('');
+}
+
+function abUpdateUI() {
+  if (!AB.bar) return;
+  var v = nowVideo(hall());
+  var playing = (AB.pstate === 1 || AB.pstate === 3);
+  var active = playing || MOTION.preview;
+  AB.bar.classList.toggle('playing', playing);
+  AB.play.textContent = playing ? '❚❚' : '▶';
+  AB.play.setAttribute('aria-label', playing ? '일시정지' : '재생');
+  AB.title.textContent = v.title;
+  AB.sub.textContent = v.channel + ' · ' + v.len + (AB.err ? ' · 임베드 차단' : '');
+  AB.open.href = 'https://www.youtube.com/watch?v=' + v.id;
+  AB.cur.textContent = fmtClock(AB.curSec);
+  AB.dur.textContent = AB.durSec > 0 ? fmtClock(AB.durSec) : (abLenSec(v) ? fmtClock(abLenSec(v)) : '–:––');
+  var f = AB.durSec > 0 ? Math.min(1, AB.curSec / AB.durSec) : 0;
+  AB.fill.style.width = (f * 100).toFixed(2) + '%';
+  AB.knob.style.left = (f * 100).toFixed(2) + '%';
+  AB.track.setAttribute('aria-valuenow', Math.round(f * 100));
+  AB.state.classList.toggle('on', active);
+  AB.stateTxt.textContent = playing ? '연주 중' : (MOTION.preview ? '모션 미리보기' : '대기 중');
+  AB.motion.setAttribute('aria-pressed', MOTION.preview ? 'true' : 'false');
+  AB.mute.textContent = (AB.muted || AB.volume === 0) ? '🔇' : '🔊';
+}
+
+function abLoad(id, play) {
+  AB.videoId = id; AB.err = null; AB.curSec = 0; AB.durSec = 0; abSetMsg('');
+  try {
+    if (play) AB.player.loadVideoById(id);
+    else AB.player.cueVideoById(id);
+  } catch (e) {}
+  abUpdateUI();
+}
+
+function abTogglePlay() {
+  var v = nowVideo(hall());
+  if (!AB.player || !AB.ready) { playVideo(v.id); return; }
+  if (AB.pstate === 1 || AB.pstate === 3) { AB.player.pauseVideo(); return; }
+  if (AB.videoId !== v.id) { abLoad(v.id, true); return; }
+  if (AB.pstate === 0 || AB.pstate === 5) { try { AB.player.seekTo(0, true); } catch (e) {} }
+  AB.player.playVideo();
 }
 
 function playVideo(id) {
   state.video[state.hall] = id;
   saveState();
-  screenEl.style.display = '';
-  if (screenOpenBtn) screenOpenBtn.style.display = 'none';
-  screenEl.classList.remove('collapsed');
-  renderScreen(true);
   renderInfo();
+  var v = nowVideo(hall());
+  abSetNow(v);
+  abCreatePlayer(function () {
+    AB.player.setVolume(AB.volume);
+    abLoad(v.id, true);
+  });
+  abUpdateUI();
+}
+
+function stepVideo(dir) {
+  var h = hall(), v = nowVideo(h), idx = 0, n = h.videos.length;
+  for (var k = 0; k < n; k++) if (h.videos[k].id === v.id) { idx = k; break; }
+  var nv = h.videos[(idx + dir + n) % n];
+  var playing = (AB.pstate === 1 || AB.pstate === 3);
+  state.video[state.hall] = nv.id;
+  saveState();
+  renderInfo();
+  abSetNow(nv);
+  if (AB.ready && AB.player) abLoad(nv.id, playing);
+  abUpdateUI();
+}
+
+/* 홀을 바꾸면 그 홀의 현재 곡으로 오디오 바를 맞춘다 (재생 중이면 이어서 재생) */
+function abOnHallChange() {
+  var v = nowVideo(hall());
+  var playing = (AB.pstate === 1 || AB.pstate === 3);
+  if (playing) abSyncTempo();
+  abSetNow(v);
+  if (AB.ready && AB.player) abLoad(v.id, playing);
+  abUpdateUI();
+}
+
+function abTick(dt) {
+  if (!AB.player || !AB.ready) return;
+  AB.pollAcc += dt;
+  if (AB.pollAcc < 0.25) return;
+  AB.pollAcc = 0;
+  var st = AB.pstate;
+  if (st === 1 || st === 2 || st === 5) {
+    try {
+      if (!AB.seekDrag) {
+        var c = AB.player.getCurrentTime() || 0, d = AB.player.getDuration() || 0;
+        AB.curSec = c;
+        if (d > 0) AB.durSec = d;
+      }
+      abUpdateUI();
+    } catch (e) {}
+  }
 }
 
 /* --------------------------------------------------------------- 메모 */
@@ -3210,7 +3810,7 @@ function selectHall(id) {
   saveState();
   renderHalls();
   buildHall(id, 'r', true);
-  renderSeats(); renderInfo(); renderNotes(); renderScreen(false); updateHud();
+  renderSeats(); renderInfo(); renderNotes(); abOnHallChange(); updateHud();
 }
 function selectSeat(seat) {
   if (SEAT_ORDER.indexOf(seat) < 0) return;
@@ -3256,12 +3856,69 @@ function bindEvents() {
   });
   $('exportNotes').addEventListener('click', exportNotes);
 
-  /* 영상 패널 */
-  $('screenSize').addEventListener('click', function () { screenEl.classList.toggle('big'); });
-  $('screenMin').addEventListener('click', function () { screenEl.classList.toggle('collapsed'); });
-  $('screenClose').addEventListener('click', function () {
-    screenEl.style.display = 'none';
-    if (screenOpenBtn) screenOpenBtn.style.display = '';
+  /* 오디오 도크 */
+  AB.play.addEventListener('click', abTogglePlay);
+  AB.prev.addEventListener('click', function () { stepVideo(-1); });
+  AB.next.addEventListener('click', function () { stepVideo(1); });
+  AB.motion.addEventListener('click', function () {
+    MOTION.preview = !MOTION.preview;
+    if (MOTION.preview) abSyncTempo();
+    abUpdateUI();
+  });
+  AB.mute.addEventListener('click', function () {
+    AB.muted = !AB.muted;
+    if (AB.player && AB.ready) { try { if (AB.muted) AB.player.mute(); else AB.player.unMute(); } catch (e) {} }
+    abUpdateUI();
+  });
+  AB.vol.addEventListener('input', function () {
+    AB.volume = parseInt(AB.vol.value, 10) || 0;
+    if (AB.player && AB.ready) {
+      try {
+        AB.player.setVolume(AB.volume);
+        if (AB.volume > 0 && AB.muted) { AB.muted = false; AB.player.unMute(); }
+      } catch (e) {}
+    }
+    abUpdateUI();
+  });
+  function abSeekFrac(e) {
+    var r = AB.track.getBoundingClientRect();
+    return clamp((e.clientX - r.left) / (r.width || 1), 0, 1);
+  }
+  AB.track.addEventListener('pointerdown', function (e) {
+    if (!AB.durSec) return;
+    AB.seekDrag = true;
+    try { AB.track.setPointerCapture(e.pointerId); } catch (er) {}
+    var f = abSeekFrac(e);
+    AB.fill.style.width = (f * 100).toFixed(2) + '%';
+    AB.knob.style.left = (f * 100).toFixed(2) + '%';
+    AB.cur.textContent = fmtClock(f * AB.durSec);
+  });
+  AB.track.addEventListener('pointermove', function (e) {
+    if (!AB.seekDrag) return;
+    var f = abSeekFrac(e);
+    AB.fill.style.width = (f * 100).toFixed(2) + '%';
+    AB.knob.style.left = (f * 100).toFixed(2) + '%';
+    AB.cur.textContent = fmtClock(f * AB.durSec);
+  });
+  function abEndSeek(e) {
+    if (!AB.seekDrag) return;
+    AB.seekDrag = false;
+    var f = abSeekFrac(e);
+    if (AB.player && AB.ready && AB.durSec > 0) {
+      try { AB.player.seekTo(f * AB.durSec, true); } catch (er) {}
+      AB.curSec = f * AB.durSec;
+    }
+    abUpdateUI();
+  }
+  AB.track.addEventListener('pointerup', abEndSeek);
+  AB.track.addEventListener('pointercancel', function () { AB.seekDrag = false; abUpdateUI(); });
+  AB.track.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault(); e.stopPropagation();
+    if (!AB.player || !AB.ready || AB.durSec <= 0) return;
+    var c = clamp(AB.curSec + (e.key === 'ArrowRight' ? 5 : -5), 0, AB.durSec);
+    try { AB.player.seekTo(c, true); } catch (er) {}
+    AB.curSec = c; abUpdateUI();
   });
 
   /* 시점 전환 · 일어서기 */
@@ -3362,6 +4019,11 @@ function bindEvents() {
 
   window.addEventListener('resize', resize);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(viewportEl);
+  /* 탭을 떠났다 돌아오면 브라우저가 비워 버린 캔버스 텍스처를 되살린다 */
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { reviveAllTextures(); if (current) applyPerf(perf, true); }
+  });
+  window.addEventListener('focus', function () { reviveAllTextures(); });
 }
 
 function showHelp() {
@@ -3379,7 +4041,8 @@ function showHelp() {
     + '· 왼쪽에서 홀을, 아래에서 <b>좌석 4곳</b>을 바꿉니다.<br>'
     + '· 객석 의자를 <b>클릭</b>하면 그 자리로 걸어가 앉습니다. <b>W/A/S/D</b>로 직접 걸어 다닐 수 있습니다.<br>'
     + '· 위의 <b>공연 시작</b>을 누르면 객석 조명과 샹들리에가 꺼지고 무대 조명만 남습니다.<br>'
-    + '· 무대 영상 패널에서 <b>▶</b>를 누르면 유튜브 공식 영상이 재생됩니다. 영상을 보면서도 3D 공간을 둘러볼 수 있습니다.<br>'
+    + '· 아래 <b>오디오 바</b>에서 <b>▶</b>를 누르면 유튜브 공식 실황의 <b>소리</b>가 재생됩니다(영상 화면은 띄우지 않습니다). 재생 중에는 객석이 어두워지고 오케스트라·지휘자가 실제로 연주하듯 움직입니다.<br>'
+    + '· 소리 없이 움직임만 보려면 오디오 바의 <b>모션 미리보기</b>를 켜세요. 곡 목록을 누르면 그 곡으로 바뀝니다.<br>'
     + '· 메모는 이 브라우저에만 저장됩니다.</p>'
     + '<div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-gold" id="helpClose" type="button">닫기</button></div></div>';
   document.body.appendChild(d);
@@ -3436,15 +4099,8 @@ function tick() {
     perf += (perfTarget - perf) * Math.min(1, dt * 2.6);
     applyPerf(perf);
   }
-  if (current && current.baton) {
-    var bt = performance.now() * 0.0042;
-    current.baton.rotation.z = -0.8 + Math.sin(bt) * 0.5;
-    if (current.condArmR) {
-      current.condArmR.rotation.x = Math.sin(bt * 0.5) * 0.1;
-      current.condArmR.rotation.z = Math.sin(bt * 0.33) * 0.05;
-    }
-    if (current.condArmL) current.condArmL.rotation.x = Math.sin(bt * 0.42 + 1.3) * 0.09;
-  }
+  abTick(dt);
+  updateOrchestraMotion(dt);
   if (current && current.dust) {
     var tt2 = performance.now() * 0.00006;
     current.dust.rotation.y = tt2 * 0.4;
@@ -3479,7 +4135,9 @@ function init() {
   buildHall(state.hall, state.seat, true);
   renderInfo();
   renderNotes();
-  renderScreen(false);
+  abInit();
+  abSetNow(nowVideo(hall()));
+  abUpdateUI();
   updateHud();
   setLightUI();
   viewUI();
@@ -3525,6 +4183,46 @@ window.__hall = {
         return c ? [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, Math.round(c.z * 10) / 10] : null;
       }
     };
+  },
+  audio: function () {
+    return {
+      ready: AB.ready, apiReady: AB.apiReady, state: AB.pstate, videoId: AB.videoId,
+      cur: Math.round(AB.curSec * 10) / 10, dur: Math.round(AB.durSec * 10) / 10,
+      err: AB.err, volume: AB.volume, muted: AB.muted,
+      bpm: MOTION.bpm, meter: MOTION.meter,
+      playing: MOTION.playing, preview: MOTION.preview, amp: Math.round(MOTION.amp * 100) / 100,
+      beat: Math.round(MOTION.beat * 100) / 100, ytHost: AB.host ? AB.host.getBoundingClientRect().width : 0
+    };
+  },
+  motionProbe: function () {
+    if (!current) return null;
+    var out = {
+      amp: Math.round(MOTION.amp * 100) / 100, beat: Math.round(MOTION.beat * 100) / 100,
+      sets: current.motionSets ? current.motionSets.length : 0, musicians: current.musicians ? current.musicians.length : 0,
+      batonZ: current.baton ? Math.round(current.baton.rotation.z * 1000) / 1000 : null,
+      armR: current.condArmR ? [Math.round(current.condArmR.rotation.x * 1000) / 1000, Math.round(current.condArmR.rotation.z * 1000) / 1000] : null,
+      armL: current.condArmL ? [Math.round(current.condArmL.rotation.x * 1000) / 1000, Math.round(current.condArmL.rotation.z * 1000) / 1000] : null,
+      pos: []
+    };
+    if (current.motionSets) {
+      var got = { body: false, bow: false, stick: false, inst: false };
+      for (var i = 0; i < current.motionSets.length; i++) {
+        var mset = current.motionSets[i], item = null;
+        for (var j = 0; j < mset.list.length; j++) {
+          var it = mset.list[j];
+          if (it.a && it.a.t === 'bow' && !got.bow) { item = { k: 'bow', j: j }; got.bow = true; break; }
+          if (it.a && it.a.t === 'stick' && !got.stick) { item = { k: 'stick', j: j }; got.stick = true; break; }
+          if (it.a && it.a.t === 'inst' && !got.inst) { item = { k: 'inst', j: j }; got.inst = true; break; }
+          if (it.a && it.a.t === 'body' && !got.body) { item = { k: 'body', j: j }; got.body = true; break; }
+        }
+        if (!item) continue;
+        var m4b = new T.Matrix4();
+        mset.im.getMatrixAt(item.j, m4b);
+        var eb = m4b.elements;
+        out.pos.push({ k: item.k, p: [Math.round(eb[12] * 1000) / 1000, Math.round(eb[13] * 1000) / 1000, Math.round(eb[14] * 1000) / 1000], rz: Math.round(eb[1] * 1000) / 1000, rx: Math.round(eb[9] * 1000) / 1000 });
+      }
+    }
+    return out;
   }
 };
 

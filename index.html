@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>가상 클래식 공연장 · 3D Concert Hall</title>
-<meta name="description" content="베를린 필하모니, 빈 무지크페라인 황금홀, 도쿄 산토리홀, 바이로이트 축제극장, 필하모니 드 파리를 3D로 걸어 들어가 좌석에 앉아 공식 영상으로 감상하는 가상 공연장.">
+<meta name="description" content="베를린 필하모니, 빈 무지크페라인 황금홀, 도쿄 산토리홀, 바이로이트 축제극장, 필하모니 드 파리를 3D로 걸어 들어가 좌석에 앉아 공식 연주의 소리를 들으며 감상하는 가상 공연장.">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <style>
 :root{
@@ -72,7 +72,7 @@ button{font-family:inherit;color:inherit}
 .seg button:hover{background:#1b1b24;color:#ece5d6}
 .seg button[aria-pressed="true"]{background:linear-gradient(180deg,#f0d9a6,#d9b26a);color:#241a08;font-weight:600}
 .standbtn{
-  position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:9;
+  position:absolute;left:50%;bottom:100px;transform:translateX(-50%);z-index:9;
   box-shadow:0 8px 26px rgba(0,0,0,.55);padding:9px 16px;font-size:13px;
 }
 .standbtn .kk{font-size:10.5px;opacity:.72;margin-left:6px}
@@ -122,7 +122,7 @@ kbd{border:1px solid #3a3a47;border-bottom-width:2px;border-radius:4px;padding:0
 #gl.dragging{cursor:grabbing}
 .hud{position:absolute;inset:0;pointer-events:none;z-index:6;font-size:11.5px}
 .hud-top{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.hud-bottom{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.hud-bottom{position:absolute;left:12px;right:12px;bottom:92px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .chip{
   background:rgba(8,8,12,.66);border:1px solid rgba(217,178,106,.22);color:#e8e0d0;
   border-radius:999px;padding:4px 10px;backdrop-filter:blur(5px);white-space:nowrap;
@@ -137,38 +137,55 @@ body.dark .live-dot{background:#ff7255;box-shadow:0 0 9px rgba(255,114,85,.8)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .boot.hide{opacity:0;pointer-events:none;transition:opacity .6s}
 
-/* stage screen overlay (YouTube) */
-.screen{
-  position:absolute;right:12px;top:46px;z-index:8;width:min(38%,430px);min-width:250px;
-  background:#0a0a10;border:1px solid #3a3222;border-radius:11px;overflow:hidden;
-  box-shadow:0 18px 45px rgba(0,0,0,.7),0 0 0 1px rgba(217,178,106,.08) inset;
-  transition:width .18s ease;
+/* ---------- audio dock (YouTube IFrame · audio only) ---------- */
+.audiobar{
+  position:absolute;left:12px;right:12px;bottom:12px;z-index:9;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:9px 14px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(26,22,16,.9),rgba(11,10,8,.94));
+  border:1px solid rgba(217,178,106,.34);
+  box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 0 1px rgba(217,178,106,.06) inset;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
 }
-.screen.collapsed{width:212px}
-.screen.collapsed .body{display:none}
-.screen.big{width:min(58%,660px)}
-.screen .bar{
-  display:flex;align-items:center;gap:7px;padding:6px 8px;cursor:move;
-  background:linear-gradient(180deg,#171410,#100e0a);border-bottom:1px solid #262118;
-}
-.screen .bar .ttl{flex:1;min-width:0;font-size:11px;color:#d8cfbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.screen .bar .ttl b{color:var(--gold2);font-weight:600;letter-spacing:.08em;font-size:10px;margin-right:6px}
-.screen .body{position:relative;aspect-ratio:16/9;background:#000}
-.screen .body iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.screen .poster{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:10px 12px;cursor:pointer;border:0;text-align:left;width:100%;
-  background:radial-gradient(120% 90% at 50% 0%,rgba(217,178,106,.15),rgba(0,0,0,0) 60%),#08080c;}
-.screen .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;filter:saturate(.9) brightness(.62)}
-.screen .poster::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,9,.1),rgba(6,6,9,.9) 76%)}
-.screen .poster .pt,.screen .poster .pc,.screen .poster .pp{position:relative;z-index:2}
-.screen .poster .pt{font-size:12px;font-weight:600;color:#f2ebdb;line-height:1.35}
-.screen .poster .pc{font-size:10.5px;color:#a49d90}
-.screen .poster .pp{
-  position:absolute;right:10px;top:10px;z-index:3;width:36px;height:36px;border-radius:50%;
-  border:1px solid rgba(217,178,106,.7);background:rgba(22,17,10,.75);color:var(--gold2);
-  display:flex;align-items:center;justify-content:center;font-size:13px;
-}
-.screen .poster:hover .pp{transform:scale(1.06)}
-.screen .foot{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:5px 8px;background:#0d0b09;border-top:1px solid #221d15;font-size:10.5px;color:#8f887b}
+.audiobar .ytHost{position:absolute;left:0;bottom:0;width:320px;height:180px;overflow:hidden;opacity:.001;pointer-events:none;z-index:0;border-radius:14px}
+.audiobar .ytHost iframe{position:absolute;left:0;top:0;width:320px;height:180px;border:0}
+.audiobar > *{position:relative;z-index:1}
+.ab-eq{display:flex;align-items:flex-end;gap:2px;height:26px;width:26px;flex:0 0 auto}
+.ab-eq i{display:block;width:3px;height:6px;border-radius:1px;background:linear-gradient(180deg,var(--gold2),var(--gold));opacity:.75;transform-origin:bottom}
+.audiobar.playing .ab-eq i{animation:eq .9s ease-in-out infinite alternate}
+.ab-eq i:nth-child(2){height:14px;animation-delay:-.2s}
+.ab-eq i:nth-child(3){height:9px;animation-delay:-.45s}
+.ab-eq i:nth-child(4){height:16px;animation-delay:-.65s}
+.ab-eq i:nth-child(5){height:7px;animation-delay:-.3s}
+@keyframes eq{0%{height:4px}100%{height:24px}}
+.ab-info{flex:1 1 190px;min-width:0}
+.ab-title{font-size:12.6px;font-weight:600;color:#f4ecd9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-sub{font-size:10.8px;color:#a79f8f;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-ctl{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.ab-btn{cursor:pointer;border:1px solid rgba(217,178,106,.28);background:rgba(28,24,16,.8);color:#e9dfc8;border-radius:50%;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;padding:0;transition:background .15s,border-color .15s}
+.ab-btn:hover{background:rgba(52,42,24,.9);border-color:rgba(217,178,106,.6)}
+.ab-btn:disabled{opacity:.4;cursor:default}
+.ab-play{width:38px;height:38px;font-size:14px;background:linear-gradient(180deg,#f0d9a6,#d9b26a);color:#241a08;border-color:#f2e0b6;box-shadow:0 0 18px rgba(217,178,106,.28)}
+.ab-play:hover{background:linear-gradient(180deg,#f7e4b8,#e3bd78);color:#241a08}
+.ab-prog{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:180px}
+.ab-time{font-size:10.5px;color:#b9b09c;font-variant-numeric:tabular-nums;width:40px;text-align:center;flex:0 0 auto}
+.ab-track{position:relative;flex:1;height:18px;cursor:pointer;touch-action:none}
+.ab-track::before{content:"";position:absolute;left:0;right:0;top:8px;height:3px;border-radius:2px;background:rgba(255,255,255,.14)}
+.ab-fill{position:absolute;left:0;top:8px;height:3px;width:0;border-radius:2px;background:linear-gradient(90deg,#d9b26a,#f4dfb4);pointer-events:none}
+.ab-knob{position:absolute;top:4.5px;left:0;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#f4dfb4;box-shadow:0 0 8px rgba(217,178,106,.65);pointer-events:none}
+.ab-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.ab-state{display:inline-flex;align-items:center;gap:5px;font-size:10.8px;color:#9e9686;white-space:nowrap}
+.ab-state i{width:6px;height:6px;border-radius:50%;background:#57524a;display:inline-block}
+.ab-state.on{color:#fbeccb}
+.ab-state.on i{background:#e8c478;box-shadow:0 0 8px rgba(232,196,120,.9);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.ab-toggle{width:auto;height:28px;border-radius:999px;padding:0 10px;font-size:10.8px;white-space:nowrap;color:#d8cfbb}
+.ab-toggle[aria-pressed="true"]{background:linear-gradient(180deg,#f0d9a6,#d9b26a);color:#241a08;border-color:#f2e0b6}
+.ab-vol{width:70px;accent-color:#d9b26a;height:16px;cursor:pointer}
+.ab-link{font-size:10.8px;color:#d9c7a1;white-space:nowrap}
+.ab-link:hover{color:var(--gold2)}
+.ab-msg{flex:1 0 100%;font-size:11px;color:#e2a58e;padding:0 2px 2px;display:none}
+.ab-msg.show{display:block}
 
 /* seat tabs */
 .seatbar{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -235,6 +252,15 @@ textarea:focus{outline:none;border-color:#6d5628;box-shadow:0 0 0 3px rgba(217,1
 .note-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 13px;border-top:1px solid var(--line)}
 .foot-note{padding:10px 13px;font-size:10.8px;color:#7f7a71;line-height:1.6;border-top:1px solid var(--line)}
 
+/* 좁은 데스크톱 — 오디오 바 두 줄 배치 */
+@media (max-width:1500px){
+  .ab-link{display:none}
+  .ab-vol{width:52px}
+  .ab-toggle{padding:0 8px}
+  .ab-prog{order:6;flex-basis:100%}
+  .hud-bottom{bottom:128px}
+  .standbtn{bottom:138px}
+}
 /* mobile */
 @media (max-width:1180px){
   body{overflow:auto}
@@ -245,15 +271,21 @@ textarea:focus{outline:none;border-color:#6d5628;box-shadow:0 0 0 3px rgba(217,1
   .viewport{height:58vh}
   .halls{flex-direction:row;overflow-x:auto}
   .hall{min-width:200px}
-  .screen{width:44%;min-width:200px;top:auto;bottom:46px;right:8px}
+  .audiobar{left:8px;right:8px;bottom:8px;gap:8px;padding:8px 10px}
+  .ab-prog{order:6;flex-basis:100%}
+  .hud-bottom{bottom:128px}
+  .standbtn{bottom:138px}
 }
 @media (max-width:640px){
   .brand .en{display:none}
   .seg button{padding:6px 7px;font-size:11px}
   .seatbar{grid-template-columns:1fr 1fr}
   .hud-note{display:none}
-  .screen{width:62%}
-  .standbtn{bottom:40px;padding:8px 12px;font-size:12px}
+  .ab-right .ab-link{display:none}
+  .ab-vol{width:48px}
+  .ab-info{flex-basis:120px}
+  .hud-bottom{bottom:156px}
+  .standbtn{bottom:164px;padding:8px 12px;font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
 </style>
@@ -304,15 +336,31 @@ textarea:focus{outline:none;border-color:#6d5628;box-shadow:0 0 0 3px rgba(217,1
 
       <button class="btn btn-gold standbtn" id="standBtn" type="button" style="display:none">일어서기<span class="kk">Space</span></button>
 
-      <div class="screen" id="screen">
-        <div class="bar" id="screenBar">
-          <span class="ttl"><b>STAGE</b><span id="screenTitle">무대 영상</span></span>
-          <button class="btn btn-icon" id="screenSize" type="button" title="크기" aria-label="영상 크기">⤢</button>
-          <button class="btn btn-icon" id="screenMin" type="button" title="접기" aria-label="영상 접기">–</button>
-          <button class="btn btn-icon" id="screenClose" type="button" title="닫기" aria-label="영상 닫기">×</button>
+      <div class="audiobar" id="audioBar" role="region" aria-label="오디오 플레이어">
+        <div class="ytHost" id="ytHost"><div id="ytPlayer"></div></div>
+        <span class="ab-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <div class="ab-info">
+          <div class="ab-title" id="abTitle">무대 영상</div>
+          <div class="ab-sub" id="abSub">–</div>
         </div>
-        <div class="body" id="screenBody"></div>
-        <div class="foot"><span id="screenFoot">무대 위 연주를 켜면 3D 공간을 돌아다니며 들을 수 있습니다.</span></div>
+        <div class="ab-ctl">
+          <button class="ab-btn" id="abPrev" type="button" title="이전 곡" aria-label="이전 곡">⏮</button>
+          <button class="ab-btn ab-play" id="abPlay" type="button" title="재생 (오디오)" aria-label="재생">▶</button>
+          <button class="ab-btn" id="abNext" type="button" title="다음 곡" aria-label="다음 곡">⏭</button>
+        </div>
+        <div class="ab-prog">
+          <span class="ab-time" id="abCur">0:00</span>
+          <div class="ab-track" id="abTrack" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="ab-fill" id="abFill"></div><div class="ab-knob" id="abKnob"></div></div>
+          <span class="ab-time" id="abDur">–:––</span>
+        </div>
+        <div class="ab-right">
+          <span class="ab-state" id="abState" title="오케스트라 연주 모션 상태"><i></i><span id="abStateTxt">대기 중</span></span>
+          <button class="ab-btn ab-toggle" id="abMotion" type="button" aria-pressed="false" title="소리 없이 연주 모션만 미리 보기">모션 미리보기</button>
+          <button class="ab-btn" id="abMute" type="button" title="음소거" aria-label="음소거">🔊</button>
+          <input class="ab-vol" id="abVol" type="range" min="0" max="100" value="80" aria-label="볼륨">
+          <a class="ab-link" id="abOpen" href="https://www.youtube.com/" target="_blank" rel="noopener">유튜브에서 열기 ↗</a>
+        </div>
+        <div class="ab-msg" id="abMsg"></div>
       </div>
 
       <div class="boot" id="boot"><div class="ring"></div><div id="bootMsg">3D 공연장을 짓는 중…</div></div>
@@ -346,6 +394,6 @@ textarea:focus{outline:none;border-color:#6d5628;box-shadow:0 0 0 3px rgba(217,1
 </div>
 
 <script src="https://unpkg.com/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
-<script src="app.js?v=38"></script>
+<script src="app.js?v=41"></script>
 </body>
 </html>
