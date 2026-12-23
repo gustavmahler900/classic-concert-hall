@@ -362,7 +362,30 @@ function canvasTex(w, h, draw, repX, repY) {
   if (repX || repY) t.repeat.set(repX || 1, repY || 1);
   t.encoding = T.sRGBEncoding;
   t.anisotropy = 4;
+  /* 캔버스 내용이 사라졌을 때(탭 전환·메모리 압박으로 브라우저가 캔버스를 비울 수 있음) 다시 그리기 */
+  t.__redraw = function () { draw(c.getContext('2d'), w, h); t.needsUpdate = true; };
   return t;
+}
+/* 캔버스 텍스처가 비어 있으면(검은색) 다시 그린다 */
+function texBlank(t) {
+  var c = t && t.image;
+  if (!c || !c.getContext) return false;
+  try {
+    var d = c.getContext('2d').getImageData(Math.min(c.width - 1, c.width >> 1), Math.min(c.height - 1, c.height >> 1), 1, 1).data;
+    return d[0] + d[1] + d[2] + d[3] === 0;
+  } catch (e) { return false; }
+}
+function reviveTexValue(v) {
+  if (!v) return;
+  if (v.isTexture) {
+    if (v.__redraw && texBlank(v)) v.__redraw();
+    return;
+  }
+  if (typeof v !== 'object') return;
+  for (var k in v) if (v.hasOwnProperty(k)) reviveTexValue(v[k]);
+}
+function reviveAllTextures() {
+  for (var k in TEX) if (TEX.hasOwnProperty(k)) reviveTexValue(TEX[k]);
 }
 function woodTex(base, grain, repX, repY, dark) {
   return canvasTex(256, 256, function (g) {
@@ -528,7 +551,7 @@ function keysTex() {
 }
 
 function texFor(h) {
-  if (TEX[h.id]) return TEX[h.id];
+  if (TEX[h.id]) { reviveTexValue(TEX[h.id]); return TEX[h.id]; }
   var pal = h.pal;
   var pack = {
     wood: woodTex(pal.wood, '255,225,185', 6, 3, '40,24,10'),
@@ -3996,6 +4019,11 @@ function bindEvents() {
 
   window.addEventListener('resize', resize);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(viewportEl);
+  /* 탭을 떠났다 돌아오면 브라우저가 비워 버린 캔버스 텍스처를 되살린다 */
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { reviveAllTextures(); if (current) applyPerf(perf, true); }
+  });
+  window.addEventListener('focus', function () { reviveAllTextures(); });
 }
 
 function showHelp() {
