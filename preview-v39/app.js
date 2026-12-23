@@ -2100,14 +2100,14 @@ function buildBerlin() {
       var a0 = aisle[ai] + 0.10;
       var a1 = (ai < 3 ? aisle[ai + 1] : aisle[0] + Math.PI * 2) - 0.10;
       var parMat = m.plaster.clone(); parMat.side = T.DoubleSide;
-      var par = new T.Mesh(new T.CylinderGeometry(pr, pr, 0.76, 16, 1, true, a0, a1 - a0), parMat);
-      par.position.y = ty + 0.38; ctx.root.add(par);
-      sArcBar(ctx, pr, ty + 0.79, a0, a1, 0.06, m.wood);
-      sArcBar(ctx, pr, ty + 1.10, a0, a1, 0.026, m.metal);
+      var par = new T.Mesh(new T.CylinderGeometry(pr, pr, 0.56, 16, 1, true, a0, a1 - a0), parMat);
+      par.position.y = ty + 0.28; ctx.root.add(par);
+      sArcBar(ctx, pr, ty + 0.58, a0, a1, 0.042, m.wood);
+      sArcBar(ctx, pr, ty + 0.86, a0, a1, 0.022, m.metal);
       var nPost = Math.max(3, Math.round((a1 - a0) * pr / 1.6));
       for (var pi = 0; pi <= nPost; pi++) {
         var pa = a0 + (a1 - a0) * pi / nPost;
-        sCyl(ctx, 0.016, 0.016, 0.30, 5, m.metal, Math.sin(pa) * pr, ty + 0.95, Math.cos(pa) * pr);
+        sCyl(ctx, 0.014, 0.014, 0.28, 5, m.metal, Math.sin(pa) * pr, ty + 0.72, Math.cos(pa) * pr);
       }
     }
 
